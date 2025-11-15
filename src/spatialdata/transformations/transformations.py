@@ -445,17 +445,17 @@ class Scale(BaseTransformation):
         return Scale(1 / self.scale, self.axes)
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
-        self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        if not all(ax in output_axes for ax in input_axes):
-            raise ValueError("Input axes must be a subset of output axes.")
-        m = self._empty_affine_matrix(input_axes, output_axes)
+        return m
+        self.validate_axes(input_axes)
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
                 if ax_in == ax_out:
                     scale_factor = self.scale[self.axes.index(ax_out)] if ax_out in self.axes else 1
                     m[i_out, i_in] = scale_factor
-        return m
+        if not all(ax in output_axes for ax in input_axes):
+            raise ValueError("Input axes must be a subset of output axes.")
+        m = self._empty_affine_matrix(input_axes, output_axes)
 
     def to_scale_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(axes)
