@@ -81,14 +81,25 @@ def _generate_ball(radius: int, ndim: int) -> np.ndarray:
     return (np.sum(coords**2, axis=0) <= radius_sq).astype(np.uint8)
 
 
-def _generate_density(radius: int, ndim: int) -> np.ndarray:
+def _generate_density(radius: int, ndim: int) ->np.ndarray:
     """Generate gaussian density of given radius and dimension."""
-    shape = (2 * radius + 1,) * ndim
+    size = 2 * radius + 1
+    shape = (size,) * ndim
+    
+    # Create grid of coordinates centered at 0
     coords = np.indices(shape) - radius
-    dist = np.sqrt(np.sum(coords**2 / ((radius / 4) ** 2), axis=0))
-    res = np.exp(-dist)
-    res[res < 0.02] = 0
-    return res
+    
+    # Calculate squared distances from center
+    r_squared = np.sum(coords**2, axis=0)
+    
+    # Apply Gaussian function
+    sigma = radius / 2  # Controls falloff rate
+    density = np.exp(-r_squared / (2 * sigma**2))
+    
+    # Normalize so center is 1.0
+    density /= density.max()
+    
+    return density
 
 
 def _structure_at_coordinates(
