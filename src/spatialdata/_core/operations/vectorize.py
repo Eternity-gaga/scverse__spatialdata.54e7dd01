@@ -253,12 +253,22 @@ def _vectorize_mask(
     return GeoDataFrame({"label": labels}, geometry=geoms)
 
 
-def _dissolve_on_overlaps(label: int, group: GeoDataFrame) -> GeoDataFrame:
-    if len(group) == 1:
-        return (label, group.geometry.iloc[0])
-    if len(np.unique(group["chunk-location"])) == 1:
-        return (label, MultiPolygon(list(group.geometry)))
-    return (label, group.dissolve().geometry.iloc[0])
+def _dissolve_on_overlaps(label: int, group: GeoDataFrame) ->GeoDataFrame:
+    """Combine all geometries in the group into a single geometry for the given label.
+    
+    Parameters
+    ----------
+    label
+        The label for the group of geometries.
+    group
+        A GeoDataFrame containing geometries with the same label.
+        
+    Returns
+    -------
+    A new GeoDataFrame with a single row containing the combined geometry and the label.
+    """
+    combined_geom = shapely.ops.unary_union(group.geometry)
+    return GeoDataFrame({"label": [label], "geometry": [combined_geom]})
 
 
 @to_polygons.register(GeoDataFrame)

@@ -24,10 +24,10 @@ def map_raster(
     func: Callable[[da.Array], da.Array],
     func_kwargs: Mapping[str, Any] = MappingProxyType({}),
     blockwise: bool = True,
-    depth: int | tuple[int, ...] | dict[int, int] | None = None,
+    depth: dict[int, int] | int | tuple[int, ...] | None = None,
     chunks: tuple[tuple[int, ...], ...] | None = None,
     c_coords: Iterable[int] | Iterable[str] | None = None,
-    dims: tuple[str, ...] | None = None,
+    dims: None | tuple[str, ...] = None,
     transformations: dict[str, Any] | None = None,
     relabel: bool = True,
     **kwargs: Any,
@@ -113,7 +113,7 @@ def map_raster(
         if depth is not None:
             kwargs.setdefault("boundary", "reflect")
 
-            if not isinstance(depth, int) and len(depth) != arr.ndim:
+            if len(depth) != arr.ndim and not isinstance(depth, int):
                 raise ValueError(
                     f"Depth {depth} is provided for {len(depth)} dimensions. "
                     f"Please provide depth for {arr.ndim} dimensions."
