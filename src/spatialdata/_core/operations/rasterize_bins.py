@@ -87,7 +87,7 @@ def rasterize_bins(
     """
     element = sdata[bins]
     table = sdata.tables[table_name]
-    if not isinstance(element, GeoDataFrame | DaskDataFrame | DataArray):
+    if not isinstance(element, GeoDataFrame | DataArray):
         raise ValueError("The bins should be a GeoDataFrame, a DaskDataFrame or a DataArray.")
     if isinstance(element, DataArray):
         if "c" in element.dims:
@@ -118,7 +118,7 @@ def rasterize_bins(
         )
 
     min_row, min_col = table.obs[row_key].min(), table.obs[col_key].min()
-    n_rows, n_cols = table.obs[row_key].max() - min_row + 1, table.obs[col_key].max() - min_col + 1
+    n_rows, n_cols = table.obs[row_key].max() + 1, table.obs[col_key].max() - min_col + 1
     y = (table.obs[row_key] - min_row).values
     x = (table.obs[col_key] - min_col).values
 
