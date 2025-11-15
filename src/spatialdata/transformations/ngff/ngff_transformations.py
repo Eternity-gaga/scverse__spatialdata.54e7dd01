@@ -202,16 +202,11 @@ class NgffBaseTransformation(ABC):
             raise NotImplementedError("Cannot compare NgffBaseTransformation with other types")
         return self.to_dict() == other.to_dict()
 
-    def _get_axes_from_coordinate_systems(
-        self,
-    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    def _get_axes_from_coordinate_systems(self) ->tuple[tuple[str, ...], tuple[
+        str, ...]]:
         """Get the input and output coordinate systems' axes"""
-        if not isinstance(self.input_coordinate_system, NgffCoordinateSystem):
-            raise ValueError("Input coordinate system not specified")
-        if not isinstance(self.output_coordinate_system, NgffCoordinateSystem):
-            raise ValueError("Output coordinate system not specified")
-        input_axes = self.input_coordinate_system.axes_names
-        output_axes = self.output_coordinate_system.axes_names
+        input_axes = tuple(self.input_coordinate_system.axes_names) if self.input_coordinate_system is not None else tuple()
+        output_axes = tuple(self.output_coordinate_system.axes_names) if self.output_coordinate_system is not None else tuple()
         return input_axes, output_axes
 
     @staticmethod
