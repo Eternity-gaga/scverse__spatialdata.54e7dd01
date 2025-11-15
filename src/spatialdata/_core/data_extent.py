@@ -76,11 +76,22 @@ def _get_extent_of_polygons_multipolygons(
     return {ax: (bounds[f"min{ax}"].min(), bounds[f"max{ax}"].max()) for ax in axes}
 
 
-def _get_extent_of_points(e: DaskDataFrame) -> BoundingBoxDescription:
+def _get_extent_of_points(e: DaskDataFrame) ->BoundingBoxDescription:
+    """Compute the extent (bounding box) of a set of points.
+
+    Parameters
+    ----------
+    e
+        The points represented as a DaskDataFrame with coordinate columns.
+
+    Returns
+    -------
+    The bounding box description.
+    """
     axes = get_axes_names(e)
-    mins = dict(e[list(axes)].min().compute())
-    maxs = dict(e[list(axes)].max().compute())
-    return {ax: (mins[ax], maxs[ax]) for ax in axes}
+    # Compute min and max for each axis in one pass
+    min_max = {ax: (e[ax].min().compute(), e[ax].max().compute()) for ax in axes}
+    return min_max
 
 
 def _get_extent_of_data_array(e: DataArray, coordinate_system: str) -> BoundingBoxDescription:
