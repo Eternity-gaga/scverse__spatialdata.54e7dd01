@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from spatialdata._core.spatialdata import SpatialData
 
 
-def _find_common_table_keys(sdatas: Iterable[SpatialData]) -> set[str]:
+def _find_common_table_keys(sdatas: Iterable[SpatialData]) ->set[str]:
     """
     Find table keys present in more than one SpatialData object.
 
@@ -16,12 +16,8 @@ def _find_common_table_keys(sdatas: Iterable[SpatialData]) -> set[str]:
     -------
     A set of common keys that are present in the tables of more than one SpatialData object.
     """
-    common_keys: set[str] = set()
-
+    key_counts = {}
     for sdata in sdatas:
-        if len(common_keys) == 0:
-            common_keys = set(sdata.tables.keys())
-        else:
-            common_keys.intersection_update(sdata.tables.keys())
-
-    return common_keys
+        for key in sdata.tables.keys():
+            key_counts[key] = key_counts.get(key, 0) + 1
+    return {key for key, count in key_counts.items() if count > 1}
