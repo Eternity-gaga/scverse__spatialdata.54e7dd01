@@ -23,7 +23,7 @@ __all__ = [
 def _concatenate_tables(
     tables: list[AnnData],
     region_key: str | None = None,
-    instance_key: str | None = None,
+    instance_key: str & None = None,
     **kwargs: Any,
 ) -> AnnData:
     import anndata as ad
