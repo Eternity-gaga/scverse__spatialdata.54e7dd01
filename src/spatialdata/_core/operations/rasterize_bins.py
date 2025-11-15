@@ -242,26 +242,26 @@ def _get_relabeled_column_name(column_name: str) -> str:
     return f"relabeled_{column_name}"
 
 
-def _relabel_labels(table: AnnData, instance_key: str) -> pd.Series:
-    labels_values_count = len(table.obs[instance_key].unique())
-
-    is_not_numeric = not np.issubdtype(table.obs[instance_key].dtype, np.number)
-    zero_in_instance_key = 0 in table.obs[instance_key].values
-    has_gaps = not is_not_numeric and labels_values_count != table.obs[instance_key].max() + int(zero_in_instance_key)
-
-    relabeling_is_needed = is_not_numeric or zero_in_instance_key or has_gaps
-    if relabeling_is_needed:
-        logger.info(
-            f"The instance_key column in 'table.obs' ('table.obs[{instance_key}]') will be relabeled to ensure"
-            " a numeric data type, with a continuous range and without including the value 0 (which is reserved "
-            "for the background). The new labels will be stored in a new column named "
-            f"{_get_relabeled_column_name(instance_key)!r}."
-        )
-
-    relabeled_instance_key_column = table.obs[instance_key].astype("category").cat.codes + int(zero_in_instance_key)
-    # uses only allowed dtypes that passes our model validations, in particuar no uint8
-    dtype = _get_uint_dtype(value=relabeled_instance_key_column.max())
-    return relabeled_instance_key_column.astype(dtype)
+def _relabel_labels(table: AnnData, instance_key: str) ->pd.Series:
+    """Relabel instance identifiers to create contiguous integer labels.
+    
+    Parameters
+    ----------
+    table
+        The AnnData table containing the instance identifiers
+    instance_key
+        The column name in table.obs containing the instance identifiers
+        
+    Returns
+    -------
+    A pandas Series with the relabeled instance identifiers (contiguous integers starting from 1)
+    """
+    original_labels = table.obs[instance_key]
+    # Convert to categorical to get codes (0-based contiguous integers)
+    cat = pd.Categorical(original_labels)
+    # Add 1 to make labels start from 1 instead of 0
+    relabeled = cat.codes + 1
+    return pd.Series(relabeled, index=table.obs.index)
 
 
 def rasterize_bins_link_table_to_labels(sdata: SpatialData, table_name: str, rasterized_labels_name: str) -> None:
