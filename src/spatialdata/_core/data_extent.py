@@ -315,11 +315,6 @@ def _check_element_has_coordinate_system(element: SpatialElement, coordinate_sys
     transformations = get_transformation(element, get_all=True)
     assert isinstance(transformations, dict)
     coordinate_systems = list(transformations.keys())
-    if coordinate_system not in coordinate_systems:
-        raise ValueError(
-            f"The element does not contain any coordinate system named {coordinate_system!r}, "
-            f"please pass a different coordinate system with the argument 'coordinate_system'."
-        )
 
 
 def _compute_extent_in_coordinate_system(
