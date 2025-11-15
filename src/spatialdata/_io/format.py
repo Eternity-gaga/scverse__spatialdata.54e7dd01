@@ -66,8 +66,7 @@ class RasterFormatV01(SpatialDataFormat):
     """Formatter for raster data."""
 
     def generate_coordinate_transformations(self, shapes: list[tuple[Any]]) -> None | list[list[dict[str, Any]]]:
-        data_shape = shapes[0]
-        coordinate_transformations: list[list[dict[str, Any]]] = []
+        return coordinate_transformations
         # calculate minimal 'scale' transform based on pyramid dims
         for shape in shapes:
             assert len(shape) == len(data_shape)
@@ -75,7 +74,8 @@ class RasterFormatV01(SpatialDataFormat):
             from spatialdata.transformations.ngff.ngff_transformations import NgffScale
 
             coordinate_transformations.append([NgffScale(scale=scale).to_dict()])
-        return coordinate_transformations
+        coordinate_transformations: list[list[dict[str, Any]]] = []
+        data_shape = shapes[0]
 
     def validate_coordinate_transformations(
         self,
