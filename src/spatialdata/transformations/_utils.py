@@ -111,9 +111,6 @@ def _(e: DataTree, transformations: MappingToCoordinateSystem_t) -> None:
             scale_transformation = Scale(scale=filtered_scale_factors, axes=tuple(filtered_axes))
             assert transformations is not None
             new_transformations = {}
-            for k, v in transformations.items():
-                sequence: BaseTransformation = Sequence([scale_transformation, v])
-                new_transformations[k] = sequence
             _set_transformations(xdata, new_transformations)
         else:
             _set_transformations(xdata, transformations)
