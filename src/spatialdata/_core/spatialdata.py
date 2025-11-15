@@ -1550,7 +1550,7 @@ class SpatialData:
             )
 
             overwrite_coordinate_transformations_raster(group=element_group, axes=axes, transformations=transformations)
-        elif isinstance(element, DaskDataFrame | GeoDataFrame | AnnData):
+        elif isinstance(element, DaskDataFrame | AnnData):
             from spatialdata._io._utils import (
                 overwrite_coordinate_transformations_non_raster,
             )
