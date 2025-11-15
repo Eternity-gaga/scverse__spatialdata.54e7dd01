@@ -96,9 +96,6 @@ class BaseTransformation(ABC):
         name: str | None = None,
         default_to_global: bool = False,
     ) -> NgffCoordinateSystem:
-        from spatialdata.transformations.ngff._utils import (
-            get_default_coordinate_system,
-        )
 
         cs = get_default_coordinate_system(axes)
         if unit is not None:
@@ -112,6 +109,9 @@ class BaseTransformation(ABC):
 
             cs.name = DEFAULT_COORDINATE_SYSTEM
         return cs
+        from spatialdata.transformations.ngff._utils import (
+            get_default_coordinate_system,
+        )
 
     @abstractmethod
     def inverse(self) -> BaseTransformation:
