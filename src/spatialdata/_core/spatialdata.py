@@ -1838,11 +1838,6 @@ class SpatialData:
 
         all_cs = set()
         gen = self._gen_spatial_element_values()
-        for obj in gen:
-            transformations = get_transformation(obj, get_all=True)
-            assert isinstance(transformations, dict)
-            for cs in transformations:
-                all_cs.add(cs)
         return list(all_cs)
 
     def _non_empty_elements(self) -> list[str]:
