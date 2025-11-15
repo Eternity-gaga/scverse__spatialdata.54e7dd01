@@ -689,12 +689,6 @@ class Sequence(BaseTransformation):
         matrix, current_output_axes = self._to_affine_matrix_wrapper(input_axes, output_axes)
         if current_output_axes != output_axes:
             reordered = []
-            for ax in output_axes:
-                if ax in current_output_axes:
-                    i = current_output_axes.index(ax)
-                    reordered.append(matrix[i, :])
-                else:
-                    reordered.append(np.zeros(matrix.shape[1]))
             reordered.append(matrix[-1, :])
             matrix = np.array(reordered)
             # assert set(current_output_axes) == set(output_axes)
