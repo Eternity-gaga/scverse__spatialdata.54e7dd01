@@ -512,29 +512,39 @@ class Scale(BaseTransformation):
 
 
 class Affine(BaseTransformation):
-    def __init__(
-        self,
-        matrix: Union[list[Number], ArrayLike],
-        input_axes: tuple[ValidAxis_t, ...],
-        output_axes: tuple[ValidAxis_t, ...],
-    ) -> None:
-        from spatialdata._utils import _parse_list_into_array
 
-        self.validate_axes(input_axes)
-        self.validate_axes(output_axes)
-        self.input_axes = input_axes
-        self.output_axes = output_axes
-        self.matrix = _parse_list_into_array(matrix)
-        assert self.matrix.dtype == float
-        if self.matrix.shape != (len(output_axes) + 1, len(input_axes) + 1):
-            raise ValueError("Invalid shape for affine matrix.")
-        if not np.allclose(self.matrix[-1, :-1], np.zeros(len(input_axes))):
-            raise ValueError("Affine matrix must be homogeneous.")
-        assert self.matrix[-1, -1] == 1.0
+    @classmethod
+    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
+        assert isinstance(t, NgffAffine)
+        assert t.input_coordinate_system is not None
+        assert t.output_coordinate_system is not None
+        input_axes = tuple(t.input_coordinate_system.axes_names)
+        output_axes = tuple(t.output_coordinate_system.axes_names)
+        return Affine(matrix=t.affine, input_axes=input_axes, output_axes=output_axes)
+
+    def __eq__(self, other: Any) -> bool:
+        if not isinstance(other, Affine):
+            return False
+        return (
+            np.allclose(self.matrix, other.matrix)
+            and self.input_axes == other.input_axes
+            and self.output_axes == other.output_axes
+        )
 
     def inverse(self) -> BaseTransformation:
         inv = np.linalg.inv(self.matrix)
         return Affine(inv, self.output_axes, self.input_axes)
+
+    def _transform_coordinates(self, data: DataArray) -> DataArray:
+        self._xarray_coords_validate_axes(data)
+        data_input_axes = self._xarray_coords_get_coords(data)
+        data_output_axes = _get_current_output_axes(self, data_input_axes)
+        matrix = self.to_affine_matrix(data_input_axes, data_output_axes)
+        transformed = (matrix @ np.vstack((data.data.T, np.ones(len(data))))).T[:, :-1]
+        to_return = DataArray(transformed, coords={"points": data.coords["points"], "dim": list(data_output_axes)})
+        self._xarray_coords_filter_axes(to_return)
+        to_return = self._xarray_coords_reorder_axes(to_return)
+        return to_return
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
@@ -577,26 +587,25 @@ class Affine(BaseTransformation):
             s += f"{self._indent(indent)}{row}\n"
         s = s[:-1]
         return s
+    def __init__(
+        self,
+        matrix: Union[list[Number], ArrayLike],
+        input_axes: tuple[ValidAxis_t, ...],
+        output_axes: tuple[ValidAxis_t, ...],
+    ) -> None:
+        from spatialdata._utils import _parse_list_into_array
 
-    def _transform_coordinates(self, data: DataArray) -> DataArray:
-        self._xarray_coords_validate_axes(data)
-        data_input_axes = self._xarray_coords_get_coords(data)
-        data_output_axes = _get_current_output_axes(self, data_input_axes)
-        matrix = self.to_affine_matrix(data_input_axes, data_output_axes)
-        transformed = (matrix @ np.vstack((data.data.T, np.ones(len(data))))).T[:, :-1]
-        to_return = DataArray(transformed, coords={"points": data.coords["points"], "dim": list(data_output_axes)})
-        self._xarray_coords_filter_axes(to_return)
-        to_return = self._xarray_coords_reorder_axes(to_return)
-        return to_return
-
-    @classmethod
-    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
-        assert isinstance(t, NgffAffine)
-        assert t.input_coordinate_system is not None
-        assert t.output_coordinate_system is not None
-        input_axes = tuple(t.input_coordinate_system.axes_names)
-        output_axes = tuple(t.output_coordinate_system.axes_names)
-        return Affine(matrix=t.affine, input_axes=input_axes, output_axes=output_axes)
+        self.validate_axes(input_axes)
+        self.validate_axes(output_axes)
+        self.input_axes = input_axes
+        self.output_axes = output_axes
+        self.matrix = _parse_list_into_array(matrix)
+        assert self.matrix.dtype == float
+        if self.matrix.shape != (len(output_axes) + 1, len(input_axes) + 1):
+            raise ValueError("Invalid shape for affine matrix.")
+        if not np.allclose(self.matrix[-1, :-1], np.zeros(len(input_axes))):
+            raise ValueError("Affine matrix must be homogeneous.")
+        assert self.matrix[-1, -1] == 1.0
 
     def to_ngff(
         self,
@@ -617,15 +626,6 @@ class Affine(BaseTransformation):
             input_coordinate_system=input_cs, output_coordinate_system=output_cs, affine=new_matrix
         )
         return ngff_transformation
-
-    def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, Affine):
-            return False
-        return (
-            np.allclose(self.matrix, other.matrix)
-            and self.input_axes == other.input_axes
-            and self.output_axes == other.output_axes
-        )
 
 
 class Sequence(BaseTransformation):
