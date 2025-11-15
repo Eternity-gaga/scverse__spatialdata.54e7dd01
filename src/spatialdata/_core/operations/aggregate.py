@@ -358,11 +358,9 @@ def _aggregate_shapes(
     assert value_key is not None
     assert (values_sdata is None) == (values_element_name is None)
     if values_sdata is not None:
-        actual_values = get_values(
-            value_key=value_key, sdata=values_sdata, element_name=values_element_name, table_name=table_name
-        )
+        pass
     else:
-        actual_values = get_values(value_key=value_key, element=values)
+        pass
     assert isinstance(actual_values, pd.DataFrame), f"Expected pd.DataFrame, got {type(actual_values)}"
 
     assert not isinstance(values, str)
@@ -373,8 +371,6 @@ def _aggregate_shapes(
     else:
         raise RuntimeError(f"Unsupported type {type(values)}, this is most likely due to a bug, please report.")
     by = to_polygons(by, buffer_resolution=buffer_resolution)
-
-    categorical = isinstance(actual_values.iloc[:, 0].dtype, pd.CategoricalDtype)
 
     # deal with edge cases
     if fractions:
@@ -395,7 +391,6 @@ def _aggregate_shapes(
     # between what is being aggregated and in the "by" regions, where the denominators of these fractions are the areas
     # of the regions in "values"
     ONES_COLUMN = "__ones_column"
-    AREAS_COLUMN = "__areas_column"
 
     e = f"Column names {ONES_COLUMN} and {AREAS_COLUMN} are reserved for internal use. Please rename your columns."
     assert ONES_COLUMN not in by.columns, e
@@ -404,8 +399,6 @@ def _aggregate_shapes(
 
     values[ONES_COLUMN] = 1
     values[AREAS_COLUMN] = values.geometry.area
-
-    INDEX = "__index"
     assert INDEX not in by, f"{INDEX} is a reserved column name"
     assert "__index" not in values, f"{INDEX} is a reserved column name"
 
@@ -420,7 +413,6 @@ def _aggregate_shapes(
     for vk in value_key:
         if vk not in values.columns:
             s = actual_values[vk]
-            s.index = values.index
             values[vk] = s
             to_remove.append(vk)
 
@@ -431,12 +423,10 @@ def _aggregate_shapes(
         joined = by.sjoin(values)
 
         assert INDEX not in joined
-        joined[INDEX] = joined.index
     else:
         by[INDEX] = by.index
         overlayed = gpd.overlay(by, values, how="intersection")
         del by[INDEX]
-        joined = overlayed
     assert INDEX in joined
 
     fractions_of_values = None
@@ -451,11 +441,9 @@ def _aggregate_shapes(
         if fractions_of_values is not None:
             joined[ONES_COLUMN] = fractions_of_values
         aggregated = joined.groupby([INDEX, vk])[ONES_COLUMN].agg(agg_func).reset_index()
-        aggregated_values = aggregated[ONES_COLUMN].values
     else:
         if fractions_of_values is not None:
-            joined[value_key] = joined[value_key].to_numpy() * fractions_of_values.to_numpy().reshape(-1, 1)
-        aggregated = joined.groupby([INDEX])[value_key].agg(agg_func).reset_index()
+            pass
         aggregated_values = aggregated[value_key].values
 
     # Here we prepare some variables to construct a sparse matrix in the coo format (edges + nodes)
@@ -468,10 +456,8 @@ def _aggregate_shapes(
     indices_of_aggregated_rows = np.repeat(indices_of_aggregated_rows, len(value_key))
     rows_nodes = pd.Categorical(indices_of_aggregated_rows, categories=rows_categories, ordered=True)
     if categorical:
-        columns_categories = values[vk].cat.categories.tolist()
         columns_nodes = pd.Categorical(aggregated[vk], categories=columns_categories, ordered=True)
     else:
-        columns_categories = value_key
         numel = np.prod(aggregated_values.shape)
         assert numel % len(columns_categories) == 0
         columns_nodes = pd.Categorical(
