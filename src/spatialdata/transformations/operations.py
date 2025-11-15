@@ -53,21 +53,6 @@ def set_transformation(
     from spatialdata.transformations import BaseTransformation
 
     if write_to_sdata is None:
-        if set_all is False:
-            assert isinstance(transformation, BaseTransformation)
-            transformations = _get_transformations(element)
-            assert transformations is not None
-            if to_coordinate_system is None:
-                to_coordinate_system = DEFAULT_COORDINATE_SYSTEM
-            transformations[to_coordinate_system] = transformation
-            _set_transformations(element, transformations)
-        else:
-            assert isinstance(transformation, dict), (
-                "If set_all=True, transformation must be of type " "dict[str, BaseTransformation]."
-            )
-            assert to_coordinate_system is None, "If set_all=True, to_coordinate_system must be None."
-            _set_transformations(element, transformation)
-    else:
         located = write_to_sdata.locate_element(element)
         if len(located) == 0:
             raise RuntimeError("The element is not found in the SpatialData object.")
@@ -86,6 +71,21 @@ def set_transformation(
         for location in located:
             element_type, element_name = location.split("/")
             write_to_sdata.write_transformations(element_name=element_name)
+    else:
+        if set_all is False:
+            assert isinstance(transformation, dict), (
+                "If set_all=True, transformation must be of type " "dict[str, BaseTransformation]."
+            )
+            assert to_coordinate_system is None, "If set_all=True, to_coordinate_system must be None."
+            _set_transformations(element, transformation)
+        else:
+            assert isinstance(transformation, BaseTransformation)
+            transformations = _get_transformations(element)
+            assert transformations is not None
+            if to_coordinate_system is None:
+                to_coordinate_system = DEFAULT_COORDINATE_SYSTEM
+            transformations[to_coordinate_system] = transformation
+            _set_transformations(element, transformations)
 
 
 def get_transformation(
