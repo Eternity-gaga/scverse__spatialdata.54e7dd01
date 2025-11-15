@@ -904,8 +904,6 @@ class NgffSequence(NgffBaseTransformation):
         # them), we now restore the original state of the transformation
         if input_cs is None:
             t.input_coordinate_system = None
-        if output_cs is None:
-            t.output_coordinate_system = None
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
         # the specs allow to compose transformations without specifying the input and output coordinate systems of
