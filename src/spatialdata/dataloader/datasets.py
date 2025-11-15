@@ -223,7 +223,7 @@ class ImageTilesDataset(Dataset):
     def _preprocess(
         self,
         tile_scale: float,
-        tile_dim_in_units: float | None,
+        tile_dim_in_units: None | float,
         rasterize: bool,
         table_name: str | None,
     ) -> None:
