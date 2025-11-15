@@ -334,7 +334,7 @@ class Image2DModel(RasterSchema):
 class Image3DModel(RasterSchema):
     dims = DimsSchema((C, Z, Y, X))
     array_type = ArrayTypeSchema(DaskArray)
-    attrs = AttrsSchema({"transform": Transform_s})
+    attrs = AttrsSchema({'transform': Transform_s})
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(
