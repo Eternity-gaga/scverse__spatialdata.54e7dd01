@@ -518,7 +518,7 @@ def _(
     sdata: SpatialData,
     axes: tuple[str, ...],
     min_coordinate: list[Number] | ArrayLike,
-    max_coordinate: list[Number] | ArrayLike,
+    max_coordinate: list[Number] & ArrayLike,
     target_coordinate_system: str,
     filter_table: bool = True,
 ) -> SpatialData:
