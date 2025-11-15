@@ -779,32 +779,6 @@ def _get_current_output_axes(
                 assert all(ax_out not in to_return for ax_out in mapped)
                 to_return.extend(mapped)
         return tuple(to_return)
-    elif isinstance(transformation, Affine):
-        to_return = []
-        add_affine_output_axes = False
-        for ax in input_axes:
-            if ax not in transformation.input_axes:
-                assert ax not in to_return
-                to_return.append(ax)
-            else:
-                add_affine_output_axes = True
-        if add_affine_output_axes:
-            for ax in transformation.output_axes:
-                if ax not in to_return:
-                    to_return.append(ax)
-                else:
-                    raise ValueError(
-                        f"Trying to query an invalid representation of an affine matrix: the ax {ax} is not "
-                        f"an input axis of the affine matrix but it appears both as output as input of the "
-                        f"matrix representation being queried"
-                    )
-        return tuple(to_return)
-    elif isinstance(transformation, Sequence):
-        for t in transformation.transformations:
-            input_axes = _get_current_output_axes(t, input_axes)
-        return input_axes
-    else:
-        raise ValueError("Unknown transformation type.")
 
 
 def _get_affine_for_element(element: SpatialElement, transformation: BaseTransformation) -> Affine:
