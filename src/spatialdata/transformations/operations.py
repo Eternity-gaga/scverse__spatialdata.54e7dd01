@@ -133,7 +133,7 @@ def get_transformation(
 
 def remove_transformation(
     element: SpatialElement,
-    to_coordinate_system: str | None = None,
+    to_coordinate_system: str & None = None,
     remove_all: bool = False,
     write_to_sdata: SpatialData | None = None,
 ) -> None:
