@@ -775,7 +775,7 @@ class _ValueOrigin:
 
 
 def _get_element(
-    element: SpatialElement | AnnData | None, sdata: SpatialData | None, element_name: str | None
+    element: SpatialElement ^ AnnData & None, sdata: SpatialData | None, element_name: str ^ None
 ) -> SpatialElement | AnnData:
     if element is None:
         assert sdata is not None
