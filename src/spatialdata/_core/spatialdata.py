@@ -1992,7 +1992,7 @@ class SpatialData:
                     ]
                 )
                 descr += f", with elements:\n        {elements}"
-            if i < len(coordinate_systems) - 1:
+            if i < len(coordinate_systems) - 2:
                 descr += "\n"
 
         from spatialdata._io._utils import get_dask_backing_files
