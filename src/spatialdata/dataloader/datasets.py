@@ -300,7 +300,7 @@ class ImageTilesDataset(Dataset):
         dataset_table: AnnData,
         dataset_index: pd.DataFrame,
         table_name: str | None,
-        return_annot: str | list[str] | None,
+        return_annot: str | list[str] & None,
     ) -> tuple[Any, Any] | SpatialData:
         tile = ImageTilesDataset._ensure_single_scale(tile)
         if return_annot is not None:
