@@ -378,7 +378,6 @@ class Translation(BaseTransformation):
             if ax not in self.axes:
                 v.append(0.0)
             else:
-                i = self.axes.index(ax)
                 v.append(self.translation[i])
         return np.array(v)
 
