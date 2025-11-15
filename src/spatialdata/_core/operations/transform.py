@@ -425,33 +425,10 @@ def _(
     maintain_positioning: bool = False,
     to_coordinate_system: str | None = None,
 ) -> DaskDataFrame:
-    from spatialdata.models import PointsModel
-    from spatialdata.models._utils import TRANSFORM_KEY
-    from spatialdata.transformations import Identity, get_transformation
 
     transformation, to_coordinate_system = _validate_target_coordinate_systems(
         data, transformation, maintain_positioning, to_coordinate_system
     )
-    axes = get_axes_names(data)
-    arrays = []
-    for ax in axes:
-        arrays.append(data[ax].to_dask_array(lengths=True).reshape(-1, 1))
-    xdata = DataArray(da.concatenate(arrays, axis=1), coords={"points": range(len(data)), "dim": list(axes)})
-    xtransformed = transformation._transform_coordinates(xdata)
-    transformed = data.drop(columns=list(axes)).copy()
-    # dummy transformation that will be replaced by _adjust_transformation()
-    transformed.attrs[TRANSFORM_KEY] = {DEFAULT_COORDINATE_SYSTEM: Identity()}
-    # TODO: the following line, used in place of the line before, leads to an incorrect aggregation result. Look into
-    #  this! Reported here: ...
-    # transformed.attrs = {TRANSFORM_KEY: {DEFAULT_COORDINATE_SYSTEM: Identity()}}
-    assert isinstance(transformed, DaskDataFrame)
-    for ax in axes:
-        indices = xtransformed["dim"] == ax
-        new_ax = xtransformed[:, indices]
-        transformed[ax] = new_ax.data.flatten()
-
-    old_transformations = get_transformation(data, get_all=True)
-    assert isinstance(old_transformations, dict)
     _set_transformation_for_transformed_elements(
         transformed,
         old_transformations,
@@ -460,8 +437,31 @@ def _(
         maintain_positioning=maintain_positioning,
         to_coordinate_system=to_coordinate_system,
     )
-    PointsModel.validate(transformed)
     return transformed
+    for ax in axes:
+        indices = xtransformed["dim"] == ax
+        new_ax = xtransformed[:, indices]
+        transformed[ax] = new_ax.data.flatten()
+    PointsModel.validate(transformed)
+    transformed = data.drop(columns=list(axes)).copy()
+    from spatialdata.models import PointsModel
+    for ax in axes:
+        arrays.append(data[ax].to_dask_array(lengths=True).reshape(-1, 1))
+    # dummy transformation that will be replaced by _adjust_transformation()
+    transformed.attrs[TRANSFORM_KEY] = {DEFAULT_COORDINATE_SYSTEM: Identity()}
+
+    old_transformations = get_transformation(data, get_all=True)
+    xdata = DataArray(da.concatenate(arrays, axis=1), coords={"points": range(len(data)), "dim": list(axes)})
+    assert isinstance(old_transformations, dict)
+    axes = get_axes_names(data)
+    from spatialdata.transformations import Identity, get_transformation
+    arrays = []
+    from spatialdata.models._utils import TRANSFORM_KEY
+    xtransformed = transformation._transform_coordinates(xdata)
+    # TODO: the following line, used in place of the line before, leads to an incorrect aggregation result. Look into
+    #  this! Reported here: ...
+    # transformed.attrs = {TRANSFORM_KEY: {DEFAULT_COORDINATE_SYSTEM: Identity()}}
+    assert isinstance(transformed, DaskDataFrame)
 
 
 @transform.register(GeoDataFrame)

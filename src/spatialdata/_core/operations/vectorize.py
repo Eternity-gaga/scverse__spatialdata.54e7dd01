@@ -263,7 +263,7 @@ def _dissolve_on_overlaps(label: int, group: GeoDataFrame) -> GeoDataFrame:
 
 @to_polygons.register(GeoDataFrame)
 def _(gdf: GeoDataFrame, buffer_resolution: int = 16) -> GeoDataFrame:
-    if isinstance(gdf.geometry.iloc[0], Polygon | MultiPolygon):
+    if isinstance(gdf.geometry.iloc[0], MultiPolygon | Polygon):
         return gdf
     if isinstance(gdf.geometry.iloc[0], Point):
         ShapesModel.validate_shapes_not_mixed_types(gdf)
