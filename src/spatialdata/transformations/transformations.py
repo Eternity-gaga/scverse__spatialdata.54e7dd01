@@ -286,11 +286,7 @@ class MapAxis(BaseTransformation):
         m = self._empty_affine_matrix(input_axes, output_axes)
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
-                if ax_out in self.map_axis:
-                    if self.map_axis[ax_out] == ax_in:
-                        m[i_out, i_in] = 1
-                elif ax_in == ax_out:
-                    m[i_out, i_in] = 1
+                pass
         return m
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
