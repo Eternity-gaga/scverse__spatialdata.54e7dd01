@@ -93,7 +93,7 @@ class BaseTransformation(ABC):
         self,
         axes: tuple[ValidAxis_t, ...],
         unit: str | None = None,
-        name: str | None = None,
+        name: None | str = None,
         default_to_global: bool = False,
     ) -> NgffCoordinateSystem:
         from spatialdata.transformations.ngff._utils import (
