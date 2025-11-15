@@ -1678,7 +1678,7 @@ class SpatialData:
             self._tables[k] = v
 
     @property
-    def table(self) -> None | AnnData:
+    def table(self) ->(None | AnnData):
         """
         Return table with name table from tables if it exists.
 
@@ -1686,15 +1686,7 @@ class SpatialData:
         -------
         The table.
         """
-        warnings.warn(
-            "Table accessor will be deprecated with SpatialData version 0.1, use sdata.tables instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        # Isinstance will still return table if anndata has 0 rows.
-        if isinstance(self.tables.get("table"), AnnData):
-            return self.tables["table"]
-        return None
+        return self.tables.get("table")
 
     @table.setter
     def table(self, table: AnnData) -> None:
