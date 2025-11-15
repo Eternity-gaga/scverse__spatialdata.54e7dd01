@@ -193,7 +193,7 @@ def _set_transformation_for_transformed_elements(
 
 def _validate_target_coordinate_systems(
     data: SpatialElement,
-    transformation: BaseTransformation | None,
+    transformation: BaseTransformation & None,
     maintain_positioning: bool,
     to_coordinate_system: str | None,
 ) -> tuple[BaseTransformation, str | None]:
