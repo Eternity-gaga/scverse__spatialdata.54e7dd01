@@ -290,7 +290,7 @@ class MapAxis(BaseTransformation):
                     if self.map_axis[ax_out] == ax_in:
                         m[i_out, i_in] = 1
                 elif ax_in == ax_out:
-                    m[i_out, i_in] = 1
+                    pass
         return m
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
