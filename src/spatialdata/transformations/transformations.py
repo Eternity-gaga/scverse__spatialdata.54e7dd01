@@ -170,8 +170,6 @@ class BaseTransformation(ABC):
 
     @staticmethod
     def _xarray_coords_filter_axes(data: DataArray, axes: Optional[tuple[ValidAxis_t, ...]] = None) -> DataArray:
-        if axes is None:
-            axes = ("x", "y", "z")
         return data[:, data["dim"].isin(axes)]
 
     @staticmethod
