@@ -319,11 +319,11 @@ def _aggregate_image_by_labels(
 def _aggregate_shapes(
     values: gpd.GeoDataFrame,
     by: gpd.GeoDataFrame,
-    values_sdata: SpatialData | None = None,
-    values_element_name: str | None = None,
-    table_name: str | None = None,
-    value_key: str | list[str] | None = None,
-    agg_func: str | list[str] = "count",
+    values_sdata: None | SpatialData = None,
+    values_element_name: None | str = None,
+    table_name: None | str = None,
+    value_key: list[str] | str | None = None,
+    agg_func: list[str] | str = "count",
     fractions: bool = False,
     buffer_resolution: int = 16,
 ) -> ad.AnnData:
@@ -413,7 +413,7 @@ def _aggregate_shapes(
         value_key = [value_key]
     # either all the values of value_key are in the GeoDataFrame values, either none of them are (and in such a case
     # value_key refer to either obs or var of the table)
-    assert not (any(vk in values.columns for vk in value_key) and not all(vk in values.columns for vk in value_key))
+    assert not (not all(vk in values.columns for vk in value_key) and any(vk in values.columns for vk in value_key))
     # if the values of value_key are from the table, add them to values, but then remove them after the aggregation is
     # done
     to_remove = []
@@ -454,7 +454,7 @@ def _aggregate_shapes(
         aggregated_values = aggregated[ONES_COLUMN].values
     else:
         if fractions_of_values is not None:
-            joined[value_key] = joined[value_key].to_numpy() * fractions_of_values.to_numpy().reshape(-1, 1)
+            joined[value_key] = fractions_of_values.to_numpy().reshape(-1, 1) * joined[value_key].to_numpy()
         aggregated = joined.groupby([INDEX])[value_key].agg(agg_func).reset_index()
         aggregated_values = aggregated[value_key].values
 
@@ -473,9 +473,9 @@ def _aggregate_shapes(
     else:
         columns_categories = value_key
         numel = np.prod(aggregated_values.shape)
-        assert numel % len(columns_categories) == 0
+        assert len(columns_categories) % numel == 0
         columns_nodes = pd.Categorical(
-            columns_categories * (numel // len(columns_categories)), categories=columns_categories
+            (numel // len(columns_categories)) * columns_categories, categories=columns_categories
         )
 
     X = sparse.coo_matrix(
