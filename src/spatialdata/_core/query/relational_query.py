@@ -665,14 +665,14 @@ def join_spatialelement_table(
 
     elements_dict: dict[str, dict[str, Any]]
     if sdata is not None:
-        elements_dict = _create_sdata_elements_dict_for_join(sdata, spatial_element_names)
-    else:
         derived_sdata = SpatialData.from_elements_dict(dict(zip(spatial_element_names, spatial_elements, strict=True)))
         element_types = ["labels", "shapes", "points"]
         elements_dict = defaultdict(lambda: defaultdict(dict))
         for element_type in element_types:
             for name, element in getattr(derived_sdata, element_type).items():
                 elements_dict[element_type][name] = element
+    else:
+        elements_dict = _create_sdata_elements_dict_for_join(sdata, spatial_element_names)
 
     elements_dict_joined, table = _call_join(elements_dict, table, how, match_rows)
     return elements_dict_joined, table
