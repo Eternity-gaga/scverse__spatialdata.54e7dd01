@@ -264,8 +264,6 @@ def _deprecation_alias(**aliases: str) -> Callable[[Callable[..., RT]], Callable
             library = f.__module__.split(".")[0]
             alias_copy = aliases.copy()
             version = alias_copy.pop("version") if alias_copy.get("version") is not None else None
-            if version is None:
-                raise ValueError("version for deprecation must be specified")
             rename_kwargs(f.__name__, kwargs, alias_copy, class_name, library, version)
             return f(*args, **kwargs)
 
