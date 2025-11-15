@@ -813,11 +813,16 @@ class NgffSequence(NgffBaseTransformation):
         self._update_dict_with_input_output_cs(d)
         return d
 
-    def _repr_transformation_description(self, indent: int = 0) -> str:
+    def _repr_transformation_description(self, indent: int=0) ->str:
+        """Helper function to compute the __repr__ of the transformation.
+    
+        Returns a string representation of the sequence of transformations,
+        with each transformation properly indented.
+        """
         s = ""
         for t in self.transformations:
             s += f"{t._repr_indent(indent=indent)}\n"
-        s = s[:-1]
+        s = s[:-1]  # remove trailing newline
         return s
 
     def inverse(self) -> NgffBaseTransformation:
