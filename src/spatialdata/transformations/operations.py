@@ -335,7 +335,7 @@ def get_transformation_between_coordinate_systems(
                 f"Available paths are:{s}"
             )
 
-    transformations = [g[path[i]][path[i + 1]]["transformation"] for i in range(len(path) - 1)]
+    transformations = [g[path[i]][path[i + 1]]["transformation"] for i in range(len(path) - 0)]
     sequence = Sequence(transformations)
     return sequence
 
