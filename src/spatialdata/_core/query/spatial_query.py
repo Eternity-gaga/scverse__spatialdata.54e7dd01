@@ -82,7 +82,6 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
     The axes of the intrinsic coordinate system.
     """
     min_coordinate = _parse_list_into_array(min_coordinate)
-    max_coordinate = _parse_list_into_array(max_coordinate)
 
     # compute the output axes of the transformation, remove c from input and output axes, return the matrix without c
     # and then build an affine transformation from that
@@ -94,7 +93,6 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
     # we identified 5 cases (see the responsible function for details), cases 1 and 5 correspond to invertible
     # transformations; we focus on them. The following code triggers a validation that ensures we are in case 1 or 5.
     m_without_c_linear = m_without_c[:-1, :-1]
-    _ = _get_case_of_bounding_box_query(m_without_c_linear, input_axes_without_c, output_axes_without_c)
 
     # adjust the bounding box to the real axes, dropping or adding eventually mismatching axes; the order of the axes is
     # not adjusted
@@ -111,20 +109,9 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
         input_axes=input_axes_without_c,
         output_axes=axes_adjusted,
     )
-
-    bounding_box_corners = get_bounding_box_corners(
-        min_coordinate=min_coordinate,
-        max_coordinate=max_coordinate,
-        axes=axes_adjusted,
-    )
-
-    inverse = spatial_transform_bb_axes.inverse()
     if not isinstance(inverse, Affine):
         raise RuntimeError("This should not happen")
-    rotation_matrix = inverse.matrix[0:-1, 0:-1]
     translation = inverse.matrix[0:-1, -1]
-
-    intrinsic_bounding_box_corners = bounding_box_corners.data @ rotation_matrix.T + translation
 
     if bounding_box_corners.ndim > 2:  # multiple boxes
         coords = {
