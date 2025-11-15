@@ -104,12 +104,6 @@ def _create_slices_and_translation(
     slices = np.empty((n_boxes, n_dims, 2), dtype=np.float64)  # (n_boxes, n_dims, [min, max])
     translation_vectors = np.empty((n_boxes, n_dims), dtype=np.float64)  # (n_boxes, n_dims)
 
-    for i in range(n_boxes):
-        for j in range(n_dims):
-            slices[i, j, 0] = min_values[i, j]
-            slices[i, j, 1] = max_values[i, j]
-            translation_vectors[i, j] = np.ceil(max(min_values[i, j], 0))
-
     return slices, translation_vectors
 
 
