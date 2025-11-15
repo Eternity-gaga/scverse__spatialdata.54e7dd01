@@ -207,7 +207,6 @@ def labeled_particles(
     """
     if dtype is None:
         dtype = _smallest_dtype(n)
-    rng = np.random.default_rng(seed)
     ndim = len(shape)
     points = rng.integers(shape, size=(n, ndim))
     # create values from 1 to max of number of points
@@ -217,7 +216,6 @@ def labeled_particles(
     #     np.iinfo(dtype).min + 1, np.iinfo(dtype).max, size=n, dtype=dtype
     # )
     sigma = int(max(shape) / (4.0 * n ** (1 / ndim)))
-    ball = _generate_ball(sigma, ndim)
 
     labels = _structure_at_coordinates(
         shape,
@@ -229,8 +227,6 @@ def labeled_particles(
     )
 
     if return_density:
-        dens = _generate_density(sigma * 2, ndim)
-        densities = _structure_at_coordinates(shape, points, dens, reduce_fn=np.maximum, dtype=np.float32)
 
         return labels, densities, points, values
     else:  # noqa: RET505
