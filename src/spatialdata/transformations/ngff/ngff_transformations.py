@@ -828,7 +828,58 @@ class NgffSequence(NgffBaseTransformation):
         )
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        input_axes, output_axes = self._get_axes_from_coordinate_systems()
+        """Get and validate the input and output axes for the sequence transformation.
+    
+        Returns
+        -------
+        tuple[tuple[str, ...], tuple[str, ...]]
+            A tuple containing (input_axes, output_axes) where:
+            - input_axes are the axes names of the input coordinate system
+            - output_axes are the axes names of the output coordinate system
+        
+        Raises
+        ------
+        ValueError
+            If the transformations in the sequence have incompatible axes
+        """
+        if not isinstance(self.input_coordinate_system, NgffCoordinateSystem):
+            raise ValueError("Input coordinate system not specified")
+        if not isinstance(self.output_coordinate_system, NgffCoordinateSystem):
+            raise ValueError("Output coordinate system not specified")
+        
+        input_axes = self.input_coordinate_system.axes_names
+        output_axes = self.output_coordinate_system.axes_names
+    
+        # Check first transformation's input matches sequence input
+        first_input = self.transformations[0].input_coordinate_system
+        if first_input is not None and first_input.axes_names != input_axes:
+            raise ValueError(
+                f"First transformation's input axes {first_input.axes_names} "
+                f"don't match sequence input axes {input_axes}"
+            )
+    
+        # Check last transformation's output matches sequence output
+        last_output = self.transformations[-1].output_coordinate_system
+        if last_output is not None and last_output.axes_names != output_axes:
+            raise ValueError(
+                f"Last transformation's output axes {last_output.axes_names} "
+                f"don't match sequence output axes {output_axes}"
+            )
+    
+        # Check intermediate transformations have matching axes
+        prev_output = None
+        for t in self.transformations:
+            if prev_output is not None:
+                current_input = t.input_coordinate_system
+                if current_input is not None and current_input.axes_names != prev_output.axes_names:
+                    raise ValueError(
+                        f"Transformation input axes {current_input.axes_names} "
+                        f"don't match previous output axes {prev_output.axes_names}"
+                    )
+        
+            if t.output_coordinate_system is not None:
+                prev_output = t.output_coordinate_system
+    
         return input_axes, output_axes
 
     @staticmethod
