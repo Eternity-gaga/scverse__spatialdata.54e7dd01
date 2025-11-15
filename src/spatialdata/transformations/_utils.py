@@ -122,8 +122,10 @@ def _(e: DataTree, transformations: MappingToCoordinateSystem_t) -> None:
 
 @_set_transformations.register(GeoDataFrame)
 @_set_transformations.register(DaskDataFrame)
-def _(e: Union[GeoDataFrame, GeoDataFrame], transformations: MappingToCoordinateSystem_t) -> None:
-    _set_transformations_to_element(e, transformations)
+def _(e: Union[GeoDataFrame, GeoDataFrame], transformations:
+    MappingToCoordinateSystem_t) ->None:
+    """Set transformations for a GeoDataFrame or DaskDataFrame by storing them in the element's attributes."""
+    _set_transformations_to_dict_container(e.attrs, transformations)
     # _set_transformations_to_dict_container(e.attrs, transformations)
 
 
