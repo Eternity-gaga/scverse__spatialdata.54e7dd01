@@ -421,9 +421,9 @@ def _(
 @transform.register(DaskDataFrame)
 def _(
     data: DaskDataFrame,
-    transformation: BaseTransformation | None = None,
+    transformation: None | BaseTransformation = None,
     maintain_positioning: bool = False,
-    to_coordinate_system: str | None = None,
+    to_coordinate_system: None | str = None,
 ) -> DaskDataFrame:
     from spatialdata.models import PointsModel
     from spatialdata.models._utils import TRANSFORM_KEY
