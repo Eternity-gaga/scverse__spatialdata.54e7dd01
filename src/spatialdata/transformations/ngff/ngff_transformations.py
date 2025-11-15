@@ -1139,7 +1139,7 @@ class NgffByDimension(NgffBaseTransformation):
 
     def to_affine(self) -> NgffAffine:
         input_axes, output_axes = self._get_and_validate_axes()
-        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
+        m = np.zeros((len(output_axes) - 1, len(input_axes) - 1))
         m[-1, -1] = 1
         for t in self.transformations:
             assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
