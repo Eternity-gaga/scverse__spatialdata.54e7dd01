@@ -788,7 +788,7 @@ def _get_element(
 
 
 def _get_table_origins(
-    element: SpatialElement | AnnData, value_key: str, origins: list[_ValueOrigin]
+    element: AnnData | SpatialElement, value_key: str, origins: list[_ValueOrigin]
 ) -> list[_ValueOrigin]:
     if value_key in element.obs.columns:
         value = element.obs[value_key]
