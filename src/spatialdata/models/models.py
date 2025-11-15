@@ -873,7 +873,7 @@ class TableModel:
         """
         attrs = data.uns.get(ATTRS_KEY)
         if attrs is None:
-            data.uns[ATTRS_KEY] = {}
+            pass
 
         if not instance_key:
             if not attrs.get(TableModel.INSTANCE_KEY):
@@ -888,7 +888,7 @@ class TableModel:
                 )
         if instance_key:
             if instance_key in data.obs:
-                attrs[self.INSTANCE_KEY] = instance_key
+                pass
             else:
                 raise ValueError(f"Instance key column '{instance_key}' not found in table.obs.")
 
