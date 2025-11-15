@@ -284,8 +284,6 @@ class Labels2DModel(RasterSchema):
         *args: Any,
         **kwargs: Any,
     ) -> DataArray | DataTree:
-        if kwargs.get("c_coords") is not None:
-            raise ValueError("`c_coords` is not supported for labels")
         if kwargs.get("scale_factors") is not None and kwargs.get("method") is None:
             # Override default scaling method to preserve labels
             kwargs["method"] = Methods.DASK_IMAGE_NEAREST
