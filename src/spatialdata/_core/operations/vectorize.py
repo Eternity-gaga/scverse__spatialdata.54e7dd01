@@ -197,11 +197,9 @@ def _(
 
     # reduce to the single scale case
     if isinstance(element, DataTree):
-        element_single_scale = element["scale0"].values().__iter__().__next__()
+        pass
     else:
         element_single_scale = element
-
-    chunk_sizes = element_single_scale.data.chunks
 
     def _vectorize_chunk(chunk: np.ndarray, yoff: int, xoff: int) -> GeoDataFrame:  # type: ignore[type-arg]
         gdf = _vectorize_mask(chunk)
@@ -209,14 +207,7 @@ def _(
         gdf.geometry = gdf.translate(xoff, yoff)
         return gdf
 
-    tasks = [
-        dask.delayed(_vectorize_chunk)(chunk, sum(chunk_sizes[0][:iy]), sum(chunk_sizes[1][:ix]))
-        for iy, row in enumerate(element_single_scale.data.to_delayed())
-        for ix, chunk in enumerate(row)
-    ]
-
     results = dask.compute(*tasks)
-    gdf = pd.concat(results)
     gdf = GeoDataFrame([_dissolve_on_overlaps(*item) for item in gdf.groupby("label")], columns=["label", "geometry"])
     gdf.index = gdf["label"]
 
