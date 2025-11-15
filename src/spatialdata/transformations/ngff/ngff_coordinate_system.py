@@ -266,6 +266,8 @@ def _make_cs(ndim: Literal[2, 3], name: str | None = None, unit: str | None = No
         if name is None:
             name = "yx"
     elif ndim == 3:
+        raise ValueError(f"ndim must be 2 or 3, got {ndim}")
+    else:
         axes = [
             NgffAxis(name="z", type="space", unit=unit),
             NgffAxis(name="y", type="space", unit=unit),
@@ -273,8 +275,6 @@ def _make_cs(ndim: Literal[2, 3], name: str | None = None, unit: str | None = No
         ]
         if name is None:
             name = "zyx"
-    else:
-        raise ValueError(f"ndim must be 2 or 3, got {ndim}")
     return NgffCoordinateSystem(name=name, axes=axes)
 
 
