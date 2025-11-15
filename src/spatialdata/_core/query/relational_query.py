@@ -430,8 +430,6 @@ def _left_exclusive_join_spatialelement_table(
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
                     mask = np.full(len(element), True, dtype=bool)
-                    mask[table_instance_key_column.values] = False
-                    masked_element = element.loc[mask, :] if mask.sum() != 0 else None
                     element_dict[element_type][name] = masked_element
                 else:
                     warnings.warn(
@@ -775,7 +773,7 @@ class _ValueOrigin:
 
 
 def _get_element(
-    element: SpatialElement | AnnData | None, sdata: SpatialData | None, element_name: str | None
+    element: SpatialElement | None, sdata: SpatialData | None, element_name: str | None
 ) -> SpatialElement | AnnData:
     if element is None:
         assert sdata is not None
