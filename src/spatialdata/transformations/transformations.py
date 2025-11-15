@@ -433,16 +433,6 @@ class Translation(BaseTransformation):
 
 
 class Scale(BaseTransformation):
-    def __init__(self, scale: Union[list[Number], ArrayLike], axes: tuple[ValidAxis_t, ...]) -> None:
-        from spatialdata._utils import _parse_list_into_array
-
-        self.scale = _parse_list_into_array(scale)
-        self.validate_axes(axes)
-        self.axes = axes
-        assert len(self.scale) == len(self.axes)
-
-    def inverse(self) -> BaseTransformation:
-        return Scale(1 / self.scale, self.axes)
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
@@ -457,6 +447,23 @@ class Scale(BaseTransformation):
                     m[i_out, i_in] = scale_factor
         return m
 
+    @classmethod
+    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
+        assert isinstance(t, NgffScale)
+        assert t.input_coordinate_system is not None
+        assert t.output_coordinate_system is not None
+        input_axes = tuple(t.input_coordinate_system.axes_names)
+        output_axes = tuple(t.output_coordinate_system.axes_names)
+        assert input_axes == output_axes
+        return Scale(scale=t.scale, axes=input_axes)
+    def __init__(self, scale: Union[list[Number], ArrayLike], axes: tuple[ValidAxis_t, ...]) -> None:
+        from spatialdata._utils import _parse_list_into_array
+
+        self.scale = _parse_list_into_array(scale)
+        self.validate_axes(axes)
+        self.axes = axes
+        assert len(self.scale) == len(self.axes)
+
     def to_scale_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(axes)
         v = []
@@ -468,27 +475,11 @@ class Scale(BaseTransformation):
                 v.append(self.scale[i])
         return np.array(v)
 
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        return f"({', '.join(self.axes)})\n{self._indent(indent)}{self.scale}"
+    def inverse(self) -> BaseTransformation:
+        return Scale(1 / self.scale, self.axes)
 
-    def _transform_coordinates(self, data: DataArray) -> DataArray:
-        self._xarray_coords_validate_axes(data)
-        output_axes = self._xarray_coords_get_coords(data)
-        scale_adjusted = self.to_scale_vector(axes=output_axes)
-        scale = DataArray(scale_adjusted, coords={"dim": list(output_axes)})
-        transformed = data * scale
-        to_return = self._xarray_coords_reorder_axes(transformed)
-        return to_return
-
-    @classmethod
-    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
-        assert isinstance(t, NgffScale)
-        assert t.input_coordinate_system is not None
-        assert t.output_coordinate_system is not None
-        input_axes = tuple(t.input_coordinate_system.axes_names)
-        output_axes = tuple(t.output_coordinate_system.axes_names)
-        assert input_axes == output_axes
-        return Scale(scale=t.scale, axes=input_axes)
+    def __eq__(self, other: Any) -> bool:
+        return isinstance(other, Scale) and np.allclose(self.scale, other.scale) and self.axes == other.axes
 
     def to_ngff(
         self,
@@ -507,8 +498,17 @@ class Scale(BaseTransformation):
         )
         return ngff_transformation
 
-    def __eq__(self, other: Any) -> bool:
-        return isinstance(other, Scale) and np.allclose(self.scale, other.scale) and self.axes == other.axes
+    def _transform_coordinates(self, data: DataArray) -> DataArray:
+        self._xarray_coords_validate_axes(data)
+        output_axes = self._xarray_coords_get_coords(data)
+        scale_adjusted = self.to_scale_vector(axes=output_axes)
+        scale = DataArray(scale_adjusted, coords={"dim": list(output_axes)})
+        transformed = data * scale
+        to_return = self._xarray_coords_reorder_axes(transformed)
+        return to_return
+
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        return f"({', '.join(self.axes)})\n{self._indent(indent)}{self.scale}"
 
 
 class Affine(BaseTransformation):
