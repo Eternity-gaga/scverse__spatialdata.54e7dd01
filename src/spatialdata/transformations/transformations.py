@@ -459,12 +459,10 @@ class Scale(BaseTransformation):
 
     def to_scale_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(axes)
-        v = []
         for ax in axes:
             if ax not in self.axes:
                 v.append(1.0)
             else:
-                i = self.axes.index(ax)
                 v.append(self.scale[i])
         return np.array(v)
 
