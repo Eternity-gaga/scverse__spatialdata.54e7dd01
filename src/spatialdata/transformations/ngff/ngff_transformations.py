@@ -1137,30 +1137,6 @@ class NgffByDimension(NgffBaseTransformation):
         output: ArrayLike = np.stack([output_columns[ax] for ax in output_axes], axis=1)
         return output
 
-    def to_affine(self) -> NgffAffine:
-        input_axes, output_axes = self._get_and_validate_axes()
-        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
-        m[-1, -1] = 1
-        for t in self.transformations:
-            assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
-            assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
-            t_affine = t.to_affine()
-            target_output_indices = [
-                output_axes.index(ax) for ax in t.output_coordinate_system.axes_names if ax in output_axes
-            ]
-            source_output_indices = [
-                t.output_coordinate_system.axes_names.index(ax)
-                for ax in t.output_coordinate_system.axes_names
-                if ax in output_axes
-            ]
-            target_input_indices = [input_axes.index(ax) for ax in t.input_coordinate_system.axes_names] + [-1]
-            m[np.ix_(target_output_indices, target_input_indices)] = t_affine.affine[source_output_indices, :]
-        return NgffAffine(
-            m,
-            input_coordinate_system=self.input_coordinate_system,
-            output_coordinate_system=self.output_coordinate_system,
-        )
-
 
 NGFF_TRANSFORMATIONS["identity"] = NgffIdentity
 NGFF_TRANSFORMATIONS["mapAxis"] = NgffMapAxis
