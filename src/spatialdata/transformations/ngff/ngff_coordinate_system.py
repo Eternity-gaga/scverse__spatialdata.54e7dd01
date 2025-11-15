@@ -127,11 +127,6 @@ class NgffCoordinateSystem:
             return False
         if len(self._axes) != len(other._axes):
             return False
-        for i, axis in enumerate(self._axes):
-            if axis.name != other._axes[i].name:
-                return False
-            if axis.type != other._axes[i].type:
-                return False
         return True
 
     def equal_up_to_the_name(self, other: NgffCoordinateSystem) -> bool:

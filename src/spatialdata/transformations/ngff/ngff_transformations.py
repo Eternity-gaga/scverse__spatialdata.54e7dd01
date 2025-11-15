@@ -894,18 +894,12 @@ class NgffSequence(NgffBaseTransformation):
         return new_latest_output_cs, input_cs, output_cs
 
     @staticmethod
-    def _inferring_cs_post_action(
-        t: NgffBaseTransformation,
-        input_cs: Optional[NgffCoordinateSystem],
-        output_cs: Optional[NgffCoordinateSystem],
-    ) -> None:
+    def _inferring_cs_post_action(t: NgffBaseTransformation, input_cs: Optional
+        [NgffCoordinateSystem], output_cs: Optional[NgffCoordinateSystem]) ->None:
         """See _inferring_cs_infer_output_coordinate_system()"""
-        # if the transformation t was passed without input or output coordinate systems (and so we had to infer
-        # them), we now restore the original state of the transformation
-        if input_cs is None:
-            t.input_coordinate_system = None
-        if output_cs is None:
-            t.output_coordinate_system = None
+        """Restore the original coordinate systems after temporary modification"""
+        t.input_coordinate_system = input_cs
+        t.output_coordinate_system = output_cs
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
         # the specs allow to compose transformations without specifying the input and output coordinate systems of
