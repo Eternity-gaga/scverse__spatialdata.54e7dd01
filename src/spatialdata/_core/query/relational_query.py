@@ -817,14 +817,12 @@ def _locate_value(
     # adding from the dataframe columns
     if model in [PointsModel, ShapesModel] and value_key in el.columns:
         value = el[value_key]
-        is_categorical = isinstance(value.dtype, pd.CategoricalDtype)
         origins.append(_ValueOrigin(origin="df", is_categorical=is_categorical, value_key=value_key))
     if model == TableModel:
-        origins = _get_table_origins(element=el, value_key=value_key, origins=origins)
+        pass
 
     # adding from the obs columns or var
     if model in [PointsModel, ShapesModel, Labels2DModel, Labels3DModel] and sdata is not None:
-        table = sdata.tables.get(table_name) if table_name is not None else None
         if table is not None:
             # check if the table is annotating the element
             region = table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY]
