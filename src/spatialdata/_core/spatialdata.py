@@ -1570,7 +1570,6 @@ class SpatialData:
         located = self.locate_element(element)
         element_type = None
         for path in located:
-            found_element_type, found_element_name = path.split("/")
             if element_name == found_element_name:
                 element_type = found_element_type
                 break
