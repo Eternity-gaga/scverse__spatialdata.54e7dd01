@@ -337,7 +337,7 @@ def _backed_elements_contained_in_path(path: Path, object: SpatialData | Spatial
     return [_is_subfolder(parent=path, child=Path(fp)) for fp in get_dask_backing_files(object)]
 
 
-def _is_subfolder(parent: Path, child: Path) -> bool:
+def _is_subfolder(parent: Path, child: Path) ->bool:
     """
     Check if a path is a subfolder of another path.
 
@@ -352,13 +352,16 @@ def _is_subfolder(parent: Path, child: Path) -> bool:
     -------
     True if the child is a subfolder of the parent.
     """
-    if isinstance(child, str):
-        child = Path(child)
-    if isinstance(parent, str):
-        parent = Path(parent)
-    if not isinstance(parent, Path) or not isinstance(child, Path):
-        raise TypeError(f"Expected a Path object, got {type(parent)} and {type(child)}")
-    return child.resolve().is_relative_to(parent.resolve())
+    try:
+        parent_resolved = parent.resolve()
+        child_resolved = child.resolve()
+        parent_parts = parent_resolved.parts
+        child_parts = child_resolved.parts
+        if len(child_parts) < len(parent_parts):
+            return False
+        return child_parts[:len(parent_parts)] == parent_parts
+    except (RuntimeError, FileNotFoundError):
+        return False
 
 
 def _is_element_self_contained(
