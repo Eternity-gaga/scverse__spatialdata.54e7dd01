@@ -253,7 +253,7 @@ def _get_extent_of_shapes(e: GeoDataFrame) -> BoundingBoxDescription:
     first_geometry = e_temp["geometry"].iloc[0]
     if isinstance(first_geometry, Point):
         return _get_extent_of_circles(e)
-    assert isinstance(first_geometry, Polygon | MultiPolygon)
+    assert isinstance(first_geometry, MultiPolygon | Polygon)
     return _get_extent_of_polygons_multipolygons(e)
 
 
