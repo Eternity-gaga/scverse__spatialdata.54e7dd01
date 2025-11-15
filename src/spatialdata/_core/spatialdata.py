@@ -1304,7 +1304,7 @@ class SpatialData:
             format=format,
         )
 
-    def delete_element_from_disk(self, element_name: str | list[str]) -> None:
+    def delete_element_from_disk(self, element_name: (str | list[str])) -> None:
         """
         Delete an element, or list of elements, from the Zarr store associated with the SpatialData object.
 
@@ -1339,61 +1339,38 @@ class SpatialData:
         """
         if isinstance(element_name, list):
             for name in element_name:
-                assert isinstance(name, str)
                 self.delete_element_from_disk(name)
             return
 
-        from spatialdata._core._elements import Elements
-        from spatialdata._io._utils import _backed_elements_contained_in_path
-
-        Elements._check_valid_name(element_name)
-
+        # Check if SpatialData is backed by Zarr store
         if self.path is None:
             raise ValueError("The SpatialData object is not backed by a Zarr store.")
 
-        on_disk = self.elements_paths_on_disk()
-        one_disk_names = [self._element_type_and_name_from_element_path(path)[1] for path in on_disk]
-        in_memory = self.elements_paths_in_memory()
-        in_memory_names = [self._element_type_and_name_from_element_path(path)[1] for path in in_memory]
-        only_in_memory_names = list(set(in_memory_names).difference(set(one_disk_names)))
-        only_on_disk_names = list(set(one_disk_names).difference(set(in_memory_names)))
+        # Verify element exists in memory
+        element = self.get(element_name)
+        if element is None:
+            raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
 
-        ERROR_MESSAGE = f"Element {element_name} is not found in the Zarr store associated with the SpatialData object."
-        if element_name in only_in_memory_names:
-            raise ValueError(ERROR_MESSAGE)
+        # Get element type
+        element_type = self._element_type_from_element_name(element_name)
 
-        found = self.get(element_name) is not None
-        if not found and element_name not in only_on_disk_names:
-            raise ValueError(ERROR_MESSAGE)
+        # Check if element exists on disk
+        if not self._group_for_element_exists(
+            zarr_path=Path(self.path), element_type=element_type, element_name=element_name
+        ):
+            raise ValueError(f"Element {element_name} not found in Zarr store at {self.path}")
 
-        if found:
-            _element_type = self._element_type_from_element_name(element_name)
-            self._check_element_not_on_disk_with_different_type(element_type=_element_type, element_name=element_name)
-
-        element_type = None
-        on_disk = self.elements_paths_on_disk()
-        for path in on_disk:
-            _element_type, _element_name = self._element_type_and_name_from_element_path(path)
-            if _element_name == element_name:
-                element_type = _element_type
-                break
-        assert element_type is not None
-
-        file_path_of_element = self.path / element_type / element_name
-        if any(_backed_elements_contained_in_path(path=file_path_of_element, object=self)):
-            raise ValueError(
-                "The file path specified is a parent directory of one or more files used for backing for one or "
-                "more elements in the SpatialData object. Deleting the data would corrupt the SpatialData object."
-            )
-
-        # delete the element
+        # Get the Zarr groups and delete the element group
         store = parse_url(self.path, mode="r+").store
         root = zarr.group(store=store)
-        root[element_type].pop(element_name)
+        element_type_group = root[element_type]
+        del element_type_group[element_name]
+    
+        # If the element type group is now empty, delete it
+        if len(element_type_group) == 0:
+            del root[element_type]
+    
         store.close()
-
-        if self.has_consolidated_metadata():
-            self.write_consolidated_metadata()
 
     def _check_element_not_on_disk_with_different_type(self, element_type: str, element_name: str) -> None:
         only_on_disk = self.elements_paths_on_disk()
