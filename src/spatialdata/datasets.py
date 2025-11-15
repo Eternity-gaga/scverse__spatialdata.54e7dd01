@@ -101,15 +101,9 @@ class RaccoonDataset:
 class BlobsDataset:
     """Blobs dataset."""
 
-    def __init__(
-        self,
-        length: int = 512,
-        n_points: int = 200,
-        n_shapes: int = 5,
-        extra_coord_system: str | None = None,
-        n_channels: int = 3,
-        c_coords: str | list[str] | None = None,
-    ) -> None:
+    def __init__(self, length: int=512, n_points: int=200, n_shapes: int=5,
+        extra_coord_system: (str | None)=None, n_channels: int=3, c_coords: (
+        str | list[str] | None)=None) ->None:
         """
         Blobs dataset.
 
@@ -130,17 +124,12 @@ class BlobsDataset:
         self.length = length
         self.n_points = n_points
         self.n_shapes = n_shapes
-        self.transformations = {"global": Identity()}
-        self.c_coords = c_coords
-        if c_coords is not None:
-            if n_channels != len(c_coords):
-                logger.info(
-                    f"Number of channels ({n_channels}) and c_coords ({len(c_coords)}) do not match; ignoring "
-                    f"n_channels value"
-                )
-            n_channels = len(c_coords)
         self.n_channels = n_channels
-        if extra_coord_system:
+        self.c_coords = c_coords
+    
+        # Initialize transformations dictionary
+        self.transformations = {"global": Identity()}
+        if extra_coord_system is not None:
             self.transformations[extra_coord_system] = Identity()
 
     def blobs(
