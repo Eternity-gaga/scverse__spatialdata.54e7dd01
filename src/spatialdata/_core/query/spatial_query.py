@@ -55,7 +55,7 @@ MAX_COORDINATE_DOCS = """\
 def _get_bounding_box_corners_in_intrinsic_coordinates(
     element: SpatialElement,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
 ) -> tuple[DataArray, tuple[str, ...]]:
@@ -124,7 +124,7 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
     rotation_matrix = inverse.matrix[0:-1, 0:-1]
     translation = inverse.matrix[0:-1, -1]
 
-    intrinsic_bounding_box_corners = bounding_box_corners.data @ rotation_matrix.T + translation
+    intrinsic_bounding_box_corners = translation + rotation_matrix.T @ bounding_box_corners.data
 
     if bounding_box_corners.ndim > 2:  # multiple boxes
         coords = {
