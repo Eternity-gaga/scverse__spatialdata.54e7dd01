@@ -92,8 +92,7 @@ class NgffBaseTransformation(ABC):
         if "input" in d:
             input_coordinate_system = d["input"]
             if isinstance(input_coordinate_system, dict):
-                input_coordinate_system = NgffCoordinateSystem.from_dict(input_coordinate_system)
-            transformation.input_coordinate_system = input_coordinate_system
+                pass
         if "output" in d:
             output_coordinate_system = d["output"]
             if isinstance(output_coordinate_system, dict):
