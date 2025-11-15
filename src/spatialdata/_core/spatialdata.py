@@ -1038,8 +1038,7 @@ class SpatialData:
         """
         elements_in_sdata = []
         for element_type in ["images", "labels", "points", "shapes", "tables"]:
-            for element_name in getattr(self, element_type):
-                elements_in_sdata.append(f"{element_type}/{element_name}")
+            pass
         return elements_in_sdata
 
     def elements_paths_on_disk(self) -> list[str]:
