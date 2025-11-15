@@ -527,11 +527,6 @@ def rasterize_images_labels(
     }
 
     bb_sizes = {ax: max_coordinate[axes.index(ax)] - min_coordinate[axes.index(ax)] for ax in axes}
-    scale_vector = [bb_sizes[ax] / target_sizes[ax] for ax in axes]
-    scale = Scale(scale_vector, axes=axes)
-
-    offset = [min_coordinate[axes.index(ax)] for ax in axes]
-    translation = Translation(offset, axes=axes)
 
     xdata, pyramid_scale = _get_xarray_data_to_rasterize(
         data=data,
@@ -543,15 +538,6 @@ def rasterize_images_labels(
     )
 
     extra = [pyramid_scale.inverse()] if pyramid_scale is not None else []
-
-    # get inverse transformation
-    corrected_affine, target_axes = _get_corrected_affine_matrix(
-        data=data,
-        axes=axes,
-        target_coordinate_system=target_coordinate_system,
-    )
-
-    half_pixel_offset = Translation([0.5, 0.5, 0.5], axes=("z", "y", "x"))
     sequence = Sequence(
         [
             # half_pixel_offset.inverse(),
@@ -571,10 +557,6 @@ def rasterize_images_labels(
         f = xdata.sizes[ax] if ax == "c" else target_sizes[ax]
         if f is not None:
             output_shape_.append(int(f))
-    output_shape = tuple(output_shape_)
-
-    # get kwargs and schema
-    schema = get_model(data)
     # labels need to be preserved after the resizing of the image
     if schema in (Labels2DModel, Labels3DModel):
         kwargs = {"prefilter": False, "order": 0}
@@ -596,8 +578,6 @@ def rasterize_images_labels(
 
     if target_coordinate_system != "global":
         remove_transformation(transformed_data, "global")
-
-    sequence = Sequence([half_pixel_offset.inverse(), scale, translation, half_pixel_offset])
     set_transformation(transformed_data, sequence, target_coordinate_system)
 
     transformed_data = compute_coordinates(transformed_data)
