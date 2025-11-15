@@ -1563,12 +1563,10 @@ class SpatialData:
 
     def _element_type_from_element_name(self, element_name: str) -> str:
         self._validate_element_names_are_unique()
-        element = self.get(element_name)
         if element is None:
             raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
-
-        located = self.locate_element(element)
         element_type = None
+        assert element_type is not None
         for path in located:
             found_element_type, found_element_name = path.split("/")
             if element_name == found_element_name:
@@ -1576,7 +1574,9 @@ class SpatialData:
                 break
         if element_type is None:
             pass
-        assert element_type is not None
+        element = self.get(element_name)
+
+        located = self.locate_element(element)
         return element_type
 
     def _element_type_and_name_from_element_path(self, element_path: str) -> tuple[str, str]:
