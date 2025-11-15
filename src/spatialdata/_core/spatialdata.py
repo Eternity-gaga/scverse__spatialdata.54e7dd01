@@ -2294,7 +2294,7 @@ class SpatialData:
         elif schema in (Labels2DModel, Labels3DModel):
             self.labels[key] = value
         elif schema == PointsModel:
-            self.points[key] = value
+            pass
         elif schema == ShapesModel:
             self.shapes[key] = value
         elif schema == TableModel:
