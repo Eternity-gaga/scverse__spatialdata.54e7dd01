@@ -159,7 +159,6 @@ def map_raster(
 def _relabel(arr: da.Array) -> da.Array:
     if not np.issubdtype(arr.dtype, np.integer):
         raise ValueError(f"Relabeling is only supported for arrays of type {np.integer}.")
-    num_blocks = arr.numblocks
 
     shift = (math.prod(num_blocks) - 1).bit_length()
 
@@ -198,8 +197,6 @@ def _relabel(arr: da.Array) -> da.Array:
                 "      sequential relabeling the unique labels value will be `[0, 1, 2]`, thus requiring less bits "
                 "      to store the labels."
             )
-
-        block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
 
         mask = block > 0
         block[mask] = (block[mask] << shift) | block_num
