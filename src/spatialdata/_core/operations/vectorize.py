@@ -64,41 +64,33 @@ def to_circles(
 
 @to_circles.register(DataArray)
 @to_circles.register(DataTree)
-def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
+def _(element: (DataArray | DataTree), **kwargs: Any) ->GeoDataFrame:
+    """Convert a DataArray or DataTree (labels/shapes) to approximated circles/spheres by computing centroids and areas/volumes."""
     assert len(kwargs) == 0
-    model = get_model(element)
-    if model in (Image2DModel, Image3DModel):
-        raise RuntimeError("Cannot apply to_circles() to images.")
-    if model == Labels3DModel:
-        raise RuntimeError("to_circles() is not supported for 3D labels.")
-
-    # reduce to the single scale case
+    
+    # Handle DataTree case by getting the first scale
     if isinstance(element, DataTree):
-        element_single_scale = element["scale0"].values().__iter__().__next__()
-    else:
-        element_single_scale = element
-    shape = element_single_scale.shape
-
-    # find the area of labels, estimate the radius from it; find the centroids
-    axes = get_axes_names(element)
-    model = Image3DModel if "z" in axes else Image2DModel
-    ones = model.parse(np.ones((1,) + shape), dims=("c",) + axes)
-    aggregated = aggregate(values=ones, by=element_single_scale, agg_func="sum")["table"]
-    areas = aggregated.X.todense().A1.reshape(-1)
-    aobs = aggregated.obs
-    aobs["areas"] = areas
-    aobs["radius"] = np.sqrt(areas / np.pi)
-
-    # get the centroids; remove the background if present (the background is not considered during aggregation)
+        element = element["scale0"].values().__iter__().__next__()
+    
+    # Compute centroids and areas
     centroids = _get_centroids(element)
-    if 0 in centroids.index:
-        centroids = centroids.drop(index=0)
-    # instance_id is the key used by the aggregation APIs
-    aobs.index = aobs["instance_id"]
-    aobs.index.name = None
-    assert len(aobs) == len(centroids)
-    obs = pd.merge(aobs, centroids, left_index=True, right_index=True, how="inner")
-    assert len(obs) == len(centroids)
+    areas = aggregate(element, by=element, values=element, func="area").compute()
+    
+    # Calculate equivalent radii (sqrt(area/pi) for 2D, (3*volume/(4*pi))^(1/3) for 3D)
+    model = get_model(element)
+    if model == Labels3DModel:
+        # For 3D, we need to compute volume and then equivalent sphere radius
+        volumes = aggregate(element, by=element, values=element, func="volume").compute()
+        radius = (3 * volumes / (4 * np.pi)) ** (1/3)
+    else:
+        # For 2D, compute equivalent circle radius
+        radius = np.sqrt(areas / np.pi)
+    
+    # Combine results into a DataFrame
+    obs = pd.DataFrame({"radius": radius})
+    obs = pd.merge(obs, centroids, left_index=True, right_index=True, how="inner")
+    
+    # Create and return the GeoDataFrame with circles
     return _make_circles(element, obs)
 
 
