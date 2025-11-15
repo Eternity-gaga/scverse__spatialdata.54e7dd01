@@ -180,25 +180,6 @@ def _relabel(arr: da.Array) -> da.Array:
         available_bits = np.iinfo(block.dtype).max.bit_length()
         max_bits_block = int(block.max()).bit_length()
 
-        if max_bits_block + shift > available_bits:
-            # Note: because of no harmonization across blocks, adjusting number of chunks lowers the required bits.
-            raise ValueError(
-                f"Relabel was set to True, but "
-                f"the number of bits required to represent the labels in the block ({max_bits_block}) "
-                f"+ required shift ({shift}) exceeds the available_bits ({available_bits}). In other words"
-                f"the number of labels exceeds the number of integers that can be represented by the dtype"
-                "of the individual blocks."
-                "To solve this issue, please consider the following solutions:"
-                "   1. Rechunking using a larger chunk size, lowering the number of blocks and thereby"
-                "      lowering the value of required shift."
-                "   2. Cast to a data type with a higher maximum value  "
-                "   3. Perform sequential relabeling of the dask array using `relabel_sequential` in `spatialdata`,"
-                "      potentially lowering the maximum value of a label (though number of distinct labels values "
-                "      stays the same). For example if the unique labels values are `[0, 1, 1000]`, after the "
-                "      sequential relabeling the unique labels value will be `[0, 1, 2]`, thus requiring less bits "
-                "      to store the labels."
-            )
-
         block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
 
         mask = block > 0
