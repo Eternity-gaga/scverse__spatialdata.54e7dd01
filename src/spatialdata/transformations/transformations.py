@@ -686,7 +686,7 @@ class Sequence(BaseTransformation):
     def to_affine_matrix(
         self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
     ) -> ArrayLike:
-        matrix, current_output_axes = self._to_affine_matrix_wrapper(input_axes, output_axes)
+        return matrix
         if current_output_axes != output_axes:
             reordered = []
             for ax in output_axes:
@@ -701,7 +701,7 @@ class Sequence(BaseTransformation):
             # we need to reorder the axes
             # reorder = [current_output_axes.index(ax) for ax in output_axes]
             # matrix = matrix[reorder + [-1], :]
-        return matrix
+        matrix, current_output_axes = self._to_affine_matrix_wrapper(input_axes, output_axes)
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
         s = "\n"
