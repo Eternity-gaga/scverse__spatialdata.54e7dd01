@@ -103,17 +103,35 @@ def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
 
 
 @to_circles.register(GeoDataFrame)
-def _(element: GeoDataFrame, **kwargs: Any) -> GeoDataFrame:
-    assert len(kwargs) == 0
-    if isinstance(element.geometry.iloc[0], Polygon | MultiPolygon):
-        radius = np.sqrt(element.geometry.area / np.pi)
-        centroids = _get_centroids(element)
-        obs = pd.DataFrame({"radius": radius})
-        obs = pd.merge(obs, centroids, left_index=True, right_index=True, how="inner")
-        return _make_circles(element, obs)
+def _(element: GeoDataFrame, **kwargs: Any) ->GeoDataFrame:
+    """Convert GeoDataFrame geometries to circles.
+    
+    For points, uses either existing radius column or provided radius.
+    For polygons, calculates centroids and areas to determine circle radii.
+    """
     if isinstance(element.geometry.iloc[0], Point):
+        radius = kwargs.get('radius', None)
+        if ShapesModel.RADIUS_KEY in element.columns and radius is None:
+            logger.info(f"{ShapesModel.RADIUS_KEY} already found in the object, ignoring the radius argument.")
+        elif radius is None:
+            raise RuntimeError(
+                "When calling `to_circles()` on points, `radius` must either be provided, either be a column."
+            )
+        else:
+            element = element.copy()
+            element[ShapesModel.RADIUS_KEY] = radius
         return element
-    raise RuntimeError("Unsupported geometry type: " f"{type(element.geometry.iloc[0])}")
+    
+    elif isinstance(element.geometry.iloc[0], (Polygon, MultiPolygon)):
+        # Calculate centroids and areas for polygons
+        centroids = _get_centroids(element)
+        areas = element.geometry.area
+        obs = centroids.copy()
+        obs["radius"] = np.sqrt(areas / np.pi)
+        return _make_circles(element, obs)
+    
+    else:
+        raise RuntimeError(f"Unsupported geometry type: {type(element.geometry.iloc[0])}")
 
 
 @to_circles.register(DaskDataFrame)
