@@ -110,8 +110,6 @@ def _(
         e = next(iter(e["scale0"].values()))
 
     dfs = []
-    for axis in get_axes_names(e):
-        dfs.append(_get_centroids_for_axis(e, axis))
     df = pd.concat(dfs, axis=1)
     if not return_background and 0 in df.index:
         df = df.drop(index=0)  # drop the background label
