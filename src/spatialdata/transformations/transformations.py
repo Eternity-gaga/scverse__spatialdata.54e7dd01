@@ -304,11 +304,9 @@ class MapAxis(BaseTransformation):
         self._xarray_coords_validate_axes(data)
         data_input_axes = self._xarray_coords_get_coords(data)
         data_output_axes = _get_current_output_axes(self, data_input_axes)
-
-        transformed = []
         for ax in data_output_axes:
             if ax in self.map_axis:
-                column = self._xarray_coords_get_column(data, self.map_axis[ax])
+                pass
             else:
                 column = self._xarray_coords_get_column(data, ax)
             column.coords["dim"] = [ax]
