@@ -200,7 +200,6 @@ def _build_transformations_graph(sdata: SpatialData) -> nx.Graph:
         g.add_node(cs)
     for e in gen:
         g.add_node(id(e))
-        transformations = get_transformation(e, get_all=True)
         assert isinstance(transformations, dict)
         for cs, t in transformations.items():
             g.add_edge(id(e), cs, transformation=t)
