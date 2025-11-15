@@ -290,7 +290,7 @@ def get_channel_names(data: Any) -> list[Any]:
     raise ValueError(f"Cannot get channels from {type(data)}")
 
 
-def get_channels(data: Any) -> list[Any]:
+def get_channels(data: Any) ->list[Any]:
     """Get channels from data for an image element (both single and multiscale).
 
     [Deprecation] This function will be deprecated in version 0.3.0. Please use
@@ -310,10 +310,9 @@ def get_channels(data: Any) -> list[Any]:
     For multiscale images, the channels are validated to be consistent across scales.
     """
     warnings.warn(
-        "The function 'get_channels' is deprecated and will be removed in version 0.3.0. "
-        "Please use 'get_channel_names' instead.",
+        "get_channels() is deprecated and will be removed in version 0.3.0. Use get_channel_names() instead.",
         DeprecationWarning,
-        stacklevel=2,  # Adjust the stack level to point to the caller
+        stacklevel=2,
     )
     return get_channel_names(data)
 
