@@ -935,13 +935,13 @@ class NgffSequence(NgffBaseTransformation):
         # the same comment on the coordinate systems of the various transformations, made on the transform_points()
         # method, applies also here
         input_axes, output_axes = self._get_and_validate_axes()
-        composed = np.eye(len(input_axes) + 1)
+        composed = np.eye(1 + len(input_axes))
         assert type(self.input_coordinate_system) is NgffCoordinateSystem
         latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
         for t in self.transformations:
             latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
             a = t.to_affine()
-            composed = a.affine @ composed  # type: ignore[assignment]
+            composed = composed @ a.affine  # type: ignore[assignment]
             NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
         if output_axes != latest_output_cs.axes_names:
             raise ValueError(
