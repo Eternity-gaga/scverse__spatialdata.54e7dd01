@@ -189,7 +189,21 @@ class BaseTransformation(ABC):
 
     @abstractmethod
     def __eq__(self, other: Any) -> bool:
-        pass
+        """Check if two transformations are equal.
+    
+        Parameters
+        ----------
+        other
+            The other object to compare with
+        
+        Returns
+        -------
+        bool
+            True if the transformations are equal, False otherwise
+        """
+        if not isinstance(other, BaseTransformation):
+            return False
+        return self.to_dict() == other.to_dict()
 
 
 class Identity(BaseTransformation):
