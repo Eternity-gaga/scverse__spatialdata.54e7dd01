@@ -143,55 +143,40 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
     )
 
 
-def _get_polygon_in_intrinsic_coordinates(
-    element: DaskDataFrame | GeoDataFrame, target_coordinate_system: str, polygon: Polygon | MultiPolygon
-) -> GeoDataFrame:
-    from spatialdata._core.operations.transform import transform
+def _get_polygon_in_intrinsic_coordinates(element: (DaskDataFrame |
+    GeoDataFrame), target_coordinate_system: str, polygon: (Polygon |
+    MultiPolygon)) ->GeoDataFrame:
+    """Transform a polygon from target coordinate system to intrinsic coordinates of an element.
+    
+    Parameters
+    ----------
+    element
+        The spatial element (points or shapes) whose intrinsic coordinate system we want to use.
+    target_coordinate_system
+        The coordinate system the polygon is currently in.
+    polygon
+        The polygon or multipolygon to transform.
 
-    polygon_gdf = ShapesModel.parse(GeoDataFrame(geometry=[polygon]))
-
-    m_without_c, input_axes_without_c, output_axes_without_c = _get_axes_of_tranformation(
-        element, target_coordinate_system
-    )
-    spatial_transform = Affine(m_without_c, input_axes=input_axes_without_c, output_axes=output_axes_without_c)
-
-    m_without_c_linear = m_without_c[:-1, :-1]
-    case = _get_case_of_bounding_box_query(m_without_c_linear, input_axes_without_c, output_axes_without_c)
-    # as explained in https://github.com/scverse/spatialdata/pull/151#issuecomment-1444609101, this asserts that
-    # the transformation between the intrinsic coordinate system and the query space, restricted to the domain
-    # of the data, is invertible (either with dimension 2 or 3)
-    assert case in [1, 5]
-
-    # Since we asserted above that the transformation is invertible, then inverse image of the xy plane is a plane.
-    # Here, to keep the implementation simple, we want to restrict to the case in which this inverse image plane is
-    # parallel to the xy plane also in the intrinsic coordinate system.
-    # If in the future there is a need to implement the general case we could proceed as follows.
-    # 1. The data in the intrinsic coordinate system is necessarily points (because this function is not called for
-    # raster data and 3D polygons/meshes are not implemented).
-    # 2. We project the points to the inverse image plane.
-    # 3. We query these new points in the inverse image plane.
-    # Now, let's not handle this complexity and simply raise an error if, informally, the inverse transformation is
-    # "mixing" the 'z' axis with the other axes, or formally, if the vector part of the affine transformation is not a
-    # block diagonal matrix with one block for the z axis and one block for the x, y, c axes.
-    sorted_input_axes_without_c = ("x", "y", "z")[: len(input_axes_without_c)]
-    spatial_transform_bb_axes = Affine(
-        spatial_transform.to_affine_matrix(input_axes=sorted_input_axes_without_c, output_axes=("x", "y")),
-        input_axes=sorted_input_axes_without_c,
-        output_axes=("x", "y"),
-    )
-    error_message = 'The transformation is mixing the "z" axis with the other axes. This case is not supported.'
-    assert spatial_transform_bb_axes.matrix[2, 0] == 0, error_message
-    assert spatial_transform_bb_axes.matrix[2, 1] == 0, error_message
-
-    # now that we checked the above, we can restrict the transformation to the "x" and "y" axes; this will make it
-    # invertible when the points to query are 3D
-    spatial_transform_bb_axes = spatial_transform_bb_axes.to_affine(input_axes=("x", "y"), output_axes=("x", "y"))
-
-    inverse = spatial_transform_bb_axes.inverse()
-    assert isinstance(inverse, Affine)
-    set_transformation(polygon_gdf, inverse, "inverse")
-
-    return transform(polygon_gdf, to_coordinate_system="inverse")
+    Returns
+    -------
+    A GeoDataFrame containing the transformed polygon in the element's intrinsic coordinate system.
+    """
+    from spatialdata.transformations import get_transformation
+    from spatialdata.models import ShapesModel
+    import geopandas as gpd
+    
+    # Create a GeoDataFrame with the input polygon
+    polygon_gdf = gpd.GeoDataFrame(geometry=[polygon], crs="EPSG:4326")
+    
+    # Get the transformation from intrinsic to target coordinate system
+    transform = get_transformation(element, to_coordinate_system=target_coordinate_system)
+    
+    # Apply the inverse transformation to get from target to intrinsic coordinates
+    inverse_transform = transform.inverse()
+    transformed_geometry = inverse_transform(polygon_gdf.geometry)
+    
+    # Return as a GeoDataFrame with the transformed geometry
+    return ShapesModel.parse(gpd.GeoDataFrame(geometry=transformed_geometry))
 
 
 def _get_axes_of_tranformation(
