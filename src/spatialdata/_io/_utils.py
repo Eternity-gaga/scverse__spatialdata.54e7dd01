@@ -361,12 +361,29 @@ def _is_subfolder(parent: Path, child: Path) -> bool:
     return child.resolve().is_relative_to(parent.resolve())
 
 
-def _is_element_self_contained(
-    element: DataArray | DataTree | DaskDataFrame | GeoDataFrame | AnnData, element_path: Path
-) -> bool:
-    if isinstance(element, DaskDataFrame):
-        pass
-    return all(_backed_elements_contained_in_path(path=element_path, object=element))
+def _is_element_self_contained(element: (DataArray | DataTree |
+    DaskDataFrame | GeoDataFrame | AnnData), element_path: Path) ->bool:
+    """Check if all backing files of an element are contained within a specified directory path.
+    
+    Parameters
+    ----------
+    element
+        The element to check
+    element_path
+        The directory path that should contain all backing files
+        
+    Returns
+    -------
+    True if all backing files are within element_path, False otherwise
+    """
+    if isinstance(element, (GeoDataFrame, AnnData)):
+        return True
+        
+    backing_files = get_dask_backing_files(element)
+    if not backing_files:
+        return True
+        
+    return all(_is_subfolder(parent=element_path, child=Path(fp)) for fp in backing_files)
 
 
 def save_transformations(sdata: SpatialData) -> None:
