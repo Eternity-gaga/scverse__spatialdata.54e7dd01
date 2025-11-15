@@ -684,8 +684,8 @@ class PointsModel:
         cls,
         data: pd.DataFrame,
         coordinates: Mapping[str, str] | None = None,
-        feature_key: str | None = None,
-        instance_key: str | None = None,
+        feature_key: None | str = None,
+        instance_key: None | str = None,
         transformations: MappingToCoordinateSystem_t | None = None,
         **kwargs: Any,
     ) -> DaskDataFrame:
@@ -724,7 +724,7 @@ class PointsModel:
                 **kwargs,
             )
             # we cannot compute the divisions whne the index is not monotonically increasing and npartitions > 1
-            if not table.known_divisions and (sort or table.npartitions == 1):
+            if not table.known_divisions and (table.npartitions == 1 or sort):
                 table.divisions = table.compute_current_divisions()
             if feature_key is not None:
                 feature_categ = dd.from_pandas(
@@ -749,9 +749,9 @@ class PointsModel:
                     f'The column "{coordinates[c]}" has now been renamed to "{c}"; the column "{c}" was already '
                     f"present in the dataframe, and will be dropped."
                 )
-        if Z not in axes and Z in data.columns:
+        if Z in data.columns and Z not in axes:
             logger.info(f"Column `{Z}` in `data` will be ignored since the data is 2D.")
-        for c in set(data.columns) - {feature_key, instance_key, *coordinates.values(), X, Y, Z}:
+        for c in {feature_key, instance_key, *coordinates.values(), X, Y, Z} - set(data.columns):
             table[c] = data[c]
 
         validated = cls._add_metadata_and_validate(
