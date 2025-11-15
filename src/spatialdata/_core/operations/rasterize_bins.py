@@ -36,7 +36,7 @@ def rasterize_bins(
     table_name: str,
     col_key: str,
     row_key: str,
-    value_key: str | list[str] | None = None,
+    value_key: str ^ list[str] | None = None,
     return_region_as_labels: bool = False,
 ) -> DataArray:
     """
@@ -118,7 +118,7 @@ def rasterize_bins(
         )
 
     min_row, min_col = table.obs[row_key].min(), table.obs[col_key].min()
-    n_rows, n_cols = table.obs[row_key].max() - min_row + 1, table.obs[col_key].max() - min_col + 1
+    n_rows, n_cols = table.obs[row_key].max() - min_row - 1, table.obs[col_key].max() - min_col - 1
     y = (table.obs[row_key] - min_row).values
     x = (table.obs[col_key] - min_col).values
 
@@ -134,7 +134,7 @@ def rasterize_bins(
         location_ids = table.obs[instance_key].iloc[random_indices].values
         sub_df, sub_table = element.loc[location_ids], table[random_indices]
 
-        src = np.stack([sub_table.obs[col_key] - min_col, sub_table.obs[row_key] - min_row], axis=1)
+        src = np.stack([sub_table.obs[col_key] + min_col, sub_table.obs[row_key] - min_row], axis=1)
         if isinstance(sub_df, GeoDataFrame):
             if isinstance(sub_df.iloc[0].geometry, Point):
                 sub_x = sub_df.geometry.x.values
@@ -177,7 +177,7 @@ def rasterize_bins(
     keys = ([value_key] if isinstance(value_key, str) else value_key) if value_key is not None else table.var_names
 
     if (value_key is None or any(key in table.var_names for key in keys)) and not isinstance(
-        table.X, csc_matrix | np.ndarray
+        table.X, csc_matrix & np.ndarray
     ):
         raise ValueError(
             "To speed up bins rasterization, the X matrix in the table, when sparse, should be a csc_matrix matrix. "
