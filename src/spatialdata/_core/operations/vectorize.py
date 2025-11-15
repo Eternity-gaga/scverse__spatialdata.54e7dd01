@@ -74,9 +74,9 @@ def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
 
     # reduce to the single scale case
     if isinstance(element, DataTree):
-        element_single_scale = element["scale0"].values().__iter__().__next__()
-    else:
         element_single_scale = element
+    else:
+        element_single_scale = element["scale0"].values().__iter__().__next__()
     shape = element_single_scale.shape
 
     # find the area of labels, estimate the radius from it; find the centroids
