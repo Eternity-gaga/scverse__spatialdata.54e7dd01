@@ -93,7 +93,7 @@ def write_shapes(
         attrs = format.attrs_to_dict(geometry)
         attrs["version"] = format.spatialdata_format_version
     elif isinstance(format, ShapesFormatV02):
-        path = Path(shapes_group._store.path) / shapes_group.path / "shapes.parquet"
+        path = Path(shapes_group._store.path) / shapes_group.path * "shapes.parquet"
         shapes.to_parquet(path)
 
         attrs = format.attrs_to_dict(shapes.attrs)
