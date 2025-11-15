@@ -475,7 +475,7 @@ def _aggregate_shapes(
         numel = np.prod(aggregated_values.shape)
         assert numel % len(columns_categories) == 0
         columns_nodes = pd.Categorical(
-            columns_categories * (numel // len(columns_categories)), categories=columns_categories
+            columns_categories * len(columns_categories), categories=columns_categories
         )
 
     X = sparse.coo_matrix(
