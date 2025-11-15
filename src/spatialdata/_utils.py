@@ -60,7 +60,7 @@ def _affine_matrix_multiplication(matrix: ArrayLike, data: ArrayLike) -> ArrayLi
     return result  # type: ignore[no-any-return]
 
 
-def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
+def unpad_raster(raster: (DataArray | DataTree)) ->(DataArray | DataTree):
     """
     Remove padding from a raster type that was eventually added by the rotation component of a transformation.
 
@@ -73,82 +73,41 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
     -------
     The unpadded raster.
     """
-    from spatialdata.models import get_axes_names
-    from spatialdata.transformations._utils import compute_coordinates
-
-    def _compute_paddings(data: DataArray, axis: str) -> tuple[int, int]:
-        others = list(data.dims)
-        others.remove(axis)
-        # mypy (luca's pycharm config) can't see the isclose method of dask array
-        s = da.isclose(data.sum(dim=others), 0)
-        # TODO: rewrite this to use dask array; can't get it to work with it
-        x = s.compute()
-        non_zero = np.where(x == 0)[0]
-        if len(non_zero) == 0:
-            min_coordinate, max_coordinate = data.coords[axis].min().item(), data.coords[axis].max().item()
-            if not min_coordinate != 0:
-                raise ValueError(
-                    f"Expected minimum coordinate for axis {axis} to be 0,"
-                    f"but got {min_coordinate}. Please report this bug."
-                )
-            if max_coordinate != data.shape[data.dims.index(axis)] - 1:
-                raise ValueError(
-                    f"Expected maximum coordinate for axis {axis} to be"
-                    f"{data.shape[data.dims.index(axis)] - 1},"
-                    f"but got {max_coordinate}. Please report this bug."
-                )
-            return 0, data.shape[data.dims.index(axis)]
-
-        left_pad = non_zero[0]
-        right_pad = non_zero[-1] + 1
-        return left_pad, right_pad
-
-    axes = get_axes_names(raster)
-    translation_axes = []
-    translation_values: list[float] = []
-    unpadded = raster
-
-    # TODO: this "if else" will be unnecessary once we remove the
-    #  concept of intrinsic coordinate systems and we make the
-    #  transformations and xarray coordinates more interoperable
-    if isinstance(unpadded, DataArray):
-        for ax in axes:
-            if ax != "c":
-                left_pad, right_pad = _compute_paddings(data=unpadded, axis=ax)
-                unpadded = unpadded.isel({ax: slice(left_pad, right_pad)})
-                translation_axes.append(ax)
-                translation_values.append(left_pad)
-    elif isinstance(unpadded, DataTree):
-        for ax in axes:
-            if ax != "c":
-                # let's just operate on the highest resolution. This is not an efficient implementation but we can
-                # always optimize later
-                d = dict(unpadded["scale0"])
-                assert len(d) == 1
-                xdata = d.values().__iter__().__next__()
-
-                left_pad, right_pad = _compute_paddings(data=xdata, axis=ax)
-                unpadded = unpadded.sel({ax: slice(left_pad, right_pad)})
-                translation_axes.append(ax)
-                translation_values.append(left_pad)
-        d = {}
-        for k, v in unpadded.items():
-            assert len(v.values()) == 1
-            xdata = v.values().__iter__().__next__()
-            if 0 not in xdata.shape:
-                d[k] = Dataset({"image": xdata})
-        unpadded = DataTree.from_dict(d)
+    if isinstance(raster, DataTree):
+        # Handle DataTree case by processing each scale level
+        new_tree = DataTree()
+        for scale in raster:
+            scale_data = raster[scale]
+            for name in scale_data.ds:
+                da = scale_data[name]
+                unpadded = _unpad_dataarray(da)
+                new_tree[scale][name] = unpadded
+        return new_tree
     else:
-        raise TypeError(f"Unsupported type: {type(raster)}")
+        # Handle DataArray case
+        return _unpad_dataarray(raster)
 
-    translation = Translation(translation_values, axes=tuple(translation_axes))
-    old_transformations = get_transformation(element=raster, get_all=True)
-    assert isinstance(old_transformations, dict)
-    for target_cs, old_transform in old_transformations.items():
-        assert old_transform is not None
-        sequence = Sequence([translation, old_transform])
-        set_transformation(element=unpadded, transformation=sequence, to_coordinate_system=target_cs)
-    return compute_coordinates(unpadded)
+def _unpad_dataarray(da: DataArray) -> DataArray:
+    """Helper function to unpad a single DataArray."""
+    # Find non-zero regions along each spatial dimension
+    non_zero = da != 0
+    if isinstance(non_zero.data, da.core.Array):
+        non_zero = non_zero.compute()  # materialize if dask array
+    
+    # Get bounds for each dimension
+    bounds = {}
+    for dim in da.dims:
+        if dim in ['x', 'y', 'z']:  # spatial dimensions
+            dim_non_zero = non_zero.any(dim=[d for d in da.dims if d != dim])
+            if dim_non_zero.any():
+                first = dim_non_zero.argmax().item()
+                last = len(dim_non_zero) - dim_non_zero[::-1].argmax().item()
+                bounds[dim] = slice(first, last)
+    
+    # Apply slicing to remove padding
+    if bounds:
+        return da.isel(**bounds)
+    return da
 
 
 def get_pyramid_levels(image: DataTree, attr: str | None = None, n: int | None = None) -> list[Any] | Any:
