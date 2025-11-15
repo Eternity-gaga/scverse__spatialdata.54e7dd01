@@ -40,7 +40,7 @@ class Elements(UserDict[str, Any]):
             raise ValueError("Name must contain only alphanumeric characters, underscores, and hyphens.")
 
     @staticmethod
-    def _check_key(key: str, element_keys: Iterable[str], shared_keys: set[str | None]) -> None:
+    def _check_key(key: str, element_keys: Iterable[str], shared_keys: set[None | str]) -> None:
         Elements._check_valid_name(key)
         if key in element_keys:
             warn(f"Key `{key}` already exists. Overwriting it in-memory.", UserWarning, stacklevel=2)
