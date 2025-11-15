@@ -83,14 +83,17 @@ def _get_extent_of_points(e: DaskDataFrame) -> BoundingBoxDescription:
     return {ax: (mins[ax], maxs[ax]) for ax in axes}
 
 
-def _get_extent_of_data_array(e: DataArray, coordinate_system: str) -> BoundingBoxDescription:
+def _get_extent_of_data_array(e: DataArray, coordinate_system: str
+    ) ->BoundingBoxDescription:
+    """TODO: Implement this function"""
+    axes = get_axes_names(e)
+    if "c" in axes:
+        axes = tuple(ax for ax in axes if ax != "c")
+    extent = {}
+    for ax in axes:
+        coords = e.coords[ax].values
+        extent[ax] = (float(coords.min()), float(coords.max()))
     _check_element_has_coordinate_system(element=e, coordinate_system=coordinate_system)
-    data_axes = get_axes_names(e)
-    extent: BoundingBoxDescription = {}
-    for ax in ["z", "y", "x"]:
-        if ax in data_axes:
-            i = data_axes.index(ax)
-            extent[ax] = (0, e.shape[i])
     return _compute_extent_in_coordinate_system(
         element=e,
         coordinate_system=coordinate_system,

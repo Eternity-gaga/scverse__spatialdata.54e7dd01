@@ -207,8 +207,6 @@ class NgffCoordinateSystem:
         new_name
             name of the new coordinate system
         """
-        # common axes need to be the identical otherwise no merge is made
-        common_axes = set(coord_sys1.axes_names).intersection(coord_sys2.axes_names)
         for axis_name in common_axes:
             if coord_sys1.get_axis(axis_name) != coord_sys2.get_axis(axis_name):
                 raise ValueError("Common axes are not identical")
@@ -217,7 +215,7 @@ class NgffCoordinateSystem:
             if axis.name not in common_axes:
                 axes.append(axis)
         if new_name is None:
-            new_name = coord_sys1.name + "_merged_" + coord_sys2.name
+            pass
         return NgffCoordinateSystem(name=new_name, axes=axes)
 
     def set_unit(self, axis_name: str, unit: str) -> None:
