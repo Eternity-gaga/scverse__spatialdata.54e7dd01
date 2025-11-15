@@ -351,20 +351,6 @@ def force_2d(gdf: GeoDataFrame) -> None:
     """
     new_shapes = []
     any_3d = False
-    for shape in gdf.geometry:
-        if shape.has_z:
-            any_3d = True
-            if isinstance(shape, Point):
-                new_shape = Point(shape.x, shape.y)
-            elif isinstance(shape, Polygon):
-                new_shape = Polygon(np.array(shape.exterior.coords.xy).T)
-            elif isinstance(shape, MultiPolygon):
-                new_shape = MultiPolygon([Polygon(np.array(p.exterior.coords.xy).T) for p in shape.geoms])
-            else:
-                raise ValueError(f"Unsupported geometry type: {type(shape)}")
-            new_shapes.append(new_shape)
-        else:
-            new_shapes.append(shape)
     if any_3d:
         gdf.geometry = new_shapes
 
