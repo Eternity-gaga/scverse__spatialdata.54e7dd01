@@ -177,7 +177,7 @@ def get_pyramid_levels(image: DataTree, attr: str | None = None, n: int | None =
 
 def iterate_pyramid_levels(
     data: DataTree,
-    attr: str | None,
+    attr: None | str,
 ) -> Generator[Any, None, None]:
     """
     Iterate over the pyramid levels of a multiscale spatial image.
