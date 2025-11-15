@@ -520,7 +520,7 @@ class ShapesModel:
     def _(
         cls,
         data: str | Path,
-        radius: float | ArrayLike | None = None,
+        radius: float | None = None,
         index: ArrayLike | None = None,
         transformations: Any | None = None,
         **kwargs: Any,
