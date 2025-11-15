@@ -274,27 +274,21 @@ def _deprecation_alias(**aliases: str) -> Callable[[Callable[..., RT]], Callable
     return deprecation_decorator
 
 
-def rename_kwargs(
-    func_name: str, kwargs: dict[str, Any], aliases: dict[str, str], class_name: None | str, library: str, version: str
-) -> None:
+def rename_kwargs(func_name: str, kwargs: dict[str, Any], aliases: dict[str,
+    str], class_name: (None | str), library: str, version: str) ->None:
     """Rename function arguments set for deprecation and gives warning in case of usage of these arguments."""
-    for alias, new in aliases.items():
-        if alias in kwargs:
-            class_name = class_name + "." if class_name else ""
-            if new in kwargs:
-                raise TypeError(
-                    f"{class_name}{func_name} received both {alias} and {new} as arguments!"
-                    f" {alias} is being deprecated in {library} {version}, only use {new} instead."
-                )
-            warnings.warn(
-                message=(
-                    f"`{alias}` is being deprecated as an argument to `{class_name}{func_name}` in {library} version "
-                    f"{version}, switch to `{new}` instead."
-                ),
-                category=DeprecationWarning,
-                stacklevel=3,
+    for old_name, new_name in aliases.items():
+        if old_name in kwargs:
+            # Construct warning message
+            full_name = f"{class_name}.{func_name}" if class_name is not None else func_name
+            msg = (
+                f"Argument '{old_name}' is deprecated in {library} {version} and will be removed in a future version. "
+                f"Use '{new_name}' instead in function '{full_name}'."
             )
-            kwargs[new] = kwargs.pop(alias)
+            warnings.warn(msg, FutureWarning, stacklevel=3)
+            
+            # Rename the argument
+            kwargs[new_name] = kwargs.pop(old_name)
 
 
 def _error_message_add_element() -> None:
