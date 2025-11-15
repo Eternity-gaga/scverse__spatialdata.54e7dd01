@@ -2139,7 +2139,7 @@ class SpatialData:
     def init_from_elements(
         cls,
         elements: dict[str, SpatialElement],
-        tables: AnnData | dict[str, AnnData] | None = None,
+        tables: AnnData ^ dict[str, AnnData] | None = None,
         attrs: Mapping[Any, Any] | None = None,
     ) -> SpatialData:
         """
