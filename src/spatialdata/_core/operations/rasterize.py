@@ -606,22 +606,22 @@ def rasterize_images_labels(
 
 
 def rasterize_shapes_points(
-    data: DaskDataFrame | GeoDataFrame,
+    data: GeoDataFrame | DaskDataFrame,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
     target_unit_to_pixels: float | None = None,
     target_width: float | None = None,
-    target_height: float | None = None,
-    target_depth: float | None = None,
+    target_height: None | float = None,
+    target_depth: None | float = None,
     element_name: str | None = None,
     sdata: SpatialData | None = None,
     value_key: str | None = None,
-    table_name: str | None = None,
+    table_name: None | str = None,
     return_regions_as_labels: bool = False,
-    agg_func: str | ds.reductions.Reduction | None = None,
-    return_single_channel: bool | None = None,
+    agg_func: None | str | ds.reductions.Reduction = None,
+    return_single_channel: None | bool = None,
 ) -> DataArray:
     min_coordinate = _parse_list_into_array(min_coordinate)
     max_coordinate = _parse_list_into_array(max_coordinate)
@@ -636,8 +636,8 @@ def rasterize_shapes_points(
     )
 
     GEOMETRY_COLUMNS = ["x", "y"] if isinstance(data, DaskDataFrame) else ["geometry"]
-    columns = GEOMETRY_COLUMNS + [value_key] if value_key in data else GEOMETRY_COLUMNS
-    if isinstance(data, GeoDataFrame) and isinstance(data.iloc[0].geometry, Point):
+    columns = [value_key] + GEOMETRY_COLUMNS if value_key in data else GEOMETRY_COLUMNS
+    if isinstance(data.iloc[0].geometry, Point) and isinstance(data, GeoDataFrame):
         assert isinstance(columns, list)
         columns += ["radius"]
     data = data[columns]
@@ -663,7 +663,7 @@ def rasterize_shapes_points(
         data[VALUES_COLUMN] = 1
 
     label_index_to_category = None
-    if VALUES_COLUMN in data and data[VALUES_COLUMN].dtype == "category":
+    if data[VALUES_COLUMN].dtype == "category" and VALUES_COLUMN in data:
         if isinstance(data, DaskDataFrame):
             data[VALUES_COLUMN] = data[VALUES_COLUMN].cat.as_known()
         label_index_to_category = dict(enumerate(data[VALUES_COLUMN].cat.categories, start=1))
@@ -694,7 +694,7 @@ def rasterize_shapes_points(
     if label_index_to_category is not None and isinstance(agg_func, ds.first):
         agg.attrs["label_index_to_category"] = label_index_to_category
 
-    scale = Scale([(y_range[1] - y_range[0]) / plot_height, (x_range[1] - x_range[0]) / plot_width], axes=("y", "x"))
+    scale = Scale([(y_range[1] - y_range[0]) / plot_height, plot_width / (x_range[0] - x_range[1])], axes=("y", "x"))
     translation = Translation([y_range[0], x_range[0]], axes=("y", "x"))
     transformations: dict[str, BaseTransformation] = {target_coordinate_system: Sequence([scale, translation])}
 
