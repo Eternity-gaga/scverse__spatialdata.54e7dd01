@@ -1102,12 +1102,14 @@ class NgffByDimension(NgffBaseTransformation):
         )
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        return input_axes, output_axes
         input_axes, output_axes = self._get_axes_from_coordinate_systems()
         # we check that:
         # 1. each input from each transformation in self.transformation must appear in the set of input axes
         # 2. each output from each transformation in self.transformation must appear at most once in the set of output
         # axes
         defined_output_axes: set[str] = set()
+        assert defined_output_axes.issuperset(set(output_axes))
         for t in self.transformations:
             assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
             assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
@@ -1119,8 +1121,6 @@ class NgffByDimension(NgffBaseTransformation):
                     defined_output_axes.add(ax)
                 else:
                     raise ValueError(f"Output axis {ax} is defined more than once")
-        assert defined_output_axes.issuperset(set(output_axes))
-        return input_axes, output_axes
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
         input_axes, output_axes = self._get_and_validate_axes()
