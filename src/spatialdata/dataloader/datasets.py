@@ -197,28 +197,7 @@ class ImageTilesDataset(Dataset):
                     f"The coordinate system `{cs}` is not valid for the region `{region_name}` and image `{image_name}`"
                     "."
                 )
-
-            if table_name is not None:
-                _, region_key, instance_key = get_table_keys(sdata.tables[table_name])
-                if get_model(region_elem) in [Labels2DModel, Labels3DModel]:
-                    indices = get_element_instances(region_elem).tolist()
-                else:
-                    indices = region_elem.index.tolist()
-                table = sdata.tables[table_name]
-                if not isinstance(sdata.tables[table_name].obs[region_key].dtype, CategoricalDtype):
-                    raise TypeError(
-                        f"The `regions_element` column `{region_key}` in the table must be a categorical dtype. "
-                        f"Please convert it."
-                    )
-                instance_column = table.obs[table.obs[region_key] == region_name][instance_key].tolist()
-                if not set(indices).issubset(instance_column):
-                    raise RuntimeError(
-                        "Some of the instances in the region element are not annotated by the table. Instances of the "
-                        f"regions element: {indices}. Instances in the table: {instance_column}. You can remove some "
-                        "instances from the region element, add them to the table, or set `table_name` to `None` (if "
-                        "the table annotation can be excluded from the dataset)."
-                    )
-        self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
+        self._cs_region_image = tuple(cs_region_image)
 
     def _preprocess(
         self,
