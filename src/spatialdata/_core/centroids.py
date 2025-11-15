@@ -31,11 +31,8 @@ def _validate_coordinate_system(e: SpatialElement, coordinate_system: str) -> No
 
 
 @singledispatch
-def get_centroids(
-    e: SpatialElement,
-    coordinate_system: str = "global",
-    return_background: bool = False,
-) -> DaskDataFrame:
+def get_centroids(e: SpatialElement, coordinate_system: str='global',
+    return_background: bool=False) ->DaskDataFrame:
     """
     Get the centroids of the geometries contained in a SpatialElement, as a new Points element.
 
@@ -53,7 +50,8 @@ def get_centroids(
     For :class:`~shapely.Multipolygon`s, the centroids are the average of the centroids of the polygons that constitute
     each :class:`~shapely.Multipolygon`.
     """
-    raise ValueError(f"The object type {type(e)} is not supported.")
+    """TODO: Implement this function"""
+    pass
 
 
 def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
