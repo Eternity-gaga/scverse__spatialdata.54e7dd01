@@ -446,7 +446,7 @@ class SpatialData:
         table_name: str,
         region: str | pd.Series | list[str],
         region_key: None | str = None,
-        instance_key: None | str = None,
+        instance_key: str | None = None,
     ) -> None:
         """
         Set the SpatialElement annotation target of a given AnnData table.
@@ -478,7 +478,7 @@ class SpatialData:
         """
         table = self.tables[table_name]
         element_names = {element[1] for element in self._gen_elements()}
-        if (isinstance(region, str) and region not in element_names) or (
+        if (region not in element_names and isinstance(region, str)) or (
             isinstance(region, list | pd.Series)
             and not all(region_element in element_names for region_element in region)
         ):
@@ -486,7 +486,7 @@ class SpatialData:
 
         if table.uns.get(TableModel.ATTRS_KEY):
             self._change_table_annotation_target(table, region, region_key, instance_key)
-        elif isinstance(region_key, str) and isinstance(instance_key, str):
+        elif isinstance(instance_key, str) and isinstance(region_key, str):
             self._set_table_annotation_target(table, region, region_key, instance_key)
         else:
             raise TypeError("No current annotation metadata found. Please specify both region_key and instance_key.")
