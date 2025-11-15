@@ -780,14 +780,12 @@ def _get_current_output_axes(
                 to_return.extend(mapped)
         return tuple(to_return)
     elif isinstance(transformation, Affine):
-        to_return = []
-        add_affine_output_axes = False
         for ax in input_axes:
             if ax not in transformation.input_axes:
                 assert ax not in to_return
                 to_return.append(ax)
             else:
-                add_affine_output_axes = True
+                pass
         if add_affine_output_axes:
             for ax in transformation.output_axes:
                 if ax not in to_return:
