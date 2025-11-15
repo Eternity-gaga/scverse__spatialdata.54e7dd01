@@ -171,27 +171,45 @@ class BlobsDataset:
             tables=table,
         )
 
-    def _image_blobs(
-        self,
-        transformations: dict[str, Any] | None = None,
-        length: int = 512,
-        n_channels: int = 3,
-        c_coords: str | list[str] | None = None,
-        multiscale: bool = False,
-    ) -> DataArray | DataTree:
-        masks = []
-        for i in range(n_channels):
-            mask = self._generate_blobs(length=length, seed=i)
-            mask = (mask - mask.min()) / np.ptp(mask)
-            masks.append(mask)
-
-        x = np.stack(masks, axis=0)
-        dims = ["c", "y", "x"]
+    def _image_blobs(self, transformations: (dict[str, Any] | None)=None,
+        length: int=512, n_channels: int=3, c_coords: (str | list[str] | None)=
+        None, multiscale: bool=False) ->(DataArray | DataTree):
+        """Generate a multi-channel image with random blobs."""
+        # Generate a different blob pattern for each channel
+        image_data = np.zeros((length, length, n_channels), dtype=np.float32)
+    
+        for channel in range(n_channels):
+            # Generate blobs with different random seeds for each channel
+            mask = self._generate_blobs(length=length, seed=channel)
+            # Normalize and add some channel-specific variation
+            mask = (mask - mask.min()) / (mask.max() - mask.min())
+            mask = mask * (0.5 + 0.5 * np.random.random())  # Vary intensity per channel
+            image_data[..., channel] = mask
+    
+        dims = ["y", "x", "c"]
+    
+        # Handle channel coordinates if provided
+        if c_coords is not None:
+            if isinstance(c_coords, str):
+                c_coords = [c_coords]
+            if len(c_coords) != n_channels:
+                raise ValueError("Length of c_coords must match n_channels")
+    
         if not multiscale:
-            return Image2DModel.parse(x, transformations=transformations, dims=dims, c_coords=c_coords)
-        return Image2DModel.parse(
-            x, transformations=transformations, dims=dims, c_coords=c_coords, scale_factors=[2, 2]
-        )
+            return Image2DModel.parse(
+                image_data,
+                transformations=transformations,
+                dims=dims,
+                c_coords=c_coords
+            )
+        else:
+            return Image2DModel.parse(
+                image_data,
+                transformations=transformations,
+                dims=dims,
+                c_coords=c_coords,
+                scale_factors=[2, 2]
+            )
 
     def _labels_blobs(
         self, transformations: dict[str, Any] | None = None, length: int = 512, multiscale: bool = False
