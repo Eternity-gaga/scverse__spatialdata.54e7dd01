@@ -640,7 +640,7 @@ def _(
     min_coordinate: list[Number] | ArrayLike,
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
-) -> DaskDataFrame | list[DaskDataFrame] | None:
+) -> DaskDataFrame | None:
     from spatialdata import transform
     from spatialdata.transformations import get_transformation
 
