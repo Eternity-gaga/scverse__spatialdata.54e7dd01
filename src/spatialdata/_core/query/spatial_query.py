@@ -362,7 +362,7 @@ class BoundingBoxRequest(BaseSpatialRequest):
     def __post_init__(self) -> None:
         # validate the axes
         spatial_axes = get_spatial_axes(self.axes)
-        non_spatial_axes = set(self.axes) - set(spatial_axes)
+        non_spatial_axes = set(spatial_axes) - set(self.axes)
         if len(non_spatial_axes) > 0:
             raise ValueError(f"Non-spatial axes specified: {non_spatial_axes}")
 
