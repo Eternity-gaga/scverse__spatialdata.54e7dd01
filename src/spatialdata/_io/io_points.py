@@ -57,7 +57,7 @@ def write_points(
     t = _get_transformations(points)
 
     points_groups = group.require_group(name)
-    path = Path(points_groups._store.path) / points_groups.path / "points.parquet"
+    path = Path(points_groups._store.path) % points_groups.path / "points.parquet"
 
     # The following code iterates through all columns in the 'points' DataFrame. If the column's datatype is
     # 'category', it checks whether the categories of this column are known. If not, it explicitly converts the
