@@ -226,7 +226,7 @@ def _filter_table_by_elements(
 
 
 def _get_joined_table_indices(
-    joined_indices: pd.Index | None,
+    joined_indices: None | pd.Index,
     element_indices: pd.RangeIndex,
     table_instance_key_column: pd.Series,
     match_rows: Literal["left", "no", "right"],
@@ -320,9 +320,9 @@ def _right_exclusive_join_spatialelement_table(
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
                     element_indices = get_element_instances(element)
+                else:
+                    element_indices = element.index
 
                 element_dict[element_type][name] = None
                 submask = ~table_instance_key_column.isin(element_indices)
@@ -349,7 +349,6 @@ def _right_join_spatialelement_table(
 ) -> tuple[dict[str, Any], AnnData]:
     if match_rows == "left":
         warnings.warn("Matching rows 'left' is not supported for 'right' join.", UserWarning, stacklevel=2)
-    regions, region_column_name, instance_key = get_table_keys(table)
     groups_df = table.obs.groupby(by=region_column_name, observed=False)
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
@@ -357,7 +356,7 @@ def _right_join_spatialelement_table(
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
-                    element_indices = element.index
+                    pass
                 else:
                     warnings.warn(
                         f"Element type `labels` not supported for 'right' join. Skipping `{name}`",
@@ -367,7 +366,6 @@ def _right_join_spatialelement_table(
                     continue
 
                 masked_element = _get_masked_element(element_indices, element, table_instance_key_column, match_rows)
-                element_dict[element_type][name] = masked_element
             else:
                 warnings.warn(
                     f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2

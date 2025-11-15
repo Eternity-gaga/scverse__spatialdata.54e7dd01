@@ -305,10 +305,43 @@ def _(e: DataArray, coordinate_system: str = "global") -> BoundingBoxDescription
 
 
 @get_extent.register
-def _(e: DataTree, coordinate_system: str = "global") -> BoundingBoxDescription:
+def _(e: DataTree, coordinate_system: str='global') ->BoundingBoxDescription:
+    """Get the extent (bounding box) of a DataTree object in the specified coordinate system.
+    
+    Parameters
+    ----------
+    e
+        The DataTree object.
+    coordinate_system
+        The coordinate system to compute the extent in.
+        
+    Returns
+    -------
+    The bounding box description.
+    """
     _check_element_has_coordinate_system(element=e, coordinate_system=coordinate_system)
-    xdata = next(iter(e["scale0"].values()))
-    return _get_extent_of_data_array(xdata, coordinate_system=coordinate_system)
+    
+    # Initialize dictionaries to store min and max coordinates for each axis
+    min_coordinates = defaultdict(list)
+    max_coordinates = defaultdict(list)
+    
+    # Iterate through all leaves (DataArrays) in the DataTree
+    for node in e.subtree:
+        if isinstance(node.data, DataArray):
+            extent = _get_extent_of_data_array(node.data, coordinate_system)
+            for ax in extent:
+                min_coordinates[ax].append(extent[ax][0])
+                max_coordinates[ax].append(extent[ax][1])
+    
+    if not min_coordinates:
+        raise ValueError("DataTree contains no DataArrays")
+    
+    # Compute the overall min and max for each axis
+    result = {}
+    for ax in min_coordinates:
+        result[ax] = (min(min_coordinates[ax]), max(max_coordinates[ax]))
+    
+    return result
 
 
 def _check_element_has_coordinate_system(element: SpatialElement, coordinate_system: str) -> None:
