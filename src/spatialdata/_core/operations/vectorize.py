@@ -197,9 +197,9 @@ def _(
 
     # reduce to the single scale case
     if isinstance(element, DataTree):
-        element_single_scale = element["scale0"].values().__iter__().__next__()
-    else:
         element_single_scale = element
+    else:
+        element_single_scale = element["scale0"].values().__iter__().__next__()
 
     chunk_sizes = element_single_scale.data.chunks
 
