@@ -36,84 +36,88 @@ from spatialdata.transformations._utils import (
 )
 
 
-def _read_multiscale(store: str | Path, raster_type: Literal["image", "labels"]) -> DataArray | DataTree:
-    assert isinstance(store, str | Path)
-    assert raster_type in ["image", "labels"]
-
-    f = zarr.open(store, mode="r")
-    version = _parse_version(f, expect_attrs_key=True)
-    # old spatialdata datasets don't have format metadata for raster elements; this line ensure backwards compatibility,
-    # interpreting the lack of such information as the presence of the format v01
-    format = RasterFormatV01() if version is None else RasterFormats[version]
-    f.store.close()
-
-    nodes: list[Node] = []
-    image_loc = ZarrLocation(store)
-    if image_loc.exists():
-        image_reader = Reader(image_loc)()
-        image_nodes = list(image_reader)
-        if len(image_nodes):
-            for node in image_nodes:
-                if np.any([isinstance(spec, Multiscales) for spec in node.specs]) and (
-                    raster_type == "image"
-                    and np.all([not isinstance(spec, Label) for spec in node.specs])
-                    or raster_type == "labels"
-                    and np.any([isinstance(spec, Label) for spec in node.specs])
-                ):
-                    nodes.append(node)
-    if len(nodes) != 1:
-        raise ValueError(
-            f"len(nodes) = {len(nodes)}, expected 1. Unable to read the NGFF file. Please report this "
-            f"bug and attach a minimal data example."
-        )
-    node = nodes[0]
-    datasets = node.load(Multiscales).datasets
-    multiscales = node.load(Multiscales).zarr.root_attrs["multiscales"]
-    omero_metadata = node.load(Multiscales).zarr.root_attrs.get("omero", None)
-    legacy_channels_metadata = node.load(Multiscales).zarr.root_attrs.get("channels_metadata", None)  # legacy v0.1
-    assert len(multiscales) == 1
-    # checking for multiscales[0]["coordinateTransformations"] would make fail
-    # something that doesn't have coordinateTransformations in top level
-    # which is true for the current version of the spec
-    # and for instance in the xenium example
-    encoded_ngff_transformations = multiscales[0]["coordinateTransformations"]
-    transformations = _get_transformations_from_ngff_dict(encoded_ngff_transformations)
-    # TODO: what to do with name? For now remove?
-    # name = os.path.basename(node.metadata["name"])
-    # if image, read channels metadata
-    channels: list[Any] | None = None
-    if raster_type == "image":
-        if legacy_channels_metadata is not None:
-            channels = [d["label"] for d in legacy_channels_metadata["channels"]]
-        if omero_metadata is not None:
-            channels = [d["label"] for d in omero_metadata["channels"]]
-    axes = [i["name"] for i in node.metadata["axes"]]
-    if len(datasets) > 1:
-        multiscale_image = {}
-        for i, d in enumerate(datasets):
-            data = node.load(Multiscales).array(resolution=d, version=format.version)
-            multiscale_image[f"scale{i}"] = Dataset(
-                {
-                    "image": DataArray(
-                        data,
-                        name="image",
-                        dims=axes,
-                        coords={"c": channels} if channels is not None else {},
-                    )
-                }
+def _read_multiscale(store: (str | Path), raster_type: Literal['image',
+    'labels']) ->(DataArray | DataTree):
+    """Read multiscale raster data (image or labels) from Zarr store.
+    
+    Args:
+        store: Path to Zarr store
+        raster_type: Either 'image' or 'labels'
+    
+    Returns:
+        DataArray or DataTree containing the raster data
+    """
+    location = ZarrLocation(store)
+    reader = Reader(location)
+    nodes = list(reader())
+    
+    if not nodes:
+        raise ValueError(f"No {raster_type} data found in {store}")
+    
+    # Find the node matching our raster_type
+    target_node = None
+    for node in nodes:
+        if raster_type == "image" and Multiscales.matches(node):
+            target_node = node
+            break
+        elif raster_type == "labels" and Label.matches(node):
+            target_node = node
+            break
+    
+    if target_node is None:
+        raise ValueError(f"No {raster_type} data found in {store}")
+    
+    # Get the data and metadata
+    data = target_node.data
+    metadata = target_node.metadata
+    
+    # Handle single-scale vs multi-scale
+    if isinstance(data, (list, tuple)):
+        # Multi-scale case - create DataTree
+        tree = DataTree(name=raster_type)
+        for i, (arr, meta) in enumerate(zip(data, metadata)):
+            if isinstance(arr, da.Array):
+                arr = arr.compute()
+            
+            # Create DataArray for this scale level
+            dims = meta["axes"]
+            coords = compute_coordinates(arr.shape, dims)
+            xdata = DataArray(
+                data=arr,
+                dims=dims,
+                coords=coords,
+                attrs={ATTRS_KEY: {"version": _parse_version(meta.get("version", "0.1"))}},
             )
-        msi = DataTree.from_dict(multiscale_image)
-        _set_transformations(msi, transformations)
-        return compute_coordinates(msi)
-    data = node.load(Multiscales).array(resolution=datasets[0], version=format.version)
-    si = DataArray(
-        data,
-        name="image",
-        dims=axes,
-        coords={"c": channels} if channels is not None else {},
-    )
-    _set_transformations(si, transformations)
-    return compute_coordinates(si)
+            
+            # Get transformations from metadata
+            transformations = _get_transformations_from_ngff_dict(meta)
+            if transformations:
+                _set_transformations(xdata, transformations)
+            
+            # Add to DataTree
+            tree[f"scale{i}"] = xdata
+        return tree
+    else:
+        # Single-scale case - return DataArray
+        if isinstance(data, da.Array):
+            data = data.compute()
+        
+        meta = metadata[0] if isinstance(metadata, (list, tuple)) else metadata
+        dims = meta["axes"]
+        coords = compute_coordinates(data.shape, dims)
+        xdata = DataArray(
+            data=data,
+            dims=dims,
+            coords=coords,
+            attrs={ATTRS_KEY: {"version": _parse_version(meta.get("version", "0.1"))}},
+        )
+        
+        # Get transformations from metadata
+        transformations = _get_transformations_from_ngff_dict(meta)
+        if transformations:
+            _set_transformations(xdata, transformations)
+        
+        return xdata
 
 
 def _write_raster(
