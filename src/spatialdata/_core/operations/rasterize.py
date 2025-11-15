@@ -663,44 +663,19 @@ def rasterize_shapes_points(
         data[VALUES_COLUMN] = 1
 
     label_index_to_category = None
-    if VALUES_COLUMN in data and data[VALUES_COLUMN].dtype == "category":
-        if isinstance(data, DaskDataFrame):
-            data[VALUES_COLUMN] = data[VALUES_COLUMN].cat.as_known()
-        label_index_to_category = dict(enumerate(data[VALUES_COLUMN].cat.categories, start=1))
 
     if return_single_channel is None:
         return_single_channel = True
     if agg_func is None:
         agg_func = _default_agg_func(data, value_key, return_single_channel)
-    elif isinstance(agg_func, str):
-        AGGREGATIONS = ["sum", "count", "count_cat", "first"]
-
-        assert np.isin(
-            agg_func, AGGREGATIONS
-        ), f"Aggregation function must be one of {', '.join(AGGREGATIONS)}. Found {agg_func}"
-
-        assert agg_func == "count" or value_key is not None, f"value_key cannot be done for agg_func={agg_func}"
-
-        agg_func = getattr(ds, agg_func)(column=value_key)
 
     cnv = ds.Canvas(plot_height=plot_height, plot_width=plot_width, x_range=x_range, y_range=y_range)
-
-    if isinstance(data, GeoDataFrame):
-        data = to_polygons(data)
-        agg = cnv.polygons(data, "geometry", agg=agg_func)
-    else:
-        agg = cnv.points(data, x="x", y="y", agg=agg_func)
-
-    if label_index_to_category is not None and isinstance(agg_func, ds.first):
-        agg.attrs["label_index_to_category"] = label_index_to_category
 
     scale = Scale([(y_range[1] - y_range[0]) / plot_height, (x_range[1] - x_range[0]) / plot_width], axes=("y", "x"))
     translation = Translation([y_range[0], x_range[0]], axes=("y", "x"))
     transformations: dict[str, BaseTransformation] = {target_coordinate_system: Sequence([scale, translation])}
 
     if isinstance(agg_func, ds.count_cat):
-        if return_single_channel:
-            raise ValueError("Cannot return single channel when using count_cat aggregation")
         if return_regions_as_labels:
             raise ValueError("Cannot return labels when using count_cat aggregation")
 
@@ -709,17 +684,6 @@ def rasterize_shapes_points(
         return Image2DModel.parse(agg, transformations=transformations)
 
     agg = agg.fillna(0)
-
-    if return_regions_as_labels:
-        if label_index_to_category is not None:
-            max_label = next(iter(reversed(label_index_to_category.keys())))
-        else:
-            max_label = int(agg.max().values)
-        max_uint16 = np.iinfo(np.uint16).max
-        if max_label > max_uint16:
-            raise ValueError(f"Maximum label index is {max_label}. Values higher than {max_uint16} are not supported.")
-        agg = agg.astype(np.uint16)
-        return Labels2DModel.parse(agg, transformations=transformations)
 
     agg = agg.expand_dims(dim={"c": 1}).transpose("c", "y", "x")
     return Image2DModel.parse(agg, transformations=transformations)
