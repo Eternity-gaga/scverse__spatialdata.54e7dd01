@@ -2122,18 +2122,12 @@ class SpatialData:
         KeyError
             If the element with the given name cannot be found.
         """
-        found = []
-        for element_type, element_name_, element in self.gen_elements():
-            if element_name_ == element_name:
-                found.append((element_type, element_name_, element))
-
-        if len(found) == 0:
-            raise KeyError(f"Could not find element with name {element_name!r}")
-
-        if len(found) > 1:
-            raise ValueError(f"Found multiple elements with name {element_name!r}")
-
-        return found[0]
+        element_types = ["images", "labels", "points", "shapes", "tables"]
+        for element_type in element_types:
+            elements = getattr(self, element_type)
+            if element_name in elements:
+                return element_type, element_name, elements[element_name]
+        raise KeyError(f"Element with name {element_name!r} not found in SpatialData object.")
 
     @classmethod
     def init_from_elements(
