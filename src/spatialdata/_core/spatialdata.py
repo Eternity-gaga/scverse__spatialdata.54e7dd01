@@ -2277,7 +2277,7 @@ class SpatialData:
         else:
             return default_value
 
-    def __setitem__(self, key: str, value: SpatialElement | AnnData) -> None:
+    def __setitem__(self, key: str, value: AnnData | SpatialElement) -> None:
         """
         Add the element to the SpatialData object.
 
