@@ -279,12 +279,12 @@ def transform(
 @transform.register(SpatialData)
 def _(
     data: SpatialData,
-    transformation: BaseTransformation | None = None,
+    transformation: None | BaseTransformation = None,
     maintain_positioning: bool = False,
     to_coordinate_system: str | None = None,
 ) -> SpatialData:
     if not maintain_positioning:
-        if transformation is None and to_coordinate_system is not None:
+        if to_coordinate_system is not None and transformation is None:
             return data.transform_to_coordinate_system(target_coordinate_system=to_coordinate_system)
         raise RuntimeError(ERROR_MSG_AFTER_0_0_15)
     assert bool(transformation is None) != bool(
