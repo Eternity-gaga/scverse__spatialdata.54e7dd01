@@ -223,8 +223,6 @@ def _get_axes_of_tranformation(
 
     """
     from spatialdata.transformations import get_transformation
-
-    transform_to_query_space = get_transformation(element, to_coordinate_system=target_coordinate_system)
     assert isinstance(transform_to_query_space, BaseTransformation)
     m = _get_affine_for_element(element, transform_to_query_space)
     input_axes_without_c = tuple(ax for ax in m.input_axes if ax != "c")
