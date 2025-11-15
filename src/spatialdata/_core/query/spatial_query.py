@@ -634,24 +634,38 @@ def _(
 
 
 @bounding_box_query.register(DaskDataFrame)
-def _(
-    points: DaskDataFrame,
-    axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
-    max_coordinate: list[Number] | ArrayLike,
-    target_coordinate_system: str,
-) -> DaskDataFrame | list[DaskDataFrame] | None:
-    from spatialdata import transform
-    from spatialdata.transformations import get_transformation
+def _(points: DaskDataFrame, axes: tuple[str, ...], min_coordinate: (list[
+    Number] | ArrayLike), max_coordinate: (list[Number] | ArrayLike),
+    target_coordinate_system: str) ->(DaskDataFrame | list[DaskDataFrame] |
+    None):
+    """Query points within specified bounding boxes in a given coordinate system.
+
+    Parameters
+    ----------
+    points
+        The points element to perform the query on.
+    axes
+        The axes that min_coordinate and max_coordinate refer to.
+    min_coordinate
+        The upper left hand corners of the bounding boxes (minimum coordinates).
+        Shape: (n_boxes, n_axes) or (n_axes,) for a single box.
+    max_coordinate
+        The lower right hand corners of the bounding boxes (maximum coordinates).
+        Shape: (n_boxes, n_axes) or (n_axes,) for a single box.
+    target_coordinate_system
+        The coordinate system the bounding box is defined in.
+
+    Returns
+    -------
+    The filtered DaskDataFrame(s) containing points within the bounding box(es).
+    Returns None if no points fall within any bounding box.
+    """
+    from spatialdata.transformations import get_transformation, set_transformation
 
     min_coordinate = _parse_list_into_array(min_coordinate)
     max_coordinate = _parse_list_into_array(max_coordinate)
 
-    # Ensure min_coordinate and max_coordinate are 2D arrays
-    min_coordinate = min_coordinate[np.newaxis, :] if min_coordinate.ndim == 1 else min_coordinate
-    max_coordinate = max_coordinate[np.newaxis, :] if max_coordinate.ndim == 1 else max_coordinate
-
-    # for triggering validation
+    # Validate the request
     _ = BoundingBoxRequest(
         target_coordinate_system=target_coordinate_system,
         axes=axes,
@@ -659,94 +673,44 @@ def _(
         max_coordinate=max_coordinate,
     )
 
-    # get the four corners of the bounding box (2D case), or the 8 corners of the "3D bounding box" (3D case)
-    (intrinsic_bounding_box_corners, intrinsic_axes) = _get_bounding_box_corners_in_intrinsic_coordinates(
-        element=points,
-        axes=axes,
-        min_coordinate=min_coordinate,
-        max_coordinate=max_coordinate,
-        target_coordinate_system=target_coordinate_system,
-    )
-    min_coordinate_intrinsic = intrinsic_bounding_box_corners.min(dim="corner")
-    max_coordinate_intrinsic = intrinsic_bounding_box_corners.max(dim="corner")
-
-    min_coordinate_intrinsic = min_coordinate_intrinsic.data
-    max_coordinate_intrinsic = max_coordinate_intrinsic.data
-
-    # get the points in the intrinsic coordinate bounding box
-    in_intrinsic_bounding_box = _bounding_box_mask_points(
-        points=points,
-        axes=intrinsic_axes,
-        min_coordinate=min_coordinate_intrinsic,
-        max_coordinate=max_coordinate_intrinsic,
+    # Get the bounding box corners in intrinsic coordinates
+    intrinsic_bounding_box_corners, _ = _get_bounding_box_corners_in_intrinsic_coordinates(
+        points, axes, min_coordinate, max_coordinate, target_coordinate_system
     )
 
-    # assert that the number of bounding boxes is correct
-    assert len(in_intrinsic_bounding_box) == len(min_coordinate)
-    points_in_intrinsic_bounding_box: list[DaskDataFrame | None] = []
-    for mask in in_intrinsic_bounding_box:
-        if mask.sum() == 0:
-            points_in_intrinsic_bounding_box.append(None)
-        else:
-            points_in_intrinsic_bounding_box.append(points.loc[mask])
-    if len(points_in_intrinsic_bounding_box) == 0:
-        return None
+    # Convert to min/max coordinates in intrinsic space
+    min_values = intrinsic_bounding_box_corners.min(dim="corner").data
+    max_values = intrinsic_bounding_box_corners.max(dim="corner").data
 
-    # assert that the number of queried points is correct
-    assert len(points_in_intrinsic_bounding_box) == len(min_coordinate)
+    # Handle single vs multiple bounding boxes
+    if min_values.ndim == 1:
+        min_values = min_values[np.newaxis, :]
+        max_values = max_values[np.newaxis, :]
 
-    # # we have to reset the index since we have subset
-    # # https://stackoverflow.com/questions/61395351/how-to-reset-index-on-concatenated-dataframe-in-dask
-    # points_in_intrinsic_bounding_box = points_in_intrinsic_bounding_box.assign(idx=1)
-    # points_in_intrinsic_bounding_box = points_in_intrinsic_bounding_box.set_index(
-    #     points_in_intrinsic_bounding_box.idx.cumsum() - 1
-    # )
-    # points_in_intrinsic_bounding_box = points_in_intrinsic_bounding_box.map_partitions(
-    #     lambda df: df.rename(index={"idx": None})
-    # )
-    # points_in_intrinsic_bounding_box = points_in_intrinsic_bounding_box.drop(columns=["idx"])
+    # Get masks for points within each bounding box
+    masks = _bounding_box_mask_points(points, axes, min_values, max_values)
 
-    # transform the element to the query coordinate system
-    output: list[DaskDataFrame | None] = []
-    for p, min_c, max_c in zip(points_in_intrinsic_bounding_box, min_coordinate, max_coordinate, strict=True):
-        if p is None:
-            output.append(None)
-        else:
-            points_query_coordinate_system = transform(
-                p, to_coordinate_system=target_coordinate_system, maintain_positioning=False
-            )
-
-            # get a mask for the points in the bounding box
-            bounding_box_mask = _bounding_box_mask_points(
-                points=points_query_coordinate_system,
-                axes=axes,
-                min_coordinate=min_c,  # type: ignore[arg-type]
-                max_coordinate=max_c,  # type: ignore[arg-type]
-            )
-            if len(bounding_box_mask) == 1:
-                bounding_box_mask = bounding_box_mask[0]
-            bounding_box_indices = np.where(bounding_box_mask.compute())[0]
-
-            if len(bounding_box_indices) == 0:
-                output.append(None)
+    # Filter points based on masks
+    results = []
+    for mask in masks:
+        filtered_points = points[mask.compute()]
+        if len(filtered_points) > 0:
+            # Preserve transformations and attributes
+            transformation = get_transformation(points, target_coordinate_system)
+            feature_key = points.attrs.get(ATTRS_KEY, {}).get(PointsModel.FEATURE_KEY)
+            if "z" in filtered_points.columns:
+                filtered_points = PointsModel.parse(filtered_points, coordinates={"x": "x", "y": "y", "z": "z"}, feature_key=feature_key)
             else:
-                points_df = p.compute().iloc[bounding_box_indices]
-                old_transformations = get_transformation(p, get_all=True)
-                assert isinstance(old_transformations, dict)
-                feature_key = p.attrs.get(ATTRS_KEY, {}).get(PointsModel.FEATURE_KEY)
+                filtered_points = PointsModel.parse(filtered_points, coordinates={"x": "x", "y": "y"}, feature_key=feature_key)
+            set_transformation(filtered_points, transformation, target_coordinate_system)
+            t = get_transformation(filtered_points, get_all=True)
+            assert isinstance(t, dict)
+            set_transformation(filtered_points, t.copy(), set_all=True)
+            results.append(filtered_points)
 
-                output.append(
-                    PointsModel.parse(
-                        dd.from_pandas(points_df, npartitions=1),
-                        transformations=old_transformations.copy(),
-                        feature_key=feature_key,
-                    )
-                )
-    if len(output) == 0:
+    if not results:
         return None
-    if len(output) == 1:
-        return output[0]
-    return output
+    return results[0] if len(results) == 1 else results
 
 
 @bounding_box_query.register(GeoDataFrame)
