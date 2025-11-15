@@ -1422,7 +1422,7 @@ class SpatialData:
         store.close()
         return return_value
 
-    def _validate_can_write_metadata_on_element(self, element_name: str) -> tuple[str, SpatialElement | AnnData] | None:
+    def _validate_can_write_metadata_on_element(self, element_name: str) -> None | tuple[str, SpatialElement | AnnData]:
         """Validate if metadata can be written on an element, returns None if it cannot be written."""
         from spatialdata._io._utils import _is_element_self_contained
 
