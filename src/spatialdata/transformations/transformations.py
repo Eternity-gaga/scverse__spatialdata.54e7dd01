@@ -558,7 +558,6 @@ class Affine(BaseTransformation):
                 UserWarning,
                 stacklevel=2,
             )
-        m = self._empty_affine_matrix(input_axes, output_axes)
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
                 if ax_out in self.output_axes:
