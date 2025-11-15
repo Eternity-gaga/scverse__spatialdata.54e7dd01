@@ -135,12 +135,6 @@ def _(e: DataArray) -> MappingToCoordinateSystem_t | None:
 @_get_transformations.register(DataTree)
 def _(e: DataTree) -> MappingToCoordinateSystem_t | None:
     from spatialdata.models._utils import TRANSFORM_KEY
-
-    if TRANSFORM_KEY in e.attrs:
-        raise ValueError(
-            "A multiscale image must not contain a transformation in the outer level; the transformations need to be "
-            "stored in the inner levels."
-        )
     d = dict(e["scale0"])
     assert len(d) == 1
     xdata = d.values().__iter__().__next__()
