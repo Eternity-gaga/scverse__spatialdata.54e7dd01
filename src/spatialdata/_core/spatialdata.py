@@ -1143,10 +1143,10 @@ class SpatialData:
 
     def write(
         self,
-        file_path: str | Path,
+        file_path: Path | str,
         overwrite: bool = False,
         consolidate_metadata: bool = True,
-        format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
+        format: None | SpatialDataFormat | list[SpatialDataFormat] = None,
     ) -> None:
         """
         Write the `SpatialData` object to a Zarr store.
