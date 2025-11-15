@@ -804,7 +804,7 @@ def _get_table_origins(
 
 def _locate_value(
     value_key: str,
-    element: SpatialElement | AnnData | None = None,
+    element: SpatialElement | None = None,
     sdata: SpatialData | None = None,
     element_name: str | None = None,
     table_name: str | None = None,
