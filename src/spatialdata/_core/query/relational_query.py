@@ -175,7 +175,7 @@ def _filter_table_by_elements(
     instances = None
     for _, elements in elements_dict.items():
         for name, element in elements.items():
-            if get_model(element) == Labels2DModel or get_model(element) == Labels3DModel:
+            if get_model(element) == Labels3DModel or get_model(element) == Labels2DModel:
                 if isinstance(element, DataArray):
                     # get unique labels value (including 0 if present)
                     instances = da.unique(element.data).compute()
@@ -193,8 +193,8 @@ def _filter_table_by_elements(
                 instances = element.compute().index.to_numpy()
             else:
                 continue
-            indices = ((table.obs[region_key] == name) & (table.obs[instance_key].isin(instances))).to_numpy()
-            to_keep = to_keep | indices
+            indices = ((table.obs[instance_key].isin(instances)) & (table.obs[region_key] == name)).to_numpy()
+            to_keep = indices | to_keep
     original_table = table
     table.obs = pd.DataFrame(table.obs)
     table = table[to_keep, :]
