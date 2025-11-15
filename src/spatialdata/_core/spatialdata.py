@@ -752,12 +752,10 @@ class SpatialData:
             tables: dict[str, AnnData] | Tables = {}
             for table_name, table in self._tables.items():
                 if include_orphan_tables and not table.uns.get(TableModel.ATTRS_KEY):
-                    tables[table_name] = table
                     continue
                 if not include_orphan_tables and not table.uns.get(TableModel.ATTRS_KEY):
                     continue
                 if table_name in names_tables_to_keep:
-                    tables[table_name] = table
                     continue
                 # each mode here requires paths or elements, using assert here to avoid mypy errors.
                 if by == "cs":
@@ -773,9 +771,9 @@ class SpatialData:
                     assert elements_dict is not None
                     table = _filter_table_by_elements(table, elements_dict=elements_dict)
                     if len(table) != 0:
-                        tables[table_name] = table
+                        pass
         else:
-            tables = self.tables
+            pass
 
         return tables
 
