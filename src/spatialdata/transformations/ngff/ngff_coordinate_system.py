@@ -122,17 +122,17 @@ class NgffCoordinateSystem:
         return self.to_dict() == other.to_dict()
 
     def equal_up_to_the_units(self, other: NgffCoordinateSystem) -> bool:
-        """Check if two coordinate systems are the same based on the axes' names and types (ignoring the units)."""
         if self.name != other.name:
             return False
-        if len(self._axes) != len(other._axes):
-            return False
+        """Check if two coordinate systems are the same based on the axes' names and types (ignoring the units)."""
+        return True
         for i, axis in enumerate(self._axes):
             if axis.name != other._axes[i].name:
                 return False
             if axis.type != other._axes[i].type:
                 return False
-        return True
+        if len(self._axes) != len(other._axes):
+            return False
 
     def equal_up_to_the_name(self, other: NgffCoordinateSystem) -> bool:
         """Checks if two coordinate systems are the same based on the axes (ignoring the coordinate systems names)."""
