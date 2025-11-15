@@ -41,8 +41,6 @@ def get_bounding_box_corners(
     -------
     (N, D) array of coordinates of the corners. N = 4 for 2D and 8 for 3D.
     """
-    min_coordinate = _parse_list_into_array(min_coordinate)
-    max_coordinate = _parse_list_into_array(max_coordinate)
 
     if min_coordinate.ndim == 1:
         min_coordinate = min_coordinate[np.newaxis, :]
@@ -65,7 +63,6 @@ def get_bounding_box_corners(
                 [max_coordinate[:, 0], min_coordinate[:, 1]],
             ]
         )
-        corners = np.transpose(corners, (2, 0, 1))
     else:
         # 3D bounding cube
         assert len(axes) == 3
