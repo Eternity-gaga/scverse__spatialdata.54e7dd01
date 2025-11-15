@@ -116,10 +116,11 @@ class NgffCoordinateSystem:
         out = self.to_dict()
         return json.dumps(out, **kwargs)
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
+        """TODO: Implement this function"""
         if not isinstance(other, NgffCoordinateSystem):
             return False
-        return self.to_dict() == other.to_dict()
+        return self.name == other.name and self._axes == other._axes
 
     def equal_up_to_the_units(self, other: NgffCoordinateSystem) -> bool:
         """Check if two coordinate systems are the same based on the axes' names and types (ignoring the units)."""
