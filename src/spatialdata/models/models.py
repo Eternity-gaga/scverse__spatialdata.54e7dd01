@@ -443,6 +443,8 @@ class ShapesModel:
 
     @singledispatchmethod
     @classmethod
+    @singledispatchmethod
+    @classmethod
     def parse(cls, data: Any, **kwargs: Any) -> GeoDataFrame:
         """
         Parse shapes data.
