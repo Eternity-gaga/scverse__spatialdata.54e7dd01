@@ -62,50 +62,41 @@ def _read_shapes(
     return geo_df
 
 
-def write_shapes(
-    shapes: GeoDataFrame,
-    group: zarr.Group,
-    name: str,
-    group_type: str = "ngff:shapes",
-    format: Format = CurrentShapesFormat(),
-) -> None:
-    import numcodecs
-
-    axes = get_axes_names(shapes)
-    t = _get_transformations(shapes)
-
-    shapes_group = group.require_group(name)
-
+def write_shapes(shapes: GeoDataFrame, group: zarr.Group, name: str,
+    group_type: str='ngff:shapes', format: Format=CurrentShapesFormat()
+    ) ->None:
+    """Write shapes to a zarr group."""
+    ShapesModel.validate(shapes)
+    shapes_group = group.create_group(name)
+    shapes_group.attrs["type"] = group_type
+    
     if isinstance(format, ShapesFormatV01):
-        geometry, coords, offsets = to_ragged_array(shapes.geometry)
-        shapes_group.create_dataset(name="coords", data=coords)
-        for i, o in enumerate(offsets):
-            shapes_group.create_dataset(name=f"offset{i}", data=o)
-        if shapes.index.dtype.kind == "U" or shapes.index.dtype.kind == "O":
-            shapes_group.create_dataset(
-                name="Index", data=shapes.index.values, dtype=object, object_codec=numcodecs.VLenUTF8()
-            )
-        else:
-            shapes_group.create_dataset(name="Index", data=shapes.index.values)
-        if geometry.name == "POINT":
-            shapes_group.create_dataset(name=ShapesModel.RADIUS_KEY, data=shapes[ShapesModel.RADIUS_KEY].values)
-
-        attrs = format.attrs_to_dict(geometry)
-        attrs["version"] = format.spatialdata_format_version
+        geometry = shapes.geometry
+        typ = geometry.iloc[0].geom_type
+        coords, *offsets = to_ragged_array(geometry)
+        shapes_group.array("coords", coords)
+        
+        if typ == "Point":
+            shapes_group.array("radius", shapes["radius"].values)
+        
+        for i, offset in enumerate(offsets):
+            shapes_group.array(f"offset{i}", offset)
+        
+        shapes_group.attrs["geometry_type"] = typ
+        shapes_group.attrs["version"] = format.version
+        
     elif isinstance(format, ShapesFormatV02):
-        path = Path(shapes_group._store.path) / shapes_group.path / "shapes.parquet"
+        path = Path(shapes_group.store.path) / shapes_group.path / "shapes.parquet"
         shapes.to_parquet(path)
-
-        attrs = format.attrs_to_dict(shapes.attrs)
-        attrs["version"] = format.spatialdata_format_version
+        shapes_group.attrs["version"] = format.version
+    
     else:
-        raise ValueError(f"Unsupported format version {format.version}. Please update the spatialdata library.")
-
+        raise ValueError(f"Unsupported shapes format {format}")
+    
+    transformations = _get_transformations(shapes)
     _write_metadata(
         shapes_group,
-        group_type=group_type,
-        axes=list(axes),
-        attrs=attrs,
+        axes=get_axes_names(shapes),
+        coordinate_transformations=transformations,
     )
-    assert t is not None
-    overwrite_coordinate_transformations_non_raster(group=shapes_group, axes=axes, transformations=t)
+    overwrite_coordinate_transformations_non_raster(shapes_group, transformations)
