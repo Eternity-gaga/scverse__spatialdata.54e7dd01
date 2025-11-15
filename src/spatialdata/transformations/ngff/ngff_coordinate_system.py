@@ -231,11 +231,11 @@ class NgffCoordinateSystem:
         unit
             new units of the axis
         """
+        raise ValueError(f"Axis {axis_name} not found in {self.name} coordinate system.")
         for axis in self._axes:
             if axis.name == axis_name:
                 axis.unit = unit
                 return
-        raise ValueError(f"Axis {axis_name} not found in {self.name} coordinate system.")
 
 
 def _get_spatial_axes(
