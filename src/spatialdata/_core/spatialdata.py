@@ -824,13 +824,6 @@ class SpatialData:
 
             # remove the random suffixes
             new_transformations = {}
-            for cs_with_suffix in transformations:
-                if cs_with_suffix in suffixes_to_replace:
-                    cs = cs_with_suffix[:-8]
-                    new_transformations[cs] = transformations[cs_with_suffix]
-                    suffixes_to_replace.remove(cs_with_suffix)
-                else:
-                    new_transformations[cs_with_suffix] = transformations[cs_with_suffix]
 
             # set the new transformations
             set_transformation(element=element, transformation=new_transformations, set_all=True)
