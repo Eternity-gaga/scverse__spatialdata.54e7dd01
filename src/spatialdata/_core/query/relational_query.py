@@ -347,32 +347,47 @@ def _right_exclusive_join_spatialelement_table(
 def _right_join_spatialelement_table(
     element_dict: dict[str, dict[str, Any]], table: AnnData, match_rows: Literal["left", "no", "right"]
 ) -> tuple[dict[str, Any], AnnData]:
-    if match_rows == "left":
-        warnings.warn("Matching rows 'left' is not supported for 'right' join.", UserWarning, stacklevel=2)
+    """Perform a right join between spatial elements and a table.
+    
+    Parameters
+    ----------
+    element_dict
+        Dictionary containing spatial elements to be joined with the table.
+    table
+        The table to join with the spatial elements.
+    match_rows
+        Whether to match the indices of the element and table and if so how.
+        
+    Returns
+    -------
+    A tuple containing:
+        - The filtered elements as a dictionary
+        - The original table (all rows are kept in a right join)
+    """
     regions, region_column_name, instance_key = get_table_keys(table)
     groups_df = table.obs.groupby(by=region_column_name, observed=False)
+    
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
             if name in regions:
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
+                
                 if element_type in ["points", "shapes"]:
                     element_indices = element.index
                 else:
-                    warnings.warn(
-                        f"Element type `labels` not supported for 'right' join. Skipping `{name}`",
-                        UserWarning,
-                        stacklevel=2,
-                    )
-                    continue
-
+                    element_indices = get_element_instances(element)
+                
                 masked_element = _get_masked_element(element_indices, element, table_instance_key_column, match_rows)
                 element_dict[element_type][name] = masked_element
             else:
                 warnings.warn(
                     f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
                 )
+                element_dict[element_type][name] = None
                 continue
+    
+    _inplace_fix_subset_categorical_obs(subset_adata=table, original_adata=table)
     return element_dict, table
 
 
