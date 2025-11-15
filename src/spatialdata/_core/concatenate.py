@@ -229,25 +229,6 @@ def _fix_ensure_unique_element_names(
         elements = {f"{name}-{suffix}": el for _, name, el in sdata.gen_spatial_elements()}
         elements_by_sdata.append(elements)
         tables = {}
-        for name, table in sdata.tables.items():
-            if not modify_tables_inplace:
-                table = table.copy()
-
-            # fix the region_key column
-            region, region_key, _ = get_table_keys(table)
-            table.obs[region_key] = (table.obs[region_key].astype("str") + f"-{suffix}").astype("category")
-            table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY] = f"{region}-{suffix}"
-
-            # fix the obs names
-            if rename_obs_names:
-                table.obs.index = table.obs.index.to_series().apply(lambda x, suffix=suffix: f"{x}-{suffix}")
-
-            # fix the table name
-            new_name = f"{name}-{suffix}" if rename_tables else name
-            tables[new_name] = table
         tables_by_sdata.append(tables)
     sdatas_fixed = []
-    for elements, tables in zip(elements_by_sdata, tables_by_sdata, strict=True):
-        sdata = SpatialData.init_from_elements(elements, tables=tables)
-        sdatas_fixed.append(sdata)
     return sdatas_fixed
