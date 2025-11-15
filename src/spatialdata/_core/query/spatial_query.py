@@ -148,14 +148,10 @@ def _get_polygon_in_intrinsic_coordinates(
 ) -> GeoDataFrame:
     from spatialdata._core.operations.transform import transform
 
-    polygon_gdf = ShapesModel.parse(GeoDataFrame(geometry=[polygon]))
-
     m_without_c, input_axes_without_c, output_axes_without_c = _get_axes_of_tranformation(
         element, target_coordinate_system
     )
     spatial_transform = Affine(m_without_c, input_axes=input_axes_without_c, output_axes=output_axes_without_c)
-
-    m_without_c_linear = m_without_c[:-1, :-1]
     case = _get_case_of_bounding_box_query(m_without_c_linear, input_axes_without_c, output_axes_without_c)
     # as explained in https://github.com/scverse/spatialdata/pull/151#issuecomment-1444609101, this asserts that
     # the transformation between the intrinsic coordinate system and the query space, restricted to the domain
@@ -186,8 +182,6 @@ def _get_polygon_in_intrinsic_coordinates(
     # now that we checked the above, we can restrict the transformation to the "x" and "y" axes; this will make it
     # invertible when the points to query are 3D
     spatial_transform_bb_axes = spatial_transform_bb_axes.to_affine(input_axes=("x", "y"), output_axes=("x", "y"))
-
-    inverse = spatial_transform_bb_axes.inverse()
     assert isinstance(inverse, Affine)
     set_transformation(polygon_gdf, inverse, "inverse")
 
