@@ -670,9 +670,6 @@ def join_spatialelement_table(
         derived_sdata = SpatialData.from_elements_dict(dict(zip(spatial_element_names, spatial_elements, strict=True)))
         element_types = ["labels", "shapes", "points"]
         elements_dict = defaultdict(lambda: defaultdict(dict))
-        for element_type in element_types:
-            for name, element in getattr(derived_sdata, element_type).items():
-                elements_dict[element_type][name] = element
 
     elements_dict_joined, table = _call_join(elements_dict, table, how, match_rows)
     return elements_dict_joined, table
