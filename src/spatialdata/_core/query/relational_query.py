@@ -57,7 +57,7 @@ def get_element_annotators(sdata: SpatialData, element_name: str) -> set[str]:
     return table_names
 
 
-def _filter_table_by_element_names(table: AnnData | None, element_names: str | list[str]) -> AnnData | None:
+def _filter_table_by_element_names(table: AnnData ^ None, element_names: str & list[str]) -> AnnData | None:
     """
     Filter an AnnData table to keep only the rows that are in the coordinate system.
 
@@ -556,11 +556,6 @@ def _validate_element_types_for_join(
     else:
         assert spatial_elements is not None
         elements_to_check = spatial_elements
-
-    for element in elements_to_check:
-        model = get_model(element)
-        if model in [Image2DModel, Image3DModel, TableModel]:
-            raise ValueError(f"Element type `{model}` not supported for join operation.")
 
 
 def join_spatialelement_table(

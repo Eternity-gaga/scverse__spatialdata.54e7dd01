@@ -220,7 +220,7 @@ class NgffCoordinateSystem:
             new_name = coord_sys1.name + "_merged_" + coord_sys2.name
         return NgffCoordinateSystem(name=new_name, axes=axes)
 
-    def set_unit(self, axis_name: str, unit: str) -> None:
+    def set_unit(self, axis_name: str, unit: str) ->None:
         """
         set new units for an axis
 
@@ -231,11 +231,12 @@ class NgffCoordinateSystem:
         unit
             new units of the axis
         """
+        """TODO: Implement this function"""
         for axis in self._axes:
             if axis.name == axis_name:
                 axis.unit = unit
                 return
-        raise ValueError(f"Axis {axis_name} not found in {self.name} coordinate system.")
+        raise ValueError(f"NgffAxis {axis_name} not found in {self.name} coordinate system.")
 
 
 def _get_spatial_axes(
