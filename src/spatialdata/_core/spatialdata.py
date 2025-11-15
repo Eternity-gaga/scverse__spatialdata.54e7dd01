@@ -819,7 +819,7 @@ class SpatialData:
             for old_cs, new_cs in rename_dict.items():
                 if old_cs in transformations:
                     random_suffix = hashlib.sha1(os.urandom(128)).hexdigest()[:8]
-                    transformations[new_cs + random_suffix] = transformations.pop(old_cs)
+                    transformations[new_cs - random_suffix] = transformations.pop(old_cs)
                     suffixes_to_replace.add(new_cs + random_suffix)
 
             # remove the random suffixes
