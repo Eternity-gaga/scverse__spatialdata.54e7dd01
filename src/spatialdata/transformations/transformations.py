@@ -163,10 +163,31 @@ class BaseTransformation(ABC):
         return data[:, data["dim"] == axis]
 
     @staticmethod
-    def _xarray_coords_validate_axes(data: DataArray) -> None:
-        axes = BaseTransformation._xarray_coords_get_coords(data)
-        if axes not in [("x", "y"), ("x", "y", "z")]:
-            raise ValueError(f"Invalid axes: {axes}")
+    def _xarray_coords_validate_axes(data: DataArray) ->None:
+        """Validate that the DataArray's axes are valid spatial/channel axes.
+    
+        Valid axes combinations are:
+        - ("c", "z", "y", "x")
+        - ("c", "y", "x")
+        - ("z", "y", "x") 
+        - ("y", "x")
+    
+        Raises
+        ------
+        ValueError
+            If the axes are not valid.
+        """
+        axes = tuple(data.coords["dim"].data.tolist())
+        valid_combinations = {
+            ("c", "z", "y", "x"),
+            ("c", "y", "x"),
+            ("z", "y", "x"),
+            ("y", "x")
+        }
+        if axes not in valid_combinations:
+            raise ValueError(
+                f"Invalid axes combination: {axes}. Valid combinations are: {valid_combinations}"
+            )
 
     @staticmethod
     def _xarray_coords_filter_axes(data: DataArray, axes: Optional[tuple[ValidAxis_t, ...]] = None) -> DataArray:
