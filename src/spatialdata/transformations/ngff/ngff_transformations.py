@@ -1050,6 +1050,30 @@ class NgffSequence(NgffBaseTransformation):
 class NgffByDimension(NgffBaseTransformation):
     """The ByDimension transformation from the NGFF specification."""
 
+    def to_affine(self) -> NgffAffine:
+        input_axes, output_axes = self._get_and_validate_axes()
+        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
+        m[-1, -1] = 1
+        for t in self.transformations:
+            assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
+            assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
+            t_affine = t.to_affine()
+            target_output_indices = [
+                output_axes.index(ax) for ax in t.output_coordinate_system.axes_names if ax in output_axes
+            ]
+            source_output_indices = [
+                t.output_coordinate_system.axes_names.index(ax)
+                for ax in t.output_coordinate_system.axes_names
+                if ax in output_axes
+            ]
+            target_input_indices = [input_axes.index(ax) for ax in t.input_coordinate_system.axes_names] + [-1]
+            m[np.ix_(target_output_indices, target_input_indices)] = t_affine.affine[source_output_indices, :]
+        return NgffAffine(
+            m,
+            input_coordinate_system=self.input_coordinate_system,
+            output_coordinate_system=self.output_coordinate_system,
+        )
+
     def __init__(
         self,
         transformations: list[NgffBaseTransformation],
@@ -1077,29 +1101,20 @@ class NgffByDimension(NgffBaseTransformation):
     def _from_dict(cls, d: Transformation_t) -> Self:
         return cls([NgffBaseTransformation.from_dict(t) for t in d["transformations"]])
 
-    def to_dict(self) -> Transformation_t:
-        d = {
-            "type": "byDimension",
-            "transformations": [t.to_dict() for t in self.transformations],
-        }
-        self._update_dict_with_input_output_cs(d)
-        return d
-
-    # same code as in NgffSequence
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        s = ""
+    def transform_points(self, points: ArrayLike) -> ArrayLike:
+        input_axes, output_axes = self._get_and_validate_axes()
+        self._validate_transform_points_shapes(len(input_axes), points.shape)
+        output_columns: dict[str, ArrayLike] = {}
         for t in self.transformations:
-            s += f"{t._repr_indent(indent=indent)}\n"
-        s = s[:-1]
-        return s
-
-    def inverse(self) -> NgffBaseTransformation:
-        inverse_transformations = [t.inverse() for t in self.transformations]
-        return NgffByDimension(
-            inverse_transformations,
-            input_coordinate_system=self.output_coordinate_system,
-            output_coordinate_system=self.input_coordinate_system,
-        )
+            assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
+            assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
+            input_columns = [points[:, input_axes.index(ax)] for ax in t.input_coordinate_system.axes_names]
+            input_columns_stacked: ArrayLike = np.stack(input_columns, axis=1)
+            output_columns_t = t.transform_points(input_columns_stacked)
+            for ax, col in zip(t.output_coordinate_system.axes_names, output_columns_t.T, strict=True):
+                output_columns[ax] = col  # type: ignore[assignment]
+        output: ArrayLike = np.stack([output_columns[ax] for ax in output_axes], axis=1)
+        return output
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
         input_axes, output_axes = self._get_axes_from_coordinate_systems()
@@ -1122,43 +1137,28 @@ class NgffByDimension(NgffBaseTransformation):
         assert defined_output_axes.issuperset(set(output_axes))
         return input_axes, output_axes
 
-    def transform_points(self, points: ArrayLike) -> ArrayLike:
-        input_axes, output_axes = self._get_and_validate_axes()
-        self._validate_transform_points_shapes(len(input_axes), points.shape)
-        output_columns: dict[str, ArrayLike] = {}
+    # same code as in NgffSequence
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        s = ""
         for t in self.transformations:
-            assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
-            assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
-            input_columns = [points[:, input_axes.index(ax)] for ax in t.input_coordinate_system.axes_names]
-            input_columns_stacked: ArrayLike = np.stack(input_columns, axis=1)
-            output_columns_t = t.transform_points(input_columns_stacked)
-            for ax, col in zip(t.output_coordinate_system.axes_names, output_columns_t.T, strict=True):
-                output_columns[ax] = col  # type: ignore[assignment]
-        output: ArrayLike = np.stack([output_columns[ax] for ax in output_axes], axis=1)
-        return output
+            s += f"{t._repr_indent(indent=indent)}\n"
+        s = s[:-1]
+        return s
 
-    def to_affine(self) -> NgffAffine:
-        input_axes, output_axes = self._get_and_validate_axes()
-        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
-        m[-1, -1] = 1
-        for t in self.transformations:
-            assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
-            assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
-            t_affine = t.to_affine()
-            target_output_indices = [
-                output_axes.index(ax) for ax in t.output_coordinate_system.axes_names if ax in output_axes
-            ]
-            source_output_indices = [
-                t.output_coordinate_system.axes_names.index(ax)
-                for ax in t.output_coordinate_system.axes_names
-                if ax in output_axes
-            ]
-            target_input_indices = [input_axes.index(ax) for ax in t.input_coordinate_system.axes_names] + [-1]
-            m[np.ix_(target_output_indices, target_input_indices)] = t_affine.affine[source_output_indices, :]
-        return NgffAffine(
-            m,
-            input_coordinate_system=self.input_coordinate_system,
-            output_coordinate_system=self.output_coordinate_system,
+    def to_dict(self) -> Transformation_t:
+        d = {
+            "type": "byDimension",
+            "transformations": [t.to_dict() for t in self.transformations],
+        }
+        self._update_dict_with_input_output_cs(d)
+        return d
+
+    def inverse(self) -> NgffBaseTransformation:
+        inverse_transformations = [t.inverse() for t in self.transformations]
+        return NgffByDimension(
+            inverse_transformations,
+            input_coordinate_system=self.output_coordinate_system,
+            output_coordinate_system=self.input_coordinate_system,
         )
 
 
