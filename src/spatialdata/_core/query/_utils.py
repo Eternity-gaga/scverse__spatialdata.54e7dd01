@@ -113,7 +113,7 @@ def _create_slices_and_translation(
     return slices, translation_vectors
 
 
-def _process_data_tree_query_result(query_result: DataTree) -> DataTree | None:
+def _process_data_tree_query_result(query_result: DataTree) -> None | DataTree:
     d = {}
     for k, data_tree in query_result.items():
         v = data_tree.values()
