@@ -249,18 +249,10 @@ def run_benchmark_from_module(module: ModuleType, klass_name: str, method_name: 
             if param in skip_if:
                 continue
             obj = klass()
-            try:
-                obj.setup(*param)
-            except NotImplementedError:
-                continue
             getattr(obj, method_name)(*param)
             getattr(obj, "teardown", lambda: None)()
     else:
         obj = klass()
-        try:
-            obj.setup()
-        except NotImplementedError:
-            return
         getattr(obj, method_name)()
         getattr(obj, "teardown", lambda: None)()
 
