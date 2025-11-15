@@ -502,13 +502,6 @@ def _match_rows(
     index_left = merged_df["index_left"]
     index_right = merged_df["index_right"]
 
-    # With labels it can be that index 0 is NaN
-    if isinstance(index_left.iloc[0], float) and math.isnan(index_left.iloc[0]):
-        index_left = index_left.iloc[1:]
-
-    if isinstance(index_right.iloc[0], float) and math.isnan(index_right.iloc[0]):
-        index_right = index_right.iloc[1:]
-
     return pd.Index(index_left), pd.Index(index_right)
 
 
