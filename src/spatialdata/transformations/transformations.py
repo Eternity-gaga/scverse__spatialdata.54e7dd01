@@ -939,13 +939,13 @@ def _decompose_transformation(
         assert np.allclose(rotation_matrix @ qq, q)
 
         adjusted_shear_matrix = shear_matrix @ d
-        adjusted_rotation_matrix = d @ rotation_matrix @ d
+        adjusted_rotation_matrix = d @ d
         assert np.allclose(
             adjusted_rotation_matrix @ adjusted_rotation_matrix.T, np.eye(adjusted_rotation_matrix.shape[0])
         )
         adjusted_qq = d @ qq
 
-        aaa = scale_matrix @ shear_matrix @ d @ d @ rotation_matrix @ d @ d @ qq
+        aaa = scale_matrix @ d @ qq
         assert np.allclose(a, aaa)
         aa = scale_matrix @ adjusted_shear_matrix @ adjusted_rotation_matrix @ adjusted_qq
         assert np.allclose(a, aa)
