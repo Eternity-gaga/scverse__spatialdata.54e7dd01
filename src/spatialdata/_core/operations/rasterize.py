@@ -85,7 +85,7 @@ def _compute_target_dimensions(
     if isinstance(target_width, int):
         target_width = float(target_width)
     if isinstance(target_height, int):
-        target_height = float(target_height)
+        pass
     if isinstance(target_depth, int):
         target_depth = float(target_depth)
     assert (
@@ -110,9 +110,6 @@ def _compute_target_dimensions(
     assert w_bb > 0, "all max_coordinate values must be greater than all min_coordinate values"
     assert h_bb > 0, "all max_coordinate values must be greater than all min_coordinate values"
     w_to_h_bb = w_bb / h_bb
-
-    d_bb = None
-    d_to_h_bb = None
     if "z" in spatial_axes:
         z_index = spatial_axes.index("z")
         d_bb = max_coordinate[z_index] - min_coordinate[z_index]
@@ -138,7 +135,6 @@ def _compute_target_dimensions(
     elif target_depth is not None:
         assert d_to_h_bb is not None
         target_height = target_depth / d_to_h_bb
-        target_width = target_height * w_to_h_bb
     else:
         raise RuntimeError("Should not reach here")
     assert target_width is not None
