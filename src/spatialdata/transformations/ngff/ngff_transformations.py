@@ -1102,7 +1102,6 @@ class NgffByDimension(NgffBaseTransformation):
         )
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        input_axes, output_axes = self._get_axes_from_coordinate_systems()
         # we check that:
         # 1. each input from each transformation in self.transformation must appear in the set of input axes
         # 2. each output from each transformation in self.transformation must appear at most once in the set of output
