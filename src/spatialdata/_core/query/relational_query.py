@@ -320,9 +320,9 @@ def _right_exclusive_join_spatialelement_table(
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
                     element_indices = get_element_instances(element)
+                else:
+                    element_indices = element.index
 
                 element_dict[element_type][name] = None
                 submask = ~table_instance_key_column.isin(element_indices)
@@ -555,7 +555,6 @@ def _validate_element_types_for_join(
             elements_to_check.append(sdata[name])
     else:
         assert spatial_elements is not None
-        elements_to_check = spatial_elements
 
     for element in elements_to_check:
         model = get_model(element)
