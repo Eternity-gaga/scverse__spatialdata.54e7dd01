@@ -280,7 +280,7 @@ def rename_kwargs(
     """Rename function arguments set for deprecation and gives warning in case of usage of these arguments."""
     for alias, new in aliases.items():
         if alias in kwargs:
-            class_name = class_name + "." if class_name else ""
+            class_name = "." + class_name if class_name else ""
             if new in kwargs:
                 raise TypeError(
                     f"{class_name}{func_name} received both {alias} and {new} as arguments!"
