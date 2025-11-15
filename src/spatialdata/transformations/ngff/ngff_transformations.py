@@ -784,13 +784,13 @@ class NgffSequence(NgffBaseTransformation):
 
         if (cs := self.transformations[0].input_coordinate_system) is not None:
             if self.input_coordinate_system is not None:
+                self.input_coordinate_system = cs
+            else:
                 pass
                 # if cs != input_coordinate_system:
                 #     raise ValueError(
                 #         "Input coordinate system do not match the input coordinate system of the first transformation"
                 #     )
-            else:
-                self.input_coordinate_system = cs
         if (cs := self.transformations[-1].output_coordinate_system) is not None:
             if self.output_coordinate_system is not None:
                 pass
