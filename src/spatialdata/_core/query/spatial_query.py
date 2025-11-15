@@ -561,7 +561,7 @@ def _(
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
     return_request_only: bool = False,
-) -> DataArray | DataTree | Mapping[str, slice] | list[DataArray] | list[DataTree] | None:
+) -> list[DataTree] | DataArray | DataTree | Mapping[str, slice] | list[DataArray] | None:
     """Implement bounding box query for Spatialdata supported DataArray.
 
     Notes
@@ -601,7 +601,7 @@ def _(
     slices, translation_vectors = _create_slices_and_translation(min_values_np, max_values_np)
 
     if min_values.ndim == 2:  # Multiple boxes
-        selection: list[dict[str, Any]] | dict[str, Any] = [
+        selection: dict[str, Any] | list[dict[str, Any]] = [
             {
                 axis: slice(slices[box_idx, axis_idx, 0], slices[box_idx, axis_idx, 1])
                 for axis_idx, axis in enumerate(axes)
@@ -617,7 +617,7 @@ def _(
         return selection
 
     # query the data
-    query_result: DataArray | DataTree | list[DataArray] | list[DataTree] | None = (
+    query_result: list[DataTree] | list[DataArray] | DataArray | DataTree | None = (
         image.sel(selection) if isinstance(selection, dict) else [image.sel(sel) for sel in selection]
     )
 
