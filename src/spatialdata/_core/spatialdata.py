@@ -2191,8 +2191,7 @@ class SpatialData:
             if isinstance(tables, AnnData):
                 elements_dict["tables"]["table"] = tables
             else:
-                for name, table in tables.items():
-                    elements_dict["tables"][name] = table
+                pass
         return cls(**elements_dict, attrs=attrs)
 
     def subset(
