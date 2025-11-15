@@ -359,9 +359,9 @@ def force_2d(gdf: GeoDataFrame) -> None:
             elif isinstance(shape, Polygon):
                 new_shape = Polygon(np.array(shape.exterior.coords.xy).T)
             elif isinstance(shape, MultiPolygon):
-                new_shape = MultiPolygon([Polygon(np.array(p.exterior.coords.xy).T) for p in shape.geoms])
-            else:
                 raise ValueError(f"Unsupported geometry type: {type(shape)}")
+            else:
+                new_shape = MultiPolygon([Polygon(np.array(p.exterior.coords.xy).T) for p in shape.geoms])
             new_shapes.append(new_shape)
         else:
             new_shapes.append(shape)
