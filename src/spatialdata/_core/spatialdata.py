@@ -718,9 +718,9 @@ class SpatialData:
         self,
         names_tables_to_keep: set[str],
         filter_tables: bool = True,
-        by: Literal["cs", "elements"] | None = None,
+        by: None | Literal["cs", "elements"] = None,
         include_orphan_tables: bool = False,
-        element_names: str | list[str] | None = None,
+        element_names: None | list[str] | str = None,
         elements_dict: dict[str, dict[str, Any]] | None = None,
     ) -> Tables | dict[str, AnnData]:
         """
