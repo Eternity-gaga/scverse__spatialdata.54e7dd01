@@ -2386,21 +2386,37 @@ class QueryManager:
         )
 
     def polygon(
-        self,
+        self, 
         polygon: Polygon | MultiPolygon,
-        target_coordinate_system: str,
-        filter_table: bool = True,
-        clip: bool = False,
+        target_coordinate_system: str, 
+        filter_table: bool = True, 
+        clip: bool = False
     ) -> SpatialData:
         """
         Perform a polygon query on the SpatialData object.
 
-        Please see
-        :func:`spatialdata.polygon_query` for the complete docstring.
+        Parameters
+        ----------
+        polygon
+            The polygon or multipolygon to use for the query.
+        target_coordinate_system
+            The coordinate system in which to perform the query.
+        filter_table
+            If True, filter tables to only include rows that reference elements within the polygon.
+        clip
+            If True, clip geometries to the polygon boundary. If False, only filter elements that intersect.
+
+        Returns
+        -------
+        A new SpatialData object containing only elements that intersect with the polygon.
+
+        See Also
+        --------
+        spatialdata.polygon_query : The underlying function that performs the polygon query.
         """
         from spatialdata._core.query.spatial_query import polygon_query
 
-        return polygon_query(  # type: ignore[return-value]
+        return polygon_query(
             self._sdata,
             polygon=polygon,
             target_coordinate_system=target_coordinate_system,
