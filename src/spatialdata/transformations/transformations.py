@@ -255,72 +255,57 @@ class MapAxis(BaseTransformation):
     """
 
     def __init__(self, map_axis: dict[ValidAxis_t, ValidAxis_t]) -> None:
-        # to avoid circular imports
-        from spatialdata.models import validate_axis_name
-
-        assert isinstance(map_axis, dict)
-        for des_ax, src_ax in map_axis.items():
-            validate_axis_name(des_ax)
-            validate_axis_name(src_ax)
         self.map_axis = map_axis
+        for ax_in, ax_out in map_axis.items():
+            self.validate_axes((ax_in,))
+            self.validate_axes((ax_out,))
 
     def inverse(self) -> BaseTransformation:
-        if len(self.map_axis.values()) != len(set(self.map_axis.values())):
-            raise ValueError("Cannot invert a MapAxis transformation with non-injective map_axis.")
-        return MapAxis({des_ax: src_ax for src_ax, des_ax in self.map_axis.items()})
+        inverse_map = {v: k for k, v in self.map_axis.items()}
+        return MapAxis(inverse_map)
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        # validation logic:
-        # if an ax is in output_axes, then:
-        #    if it is in self.keys, then the corresponding value must be in input_axes
-        for ax in output_axes:
-            if ax in self.map_axis and self.map_axis[ax] not in input_axes:
-                raise ValueError("Output axis is mapped to an input axis that is not in input_axes.")
-        # validation logic:
-        # if an ax is in input_axes, then it is either in self.values or in output_axes
-        for ax in input_axes:
-            if ax not in self.map_axis.values() and ax not in output_axes:
-                raise ValueError("Input axis is not mapped to an output axis and is not in output_axes.")
+        
         m = self._empty_affine_matrix(input_axes, output_axes)
+        
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
-                if ax_out in self.map_axis:
-                    if self.map_axis[ax_out] == ax_in:
-                        m[i_out, i_in] = 1
-                elif ax_in == ax_out:
+                if ax_in in self.map_axis and self.map_axis[ax_in] == ax_out:
+                    m[i_out, i_in] = 1
+                elif ax_in == ax_out and ax_in not in self.map_axis.values():
                     m[i_out, i_in] = 1
         return m
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
-        s = "\n"
-        for k, v in self.map_axis.items():
-            s += f"{self._indent(indent)}{k} <- {v}\n"
-        s = s[:-1]
-        return s
+        items = [f"{k} -> {v}" for k, v in self.map_axis.items()]
+        return f"({', '.join(items)})"
 
     def _transform_coordinates(self, data: DataArray) -> DataArray:
-        self._xarray_coords_validate_axes(data)
-        data_input_axes = self._xarray_coords_get_coords(data)
-        data_output_axes = _get_current_output_axes(self, data_input_axes)
-
-        transformed = []
-        for ax in data_output_axes:
-            if ax in self.map_axis:
-                column = self._xarray_coords_get_column(data, self.map_axis[ax])
+        input_axes = self._xarray_coords_get_coords(data)
+        output_axes = _get_current_output_axes(self, input_axes)
+        
+        transformed_data = []
+        for ax in output_axes:
+            if ax in self.map_axis.values():
+                # Find the input axis that maps to this output axis
+                input_ax = next(k for k, v in self.map_axis.items() if v == ax)
+                col = self._xarray_coords_get_column(data, input_ax)
             else:
-                column = self._xarray_coords_get_column(data, ax)
-            column.coords["dim"] = [ax]
-            transformed.append(column)
-        to_return = xr.concat(transformed, dim="dim")
-        to_return = self._xarray_coords_reorder_axes(to_return)
-        return to_return
+                # Keep the axis as is
+                col = self._xarray_coords_get_column(data, ax)
+            transformed_data.append(col)
+        
+        # Concatenate along the columns
+        result = xr.concat(transformed_data, dim="dim")
+        result.coords["dim"] = list(output_axes)
+        return result
 
     @classmethod
     def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
         assert isinstance(t, NgffMapAxis)
-        return MapAxis(map_axis=t.map_axis)
+        return MapAxis(t.map_axis)
 
     def to_ngff(
         self,
@@ -336,13 +321,16 @@ class MapAxis(BaseTransformation):
             name=output_coordinate_system_name,
             default_to_global=True,
         )
-        ngff_transformation = NgffMapAxis(
-            input_coordinate_system=input_cs, output_coordinate_system=output_cs, map_axis=self.map_axis
+        return NgffMapAxis(
+            input_coordinate_system=input_cs,
+            output_coordinate_system=output_cs,
+            map_axis=self.map_axis,
         )
-        return ngff_transformation
 
     def __eq__(self, other: Any) -> bool:
-        return isinstance(other, MapAxis) and self.map_axis == other.map_axis
+        if not isinstance(other, MapAxis):
+            return False
+        return self.map_axis == other.map_axis
 
 
 class Translation(BaseTransformation):
