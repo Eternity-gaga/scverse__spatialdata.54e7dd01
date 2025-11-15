@@ -149,76 +149,48 @@ class ImageTilesDataset(Dataset):
         self._return = self._get_return(return_annotations, table_name)
         self.transform = transform
 
-    def _validate(
-        self,
-        sdata: SpatialData,
-        regions_to_images: dict[str, str],
-        regions_to_coordinate_systems: dict[str, str],
-        return_annotations: str | list[str] | None,
-        table_name: str | None,
-    ) -> None:
+    def _validate(self, sdata: SpatialData, regions_to_images: dict[str, str],
+        regions_to_coordinate_systems: dict[str, str], return_annotations: (str |
+        list[str] | None), table_name: (str | None)) ->None:
         """Validate input parameters."""
-        self.sdata = sdata
-        if return_annotations is not None and table_name is None:
-            raise ValueError("`table_name` must be provided if `return_annotations` is not `None`.")
-
-        # check that the regions specified in the two dicts are the same
-        assert set(regions_to_images.keys()) == set(
-            regions_to_coordinate_systems.keys()
-        ), "The keys in `regions_to_images` and `regions_to_coordinate_systems` must be the same."
-        self.regions = list(regions_to_coordinate_systems.keys())  # all regions for the dataloader
-
-        cs_region_image: list[tuple[str, str, str]] = []  # list of tuples (coordinate_system, region, image)
-        for region_name in self.regions:
-            image_name = regions_to_images[region_name]
-
-            # get elements
-            region_elem = sdata[region_name]
-            image_elem = sdata[image_name]
-
-            # check that the elements are supported
-            if get_model(region_elem) == PointsModel:
-                raise ValueError(
-                    "`regions_element` must be a shapes or labels element, points are currently not supported."
-                )
-            if get_model(image_elem) not in [Image2DModel, Image3DModel]:
-                raise ValueError("`images_element` must be an image element.")
-
-            # check that the coordinate systems are valid for the elements
-            cs = regions_to_coordinate_systems[region_name]
-            region_trans = get_transformation(region_elem, get_all=True)
-            image_trans = get_transformation(image_elem, get_all=True)
-            assert isinstance(region_trans, dict)
-            assert isinstance(image_trans, dict)
-            if cs in region_trans and cs in image_trans:
-                cs_region_image.append((cs, region_name, image_name))
-            else:
-                raise ValueError(
-                    f"The coordinate system `{cs}` is not valid for the region `{region_name}` and image `{image_name}`"
-                    "."
-                )
-
-            if table_name is not None:
-                _, region_key, instance_key = get_table_keys(sdata.tables[table_name])
-                if get_model(region_elem) in [Labels2DModel, Labels3DModel]:
-                    indices = get_element_instances(region_elem).tolist()
-                else:
-                    indices = region_elem.index.tolist()
-                table = sdata.tables[table_name]
-                if not isinstance(sdata.tables[table_name].obs[region_key].dtype, CategoricalDtype):
-                    raise TypeError(
-                        f"The `regions_element` column `{region_key}` in the table must be a categorical dtype. "
-                        f"Please convert it."
-                    )
-                instance_column = table.obs[table.obs[region_key] == region_name][instance_key].tolist()
-                if not set(indices).issubset(instance_column):
-                    raise RuntimeError(
-                        "Some of the instances in the region element are not annotated by the table. Instances of the "
-                        f"regions element: {indices}. Instances in the table: {instance_column}. You can remove some "
-                        "instances from the region element, add them to the table, or set `table_name` to `None` (if "
-                        "the table annotation can be excluded from the dataset)."
-                    )
-        self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
+        if sdata is None:
+            raise ValueError("SpatialData object cannot be None")
+    
+        # Check regions exist in both mappings and match
+        if set(regions_to_images.keys()) != set(regions_to_coordinate_systems.keys()):
+            raise ValueError("Keys in regions_to_images and regions_to_coordinate_systems must match")
+    
+        # Check all regions exist in SpatialData
+        for region in regions_to_images.keys():
+            if region not in sdata.shapes and region not in sdata.labels:
+                raise ValueError(f"Region '{region}' not found in SpatialData object")
+    
+        # Check all images exist
+        for image in regions_to_images.values():
+            if image not in sdata.images:
+                raise ValueError(f"Image '{image}' not found in SpatialData object")
+    
+        # Check coordinate systems are valid for each region
+        for region, cs in regions_to_coordinate_systems.items():
+            element = sdata[region]
+            available_cs = get_transformation(element, get_all=True).keys()
+            if cs not in available_cs:
+                raise ValueError(f"Coordinate system '{cs}' not found for region '{region}'")
+    
+        # Validate table-related parameters
+        if return_annotations is not None:
+            if table_name is None:
+                raise ValueError("table_name must be specified when return_annotations is not None")
+            if table_name not in sdata.tables:
+                raise ValueError(f"Table '{table_name}' not found in SpatialData object")
+        
+            table = sdata.tables[table_name]
+            annotations = [return_annotations] if isinstance(return_annotations, str) else return_annotations
+        
+            # Check annotations exist in table
+            for annot in annotations:
+                if annot not in table.obs.columns and annot not in table.var_names:
+                    raise ValueError(f"Annotation '{annot}' not found in table '{table_name}'")
 
     def _preprocess(
         self,
