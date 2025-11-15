@@ -65,7 +65,7 @@ class SpatialDataContainerFormatV01(SpatialDataFormat):
 class RasterFormatV01(SpatialDataFormat):
     """Formatter for raster data."""
 
-    def generate_coordinate_transformations(self, shapes: list[tuple[Any]]) -> None | list[list[dict[str, Any]]]:
+    def generate_coordinate_transformations(self, shapes: list[tuple[Any]]) -> list[list[dict[str, Any]]] | None:
         data_shape = shapes[0]
         coordinate_transformations: list[list[dict[str, Any]]] = []
         # calculate minimal 'scale' transform based on pyramid dims
