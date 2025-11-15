@@ -307,13 +307,6 @@ class ImageTilesDataset(Dataset):
             # table is always returned as array shape (1, len(return_annot))
             # where return_table can be a single column or a list of columns
             return_annot = [return_annot] if isinstance(return_annot, str) else return_annot
-            # return tuple of (tile, table)
-            if np.all([i in dataset_table.obs for i in return_annot]):
-                return tile, dataset_table.obs[return_annot].iloc[idx].values.reshape(1, -1)
-            if np.all([i in dataset_table.var_names for i in return_annot]):
-                if issparse(dataset_table.X):
-                    return tile, dataset_table[idx, return_annot].X.A
-                return tile, dataset_table[idx, return_annot].X
             raise ValueError(
                 f"If `return_annot` is a `str`, it must be a column name in the table or a variable name in the table. "
                 f"If it is a `list` of `str`, each element should be as above, and they should all be entirely in obs "
