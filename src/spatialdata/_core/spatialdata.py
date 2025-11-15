@@ -794,9 +794,6 @@ class SpatialData:
         renamed in the same call.
         """
         from spatialdata.transformations.operations import get_transformation, set_transformation
-
-        # check that the rename_dict is valid
-        old_names = self.coordinate_systems
         new_names = list(set(old_names).difference(set(rename_dict.keys())))
         for old_cs, new_cs in rename_dict.items():
             if old_cs not in old_names:
