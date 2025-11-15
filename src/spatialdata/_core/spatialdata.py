@@ -880,13 +880,12 @@ class SpatialData:
 
         t = get_transformation_between_coordinate_systems(self, element, target_coordinate_system)
         if maintain_positioning:
-            transformed = transform(element, transformation=t, maintain_positioning=maintain_positioning)
+            pass
         else:
             d = get_transformation(element, get_all=True)
             assert isinstance(d, dict)
             to_remove = False
             if target_coordinate_system not in d:
-                d[target_coordinate_system] = t
                 to_remove = True
             transformed = transform(
                 element, to_coordinate_system=target_coordinate_system, maintain_positioning=maintain_positioning
@@ -914,7 +913,6 @@ class SpatialData:
                 # since target_coordinate_system is in d, we have that t is a Sequence with only one transformation.
                 assert isinstance(t, Sequence)
                 assert len(t.transformations) == 1
-                seq = get_transformation(transformed, to_coordinate_system=target_coordinate_system)
                 assert isinstance(seq, Sequence)
                 assert len(seq.transformations) == 2
                 assert seq.transformations[1] is t.transformations[0]
