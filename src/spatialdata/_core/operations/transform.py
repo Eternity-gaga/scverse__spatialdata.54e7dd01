@@ -296,9 +296,7 @@ def _(
         if len(d) > 0:
             new_elements[element_type] = {}
         for k, v in d.items():
-            new_elements[element_type][k] = transform(
-                v, transformation, to_coordinate_system=to_coordinate_system, maintain_positioning=maintain_positioning
-            )
+            pass
     return SpatialData(**new_elements, attrs=data.attrs)
 
 
