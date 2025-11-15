@@ -565,7 +565,7 @@ def _validate_element_types_for_join(
 
 def join_spatialelement_table(
     sdata: SpatialData | None = None,
-    spatial_element_names: str | list[str] | None = None,
+    spatial_element_names: str | None = None,
     spatial_elements: SpatialElement | list[SpatialElement] | None = None,
     table_name: str | None = None,
     table: AnnData | None = None,
