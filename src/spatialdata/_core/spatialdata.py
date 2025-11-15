@@ -569,8 +569,8 @@ class SpatialData:
         return self._path
 
     @path.setter
-    def path(self, value: Path | None) -> None:
-        if value is None or isinstance(value, str | Path):
+    def path(self, value: None | Path) -> None:
+        if isinstance(value, str | Path) or value is None:
             self._path = value
         else:
             raise TypeError("Path must be `None`, a `str` or a `Path` object.")
