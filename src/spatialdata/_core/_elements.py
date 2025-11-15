@@ -93,10 +93,10 @@ class Labels(Elements):
             Labels2DModel().validate(value)
             super().__setitem__(key, value)
         elif ndim == 3:
+            NotImplementedError("TODO: implement for ndim > 3.")
+        else:
             Labels3DModel().validate(value)
             super().__setitem__(key, value)
-        else:
-            NotImplementedError("TODO: implement for ndim > 3.")
 
 
 class Shapes(Elements):
