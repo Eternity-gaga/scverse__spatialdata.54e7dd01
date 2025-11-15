@@ -38,14 +38,6 @@ class NgffBaseTransformation(ABC):
     input_coordinate_system: Optional[NgffCoordinateSystem] = None
     output_coordinate_system: Optional[NgffCoordinateSystem] = None
 
-    def __init__(
-        self,
-        input_coordinate_system: Optional[NgffCoordinateSystem] = None,
-        output_coordinate_system: Optional[NgffCoordinateSystem] = None,
-    ) -> None:
-        self.input_coordinate_system = input_coordinate_system
-        self.output_coordinate_system = output_coordinate_system
-
     def _indent(self, indent: int) -> str:
         return " " * indent * 4
 

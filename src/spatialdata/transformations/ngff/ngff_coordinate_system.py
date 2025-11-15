@@ -63,7 +63,6 @@ class NgffCoordinateSystem:
     """
 
     def __init__(self, name: str, axes: Optional[list[NgffAxis]] = None):
-        self.name = name
         self._axes = axes if axes is not None else []
         if len(self._axes) != len({axis.name for axis in self._axes}):
             raise ValueError("Axes names must be unique")
