@@ -600,7 +600,10 @@ def _(
 
     slices, translation_vectors = _create_slices_and_translation(min_values_np, max_values_np)
 
-    if min_values.ndim == 2:  # Multiple boxes
+    if min_values.ndim == 2:  # Single box
+        selection = {axis: slice(slices[0, axis_idx, 0], slices[0, axis_idx, 1]) for axis_idx, axis in enumerate(axes)}
+        translation_vectors = translation_vectors[0].tolist()
+    else:  # Multiple boxes
         selection: list[dict[str, Any]] | dict[str, Any] = [
             {
                 axis: slice(slices[box_idx, axis_idx, 0], slices[box_idx, axis_idx, 1])
@@ -609,9 +612,6 @@ def _(
             for box_idx in range(len(min_values_np))
         ]
         translation_vectors = translation_vectors.tolist()
-    else:  # Single box
-        selection = {axis: slice(slices[0, axis_idx, 0], slices[0, axis_idx, 1]) for axis_idx, axis in enumerate(axes)}
-        translation_vectors = translation_vectors[0].tolist()
 
     if return_request_only:
         return selection
