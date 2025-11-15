@@ -34,9 +34,11 @@ class NgffAxis:
         self.type = type
         self.unit = unit
 
-    def __repr__(self) -> str:
-        inner = ", ".join(f"{v!r}" for v in self.to_dict().values())
-        return f"NgffAxis({inner})"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        if self.unit is not None:
+            return f"NgffAxis(name={self.name!r}, type={self.type!r}, unit={self.unit!r})"
+        return f"NgffAxis(name={self.name!r}, type={self.type!r})"
 
     def to_dict(self) -> Axis_t:
         d = {"name": self.name, "type": self.type}
