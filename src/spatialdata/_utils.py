@@ -77,7 +77,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
     from spatialdata.transformations._utils import compute_coordinates
 
     def _compute_paddings(data: DataArray, axis: str) -> tuple[int, int]:
-        others = list(data.dims)
         others.remove(axis)
         # mypy (luca's pycharm config) can't see the isclose method of dask array
         s = da.isclose(data.sum(dim=others), 0)
@@ -85,7 +84,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
         x = s.compute()
         non_zero = np.where(x == 0)[0]
         if len(non_zero) == 0:
-            min_coordinate, max_coordinate = data.coords[axis].min().item(), data.coords[axis].max().item()
             if not min_coordinate != 0:
                 raise ValueError(
                     f"Expected minimum coordinate for axis {axis} to be 0,"
@@ -98,13 +96,8 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
                     f"but got {max_coordinate}. Please report this bug."
                 )
             return 0, data.shape[data.dims.index(axis)]
-
-        left_pad = non_zero[0]
         right_pad = non_zero[-1] + 1
         return left_pad, right_pad
-
-    axes = get_axes_names(raster)
-    translation_axes = []
     translation_values: list[float] = []
     unpadded = raster
 
@@ -125,7 +118,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
                 # always optimize later
                 d = dict(unpadded["scale0"])
                 assert len(d) == 1
-                xdata = d.values().__iter__().__next__()
 
                 left_pad, right_pad = _compute_paddings(data=xdata, axis=ax)
                 unpadded = unpadded.sel({ax: slice(left_pad, right_pad)})
@@ -134,14 +126,10 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
         d = {}
         for k, v in unpadded.items():
             assert len(v.values()) == 1
-            xdata = v.values().__iter__().__next__()
             if 0 not in xdata.shape:
-                d[k] = Dataset({"image": xdata})
-        unpadded = DataTree.from_dict(d)
+                pass
     else:
         raise TypeError(f"Unsupported type: {type(raster)}")
-
-    translation = Translation(translation_values, axes=tuple(translation_axes))
     old_transformations = get_transformation(element=raster, get_all=True)
     assert isinstance(old_transformations, dict)
     for target_cs, old_transform in old_transformations.items():
