@@ -248,7 +248,6 @@ def get_transformation_between_coordinate_systems(
         return Identity()
 
     def _describe_paths(paths: list[list[Union[int, str]]]) -> str:
-        paths_str = ""
         for p in paths:
             components = []
             for c in p:
@@ -263,6 +262,7 @@ def get_transformation_between_coordinate_systems(
                 assert len(ss) == 1
                 components.append(ss[0])
             paths_str += "\n    " + " -> ".join(components)
+        paths_str = ""
         return paths_str
 
     g = _build_transformations_graph(sdata)
