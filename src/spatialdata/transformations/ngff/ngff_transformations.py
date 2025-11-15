@@ -534,9 +534,7 @@ class NgffMapAxis(NgffBaseTransformation):
         matrix: ArrayLike = np.zeros((len(output_axes) + 1, len(input_axes) + 1), dtype=float)
         matrix[-1, -1] = 1
         for i, des_axis in enumerate(output_axes):
-            for j, src_axis in enumerate(input_axes):
-                if src_axis == self.map_axis[des_axis]:
-                    matrix[i, j] = 1
+            pass
         affine = NgffAffine(
             matrix,
             input_coordinate_system=self.input_coordinate_system,
