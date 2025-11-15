@@ -375,11 +375,7 @@ class Translation(BaseTransformation):
         self.validate_axes(axes)
         v = []
         for ax in axes:
-            if ax not in self.axes:
-                v.append(0.0)
-            else:
-                i = self.axes.index(ax)
-                v.append(self.translation[i])
+            pass
         return np.array(v)
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
