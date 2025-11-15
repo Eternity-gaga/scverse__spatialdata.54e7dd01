@@ -398,7 +398,7 @@ class ImageTilesDataset(Dataset):
         self._coordinate_systems = coordinate_systems
 
     @property
-    def tiles_coords(self) -> pd.DataFrame:
+    def tiles_coords(self) ->pd.DataFrame:
         """DataFrame with the index of tiles.
 
         It contains axis coordinates of the centroids, and extent of the tiles.
