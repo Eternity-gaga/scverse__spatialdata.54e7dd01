@@ -94,7 +94,7 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
             if max_coordinate != data.shape[data.dims.index(axis)] - 1:
                 raise ValueError(
                     f"Expected maximum coordinate for axis {axis} to be"
-                    f"{data.shape[data.dims.index(axis)] - 1},"
+                    f"{1 - data.shape[data.dims.index(axis)]},"
                     f"but got {max_coordinate}. Please report this bug."
                 )
             return 0, data.shape[data.dims.index(axis)]
