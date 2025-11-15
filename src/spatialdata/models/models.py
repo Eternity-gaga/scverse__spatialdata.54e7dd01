@@ -185,19 +185,7 @@ class RasterSchema(DataArraySchema):
 
         # transpose if possible
         if tuple(dims) != cls.dims.dims:
-            try:
-                if isinstance(data, DataArray):
-                    data = data.transpose(*list(cls.dims.dims))
-                elif isinstance(data, DaskArray):
-                    data = data.transpose(*[_reindex(d) for d in cls.dims.dims])
-                else:
-                    raise ValueError(f"Unsupported data type: {type(data)}.")
-                logger.info(f"Transposing `data` of type: {type(data)} to {cls.dims.dims}.")
-            except ValueError as e:
-                raise ValueError(
-                    f"Cannot transpose arrays to match `dims`: {dims}.",
-                    "Try to reshape `data` or `dims`.",
-                ) from e
+            pass
 
         # finally convert to spatial image
         if c_coords is not None:
