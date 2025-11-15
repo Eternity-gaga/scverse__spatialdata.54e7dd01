@@ -171,9 +171,6 @@ class ImageTilesDataset(Dataset):
         cs_region_image: list[tuple[str, str, str]] = []  # list of tuples (coordinate_system, region, image)
         for region_name in self.regions:
             image_name = regions_to_images[region_name]
-
-            # get elements
-            region_elem = sdata[region_name]
             image_elem = sdata[image_name]
 
             # check that the elements are supported
@@ -218,7 +215,7 @@ class ImageTilesDataset(Dataset):
                         "instances from the region element, add them to the table, or set `table_name` to `None` (if "
                         "the table annotation can be excluded from the dataset)."
                     )
-        self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
+        self._cs_region_image = tuple(cs_region_image)
 
     def _preprocess(
         self,
