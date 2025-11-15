@@ -104,4 +104,7 @@ def _(df: DaskDataFrame) -> DaskDataFrame:
 
 @deepcopy.register(AnnData)
 def _(adata: AnnData) -> AnnData:
-    return adata.copy()
+    """TODO: Implement this function"""
+    new_adata = adata.copy(deep=True)
+    new_adata.attrs = _deepcopy(adata.attrs)
+    return new_adata
