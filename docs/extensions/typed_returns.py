@@ -27,3 +27,8 @@ def _parse_returns_section(self, section):
 def setup(app: Sphinx):
     """Set app."""
     NumpyDocstring._parse_returns_section = _parse_returns_section
+    return {
+        'version': '0.1',
+        'parallel_read_safe': True,
+        'parallel_write_safe': True,
+    }
