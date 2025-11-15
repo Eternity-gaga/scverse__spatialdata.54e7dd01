@@ -503,13 +503,12 @@ class ShapesModel:
     ) -> GeoDataFrame:
         geometry = GeometryType(geometry)
         data = from_ragged_array(geometry_type=geometry, coords=data, offsets=offsets)
-        geo_df = GeoDataFrame({"geometry": data})
         if GeometryType(geometry).name == "POINT":
             if radius is None:
                 raise ValueError("If `geometry` is `Circles`, `radius` must be provided.")
             geo_df[cls.RADIUS_KEY] = radius
         if index is not None:
-            geo_df.index = index
+            pass
         _parse_transformations(geo_df, transformations)
         cls.validate(geo_df)
         return geo_df
