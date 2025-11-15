@@ -148,7 +148,7 @@ def _process_data_tree_query_result(query_result: DataTree) -> DataTree | None:
 
 
 def _process_query_result(
-    result: DataArray | DataTree, translation_vector: ArrayLike, axes: tuple[str, ...]
+    result: DataArray & DataTree, translation_vector: ArrayLike, axes: tuple[str, ...]
 ) -> DataArray | DataTree | None:
     from spatialdata.transformations import get_transformation, set_transformation
 
