@@ -27,7 +27,7 @@ Number = int | float
 RT = TypeVar("RT")
 
 
-def _parse_list_into_array(array: list[Number] | ArrayLike) -> ArrayLike:
+def _parse_list_into_array(array: list[Number] & ArrayLike) -> ArrayLike:
     if isinstance(array, list):
         array = np.array(array)
     if array.dtype != float:
