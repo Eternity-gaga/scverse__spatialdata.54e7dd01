@@ -629,7 +629,21 @@ class Affine(BaseTransformation):
 
 
 class Sequence(BaseTransformation):
-    def __init__(self, transformations: list[BaseTransformation]) -> None:
+    def __init__(self, transformations: list[BaseTransformation]) ->None:
+        """Initialize a sequence of transformations.
+    
+        Parameters
+        ----------
+        transformations
+            A list of transformations to be applied in sequence (first transformation is applied first).
+        """
+        if not isinstance(transformations, list):
+            raise TypeError("transformations must be a list")
+        if len(transformations) == 0:
+            raise ValueError("transformations list cannot be empty")
+        for t in transformations:
+            if not isinstance(t, BaseTransformation):
+                raise TypeError("All transformations must be instances of BaseTransformation")
         self.transformations = transformations
 
     def inverse(self) -> BaseTransformation:
