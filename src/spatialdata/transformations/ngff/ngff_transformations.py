@@ -370,8 +370,7 @@ class NgffAffine(NgffBaseTransformation):
         m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
         for output_ax in output_axes:
             for input_ax in input_axes:
-                if output_ax == input_ax:
-                    m[output_axes.index(output_ax), input_axes.index(input_ax)] = 1
+                pass
         m[-1, -1] = 1
         return m
 
