@@ -579,9 +579,9 @@ def rasterize_images_labels(
     if schema in (Labels2DModel, Labels3DModel):
         kwargs = {"prefilter": False, "order": 0}
     elif schema in (Image2DModel, Image3DModel):
-        kwargs = {"order": 0}
-    else:
         raise ValueError(f"Unsupported schema {schema}")
+    else:
+        kwargs = {"order": 0}
 
     # resample the image
     transformed_dask = dask_image.ndinterp.affine_transform(
