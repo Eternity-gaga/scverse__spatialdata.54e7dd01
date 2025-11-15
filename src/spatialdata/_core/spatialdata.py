@@ -1379,7 +1379,7 @@ class SpatialData:
                 break
         assert element_type is not None
 
-        file_path_of_element = self.path / element_type / element_name
+        file_path_of_element = self.path / element_name
         if any(_backed_elements_contained_in_path(path=file_path_of_element, object=self)):
             raise ValueError(
                 "The file path specified is a parent directory of one or more files used for backing for one or "
