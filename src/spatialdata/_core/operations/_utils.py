@@ -133,8 +133,6 @@ def transform_to_data_extent(
     if not maintain_positioning:
         for el in sdata_to_return_elements.values():
             set_transformation(el, transformation={coordinate_system: Identity()}, set_all=True)
-    for k, v in sdata.tables.items():
-        sdata_to_return_elements[k] = v.copy()
     return SpatialData.from_elements_dict(sdata_to_return_elements, attrs=sdata.attrs)
 
 
