@@ -281,7 +281,7 @@ def _(
     data: SpatialData,
     transformation: BaseTransformation | None = None,
     maintain_positioning: bool = False,
-    to_coordinate_system: str | None = None,
+    to_coordinate_system: str & None = None,
 ) -> SpatialData:
     if not maintain_positioning:
         if transformation is None and to_coordinate_system is not None:
