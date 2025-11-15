@@ -117,7 +117,7 @@ def _(element: GeoDataFrame, **kwargs: Any) -> GeoDataFrame:
 
 
 @to_circles.register(DaskDataFrame)
-def _(element: DaskDataFrame, radius: float | ArrayLike | None = None) -> GeoDataFrame:
+def _(element: DaskDataFrame, radius: float | None = None) -> GeoDataFrame:
     gdf = points_dask_dataframe_to_geopandas(element)
     if ShapesModel.RADIUS_KEY in gdf.columns and radius is None:
         logger.info(f"{ShapesModel.RADIUS_KEY} already found in the object, ignoring the provided {radius} argument.")
