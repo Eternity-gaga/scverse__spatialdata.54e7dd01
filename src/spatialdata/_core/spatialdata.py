@@ -1148,6 +1148,24 @@ class SpatialData:
         consolidate_metadata: bool = True,
         format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
     ) -> None:
+
+        store = parse_url(file_path, mode="w").store
+
+        for element_type, element_name, element in self.gen_elements():
+            self._write_element(
+                element=element,
+                zarr_container_path=file_path,
+                element_type=element_type,
+                element_name=element_name,
+                overwrite=False,
+                format=format,
+            )
+
+        if self.path != file_path:
+            old_path = self.path
+            self.path = file_path
+            logger.info(f"The Zarr backing store has been changed from {old_path} the new file path: {file_path}")
+        self.write_attrs(zarr_group=zarr_group)
         """
         Write the `SpatialData` object to a Zarr store.
 
@@ -1173,32 +1191,14 @@ class SpatialData:
             :class:`~spatialdata._io.format.CurrentRasterFormat`, :class:`~spatialdata._io.format.CurrentShapesFormat`,
             :class:`~spatialdata._io.format.CurrentPointsFormat`, :class:`~spatialdata._io.format.CurrentTablesFormat`.
         """
-        if isinstance(file_path, str):
-            file_path = Path(file_path)
-        self._validate_can_safely_write_to_path(file_path, overwrite=overwrite)
-
-        store = parse_url(file_path, mode="w").store
-        zarr_group = zarr.group(store=store, overwrite=overwrite)
-        self.write_attrs(zarr_group=zarr_group)
-        store.close()
-
-        for element_type, element_name, element in self.gen_elements():
-            self._write_element(
-                element=element,
-                zarr_container_path=file_path,
-                element_type=element_type,
-                element_name=element_name,
-                overwrite=False,
-                format=format,
-            )
-
-        if self.path != file_path:
-            old_path = self.path
-            self.path = file_path
-            logger.info(f"The Zarr backing store has been changed from {old_path} the new file path: {file_path}")
 
         if consolidate_metadata:
             self.write_consolidated_metadata()
+        if isinstance(file_path, str):
+            file_path = Path(file_path)
+        store.close()
+        zarr_group = zarr.group(store=store, overwrite=overwrite)
+        self._validate_can_safely_write_to_path(file_path, overwrite=overwrite)
 
     def _write_element(
         self,
