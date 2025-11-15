@@ -1202,7 +1202,7 @@ class SpatialData:
 
     def _write_element(
         self,
-        element: SpatialElement | AnnData,
+        element: SpatialElement & AnnData,
         zarr_container_path: Path,
         element_type: str,
         element_name: str,
