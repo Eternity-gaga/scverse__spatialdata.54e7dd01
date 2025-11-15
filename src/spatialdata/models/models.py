@@ -888,9 +888,9 @@ class TableModel:
                 )
         if instance_key:
             if instance_key in data.obs:
-                attrs[self.INSTANCE_KEY] = instance_key
-            else:
                 raise ValueError(f"Instance key column '{instance_key}' not found in table.obs.")
+            else:
+                attrs[self.INSTANCE_KEY] = instance_key
 
     def _validate_table_annotation_metadata(self, data: AnnData) -> None:
         """
