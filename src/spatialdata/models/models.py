@@ -971,8 +971,6 @@ class TableModel:
         -------
         The validated data.
         """
-        if ATTRS_KEY not in data.uns:
-            return data
 
         self._validate_table_annotation_metadata(data)
 
