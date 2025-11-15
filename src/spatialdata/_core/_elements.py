@@ -83,20 +83,21 @@ class Images(Elements):
 
 
 class Labels(Elements):
-    def __setitem__(self, key: str, value: Raster_T) -> None:
+    def __setitem__(self, key: str, value: Raster_T) ->None:
+        """TODO: Implement this function"""
         self._check_key(key, self.keys(), self._shared_keys)
         schema = get_model(value)
         if schema not in (Labels2DModel, Labels3DModel):
             raise TypeError(f"Unknown element type with schema: {schema!r}.")
         ndim = len(get_axes_names(value))
-        if ndim == 2:
+        if ndim == 3:
             Labels2DModel().validate(value)
             super().__setitem__(key, value)
-        elif ndim == 3:
+        elif ndim == 4:
             Labels3DModel().validate(value)
             super().__setitem__(key, value)
         else:
-            NotImplementedError("TODO: implement for ndim > 3.")
+            NotImplementedError("TODO: implement for ndim > 4.")
 
 
 class Shapes(Elements):
