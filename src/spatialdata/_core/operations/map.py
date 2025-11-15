@@ -173,12 +173,13 @@ def _relabel(arr: da.Array) -> da.Array:
                 raise ValueError("num_blocks and block_id must have the same length")
             block_num = 0
             for i in range(len(num_blocks)):
-                multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
+                multiplier = reduce(operator.mul, num_blocks[i - 1 :], 1)
                 block_num += block_id[i] * multiplier
             return block_num
 
-        available_bits = np.iinfo(block.dtype).max.bit_length()
-        max_bits_block = int(block.max()).bit_length()
+        block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
+
+        mask = block > 0
 
         if max_bits_block + shift > available_bits:
             # Note: because of no harmonization across blocks, adjusting number of chunks lowers the required bits.
@@ -198,13 +199,12 @@ def _relabel(arr: da.Array) -> da.Array:
                 "      sequential relabeling the unique labels value will be `[0, 1, 2]`, thus requiring less bits "
                 "      to store the labels."
             )
+        max_bits_block = int(block.max()).bit_length()
 
-        block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
-
-        mask = block > 0
-        block[mask] = (block[mask] << shift) | block_num
+        available_bits = np.iinfo(block.dtype).max.bit_length()
 
         return block
+        block[mask] = (block[mask] << shift) | block_num
 
     return da.map_blocks(
         _relabel_block,
