@@ -188,7 +188,7 @@ def _process_query_result(
 
 def _get_filtered_or_unfiltered_tables(
     filter_table: bool, elements: dict[str, Any], sdata: SpatialData
-) -> dict[str, AnnData] | Tables:
+) -> Tables | dict[str, AnnData]:
     """
     Get the tables in a SpatialData object.
 
