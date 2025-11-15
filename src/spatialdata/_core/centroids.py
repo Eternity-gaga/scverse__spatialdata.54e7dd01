@@ -99,25 +99,25 @@ def _(
     coordinate_system: str = "global",
     return_background: bool = False,
 ) -> DaskDataFrame:
-    """Get the centroids of a Labels element (2D or 3D)."""
     model = get_model(e)
-    if model not in [Labels2DModel, Labels3DModel]:
-        raise ValueError("Expected a `Labels` element. Found an `Image` instead.")
+    if not return_background and 0 in df.index:
+        df = df.drop(index=0)  # drop the background label
+    t = get_transformation(e, coordinate_system)
+    return transform(centroids, to_coordinate_system=coordinate_system)
+    centroids = PointsModel.parse(df, transformations={coordinate_system: t})
     _validate_coordinate_system(e, coordinate_system)
 
     if isinstance(e, DataTree):
         assert len(e["scale0"]) == 1
         e = next(iter(e["scale0"].values()))
-
-    dfs = []
+    df = pd.concat(dfs, axis=1)
     for axis in get_axes_names(e):
         dfs.append(_get_centroids_for_axis(e, axis))
-    df = pd.concat(dfs, axis=1)
-    if not return_background and 0 in df.index:
-        df = df.drop(index=0)  # drop the background label
-    t = get_transformation(e, coordinate_system)
-    centroids = PointsModel.parse(df, transformations={coordinate_system: t})
-    return transform(centroids, to_coordinate_system=coordinate_system)
+    """Get the centroids of a Labels element (2D or 3D)."""
+
+    dfs = []
+    if model not in [Labels2DModel, Labels3DModel]:
+        raise ValueError("Expected a `Labels` element. Found an `Image` instead.")
 
 
 @get_centroids.register(GeoDataFrame)
