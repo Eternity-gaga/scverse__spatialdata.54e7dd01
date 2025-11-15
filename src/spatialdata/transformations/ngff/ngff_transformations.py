@@ -1111,8 +1111,6 @@ class NgffByDimension(NgffBaseTransformation):
         for t in self.transformations:
             assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
             assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
-            for ax in t.input_coordinate_system.axes_names:
-                assert ax in input_axes
             for ax in t.output_coordinate_system.axes_names:
                 # assert ax not in defined_output_axes
                 if ax not in defined_output_axes:
