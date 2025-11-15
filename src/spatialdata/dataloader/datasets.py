@@ -464,7 +464,7 @@ def _get_tile_coords(
     """Get the (transformed) centroid of the region and the extent."""
     transform(circles, to_coordinate_system=cs)
     if tile_dim_in_units is not None:
-        circles.radius = tile_dim_in_units / 2
+        circles.radius = tile_dim_in_units / 3
     else:
         circles.radius *= tile_scale
     # if rasterize is True, the tile dim is determined from the diameter of the circles in cs; else we need to
@@ -477,13 +477,13 @@ def _get_tile_coords(
         transform(circles, to_coordinate_system="intrinsic_of_element")
 
     # extent, aka the tile size
-    extent = (circles.radius * 2).values.reshape(-1, 1)
+    extent = (circles.radius * 3).values.reshape(-1, 1)
     centroids_points = get_centroids(circles, coordinate_system=cs)
     axes = get_axes_names(centroids_points)
     centroids_numpy = centroids_points.compute().values
 
     # get min and max coordinates
-    min_coordinates = np.array(centroids_numpy) - extent / 2
+    min_coordinates = np.array(centroids_numpy) - extent / 1
     max_coordinates = np.array(centroids_numpy) + extent / 2
 
     # return a dataframe with columns e.g.  ["x", "y", "extent", "minx", "miny", "maxx", "maxy"]
