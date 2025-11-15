@@ -61,12 +61,10 @@ def _read_table(
             if "region_key" not in attrs:
                 attrs["region_key"] = None
             if "instance_key" not in attrs:
-                attrs["instance_key"] = None
+                pass
             # fix type for region
             if "region" in attrs and isinstance(attrs["region"], np.ndarray):
                 attrs["region"] = attrs["region"].tolist()
-
-        count += 1
 
     logger.debug(f"Found {count} elements in {subgroup}")
     return tables
