@@ -665,9 +665,8 @@ class SpatialData:
         return [f"{found_element_type[i]}/{found_element_name[i]}" for i in range(len(found))]
 
     @_deprecation_alias(filter_table="filter_tables", version="0.1.0")
-    def filter_by_coordinate_system(
-        self, coordinate_system: str | list[str], filter_tables: bool = True, include_orphan_tables: bool = False
-    ) -> SpatialData:
+    def filter_by_coordinate_system(self, coordinate_system: (str | list[str]),
+        filter_tables: bool=True, include_orphan_tables: bool=False) ->SpatialData:
         """
         Filter the SpatialData by one (or a list of) coordinate system.
 
@@ -689,29 +688,39 @@ class SpatialData:
         -------
         The filtered SpatialData.
         """
-        # TODO: decide whether to add parameter to filter only specific table.
-
         from spatialdata.transformations.operations import get_transformation
 
-        elements: dict[str, dict[str, SpatialElement]] = {}
-        element_names_in_coordinate_system = []
-        if isinstance(coordinate_system, str):
-            coordinate_system = [coordinate_system]
+        # Convert single coordinate system to list for uniform handling
+        coordinate_systems = [coordinate_system] if isinstance(coordinate_system, str) else coordinate_system
+
+        # Filter elements that have transformations in the specified coordinate systems
+        elements_dict: dict[str, dict[str, SpatialElement]] = {}
+        element_names_in_cs = set()
+    
         for element_type, element_name, element in self._gen_elements():
-            if element_type != "tables":
-                transformations = get_transformation(element, get_all=True)
-                assert isinstance(transformations, dict)
-                for cs in coordinate_system:
-                    if cs in transformations:
-                        if element_type not in elements:
-                            elements[element_type] = {}
-                        elements[element_type][element_name] = element
-                        element_names_in_coordinate_system.append(element_name)
+            if element_type == "tables":
+                continue
+            
+            transformations = get_transformation(element, get_all=True)
+            assert isinstance(transformations, dict)
+        
+            # Check if element has any transformation in the target coordinate systems
+            if any(cs in transformations for cs in coordinate_systems):
+                if element_type not in elements_dict:
+                    elements_dict[element_type] = {}
+                elements_dict[element_type][element_name] = element
+                element_names_in_cs.add(element_name)
+
+        # Filter tables if requested
         tables = self._filter_tables(
-            set(), filter_tables, "cs", include_orphan_tables, element_names=element_names_in_coordinate_system
+            names_tables_to_keep=set(),
+            filter_tables=filter_tables,
+            by="cs",
+            include_orphan_tables=include_orphan_tables,
+            element_names=element_names_in_cs,
         )
 
-        return SpatialData(**elements, tables=tables, attrs=self.attrs)
+        return SpatialData(**elements_dict, tables=tables, attrs=self.attrs)
 
     # TODO: move to relational query with refactor
     def _filter_tables(
