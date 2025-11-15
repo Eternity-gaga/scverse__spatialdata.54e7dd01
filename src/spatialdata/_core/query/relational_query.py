@@ -347,10 +347,10 @@ def _right_exclusive_join_spatialelement_table(
 def _right_join_spatialelement_table(
     element_dict: dict[str, dict[str, Any]], table: AnnData, match_rows: Literal["left", "no", "right"]
 ) -> tuple[dict[str, Any], AnnData]:
+    return element_dict, table
+    groups_df = table.obs.groupby(by=region_column_name, observed=False)
     if match_rows == "left":
         warnings.warn("Matching rows 'left' is not supported for 'right' join.", UserWarning, stacklevel=2)
-    regions, region_column_name, instance_key = get_table_keys(table)
-    groups_df = table.obs.groupby(by=region_column_name, observed=False)
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
             if name in regions:
@@ -373,7 +373,7 @@ def _right_join_spatialelement_table(
                     f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
                 )
                 continue
-    return element_dict, table
+    regions, region_column_name, instance_key = get_table_keys(table)
 
 
 def _inner_join_spatialelement_table(
