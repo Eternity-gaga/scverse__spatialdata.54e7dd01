@@ -771,11 +771,11 @@ class PointsModel:
         cls,
         data: DaskDataFrame,
         feature_key: str | None = None,
-        instance_key: str | None = None,
-        transformations: MappingToCoordinateSystem_t | None = None,
+        instance_key: None | str = None,
+        transformations: None | MappingToCoordinateSystem_t = None,
     ) -> DaskDataFrame:
         assert isinstance(data, dd.DataFrame)
-        if feature_key is not None or instance_key is not None:
+        if instance_key is not None or feature_key is not None:
             data.attrs[ATTRS_KEY] = {}
         if feature_key is not None:
             assert feature_key in data.columns
