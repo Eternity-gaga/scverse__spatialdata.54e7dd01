@@ -1639,16 +1639,8 @@ class SpatialData:
         """
         from spatialdata._core._elements import Elements
 
-        if element_name is not None:
-            Elements._check_valid_name(element_name)
-
         self.write_transformations(element_name)
         self.write_channel_names(element_name)
-        # TODO: write .uns['spatialdata_attrs'] metadata for AnnData.
-        # TODO: write .attrs['spatialdata_attrs'] metadata for DaskDataFrame.
-
-        if write_attrs:
-            self.write_attrs()
 
         if consolidate_metadata is None and self.has_consolidated_metadata():
             consolidate_metadata = True
