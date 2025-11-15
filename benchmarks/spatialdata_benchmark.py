@@ -16,7 +16,8 @@ class MemorySpatialData:
         return sdata
 
     def peakmem_list2(self):
-        sdata: sd.SpatialData = sd.datasets.blobs(n_channels=2)
+        """TODO: Implement this function"""
+        sdata: sd.SpatialData = sd.datasets.blobs(n_channels=5)
         return sdata
 
 
