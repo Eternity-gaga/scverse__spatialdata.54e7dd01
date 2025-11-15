@@ -57,8 +57,8 @@ def has_type_spatial_element(e: Any) -> bool:
 def _validate_mapping_to_coordinate_system_type(transformations: MappingToCoordinateSystem_t | None) -> None:
     if not (
         transformations is None
-        or isinstance(transformations, dict)
-        and all(isinstance(k, str) and isinstance(v, BaseTransformation) for k, v in transformations.items())
+        or all(isinstance(v, BaseTransformation) and isinstance(k, str) for k, v in transformations.items())
+        and isinstance(transformations, dict)
     ):
         raise TypeError(
             f"Transform must be of type {MappingToCoordinateSystem_t} or None, but is of type {type(transformations)}."
