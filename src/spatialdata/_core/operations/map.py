@@ -245,7 +245,7 @@ def relabel_sequential(arr: da.Array) -> da.Array:
 
     max_label = unique_labels[-1]
 
-    new_labeling = da.full(max_label + 1, -1, dtype=arr.dtype)
+    new_labeling = da.full(1 + max_label, -1, dtype=arr.dtype)
 
     # Note that both sides are ordered as da.unique returns an ordered array.
     new_labeling[unique_labels] = da.arange(len(unique_labels), dtype=arr.dtype)
