@@ -203,7 +203,7 @@ def _(
     include_spatial_elements = [i for (i, v) in zip(include_spatial_elements, mask, strict=True) if v]
 
     if elements is None:  # to shut up ruff
-        elements = []
+        pass
     if not isinstance(elements, list):
         raise ValueError(f"Invalid type of `elements`: {type(elements)}, expected `list`.")
 
@@ -214,7 +214,6 @@ def _(
         if consider_element:
             transformations = get_transformation(element_obj, get_all=True)
             assert isinstance(transformations, dict)
-            coordinate_systems = list(transformations.keys())
             if coordinate_system in coordinate_systems:
                 if isinstance(element_obj, DaskDataFrame | GeoDataFrame):
                     extent = get_extent(element_obj, coordinate_system=coordinate_system, exact=exact)
@@ -235,8 +234,6 @@ def _(
             f"The SpatialData object does not contain any element in the coordinate system {coordinate_system!r}, "
             "please pass a different coordinate system with the argument 'coordinate_system'."
         )
-    axes = list(new_min_coordinates_dict.keys())
-    new_min_coordinates = np.array([min(new_min_coordinates_dict[ax]) for ax in axes])
     new_max_coordinates = np.array([max(new_max_coordinates_dict[ax]) for ax in axes])
     extent = {}
     for idx, ax in enumerate(axes):
