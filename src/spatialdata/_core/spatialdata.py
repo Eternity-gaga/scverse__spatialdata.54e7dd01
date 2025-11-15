@@ -714,15 +714,11 @@ class SpatialData:
         return SpatialData(**elements, tables=tables, attrs=self.attrs)
 
     # TODO: move to relational query with refactor
-    def _filter_tables(
-        self,
-        names_tables_to_keep: set[str],
-        filter_tables: bool = True,
-        by: Literal["cs", "elements"] | None = None,
-        include_orphan_tables: bool = False,
-        element_names: str | list[str] | None = None,
-        elements_dict: dict[str, dict[str, Any]] | None = None,
-    ) -> Tables | dict[str, AnnData]:
+    def _filter_tables(self, names_tables_to_keep: set[str], filter_tables:
+        bool=True, by: (Literal['cs', 'elements'] | None)=None,
+        include_orphan_tables: bool=False, element_names: (str | list[str] |
+        None)=None, elements_dict: (dict[str, dict[str, Any]] | None)=None) ->(
+        Tables | dict[str, AnnData]):
         """
         Filter tables by coordinate system or elements or return tables.
 
@@ -748,36 +744,42 @@ class SpatialData:
         The filtered tables if filter_tables was True, otherwise tables of the SpatialData object.
 
         """
-        if filter_tables:
-            tables: dict[str, AnnData] | Tables = {}
-            for table_name, table in self._tables.items():
-                if include_orphan_tables and not table.uns.get(TableModel.ATTRS_KEY):
-                    tables[table_name] = table
-                    continue
-                if not include_orphan_tables and not table.uns.get(TableModel.ATTRS_KEY):
-                    continue
-                if table_name in names_tables_to_keep:
-                    tables[table_name] = table
-                    continue
-                # each mode here requires paths or elements, using assert here to avoid mypy errors.
-                if by == "cs":
-                    from spatialdata._core.query.relational_query import _filter_table_by_element_names
+        if not filter_tables:
+            return self.tables
 
-                    assert element_names is not None
-                    table = _filter_table_by_element_names(table, element_names)
-                    if len(table) != 0:
-                        tables[table_name] = table
-                elif by == "elements":
-                    from spatialdata._core.query.relational_query import _filter_table_by_elements
-
-                    assert elements_dict is not None
-                    table = _filter_table_by_elements(table, elements_dict=elements_dict)
-                    if len(table) != 0:
-                        tables[table_name] = table
-        else:
-            tables = self.tables
-
-        return tables
+        filtered_tables = {}
+        element_names_set = set(element_names) if element_names is not None else set()
+    
+        for table_name, table in self.tables.items():
+            if table_name in names_tables_to_keep:
+                filtered_tables[table_name] = table
+                continue
+            
+            # Check if table is an orphan (doesn't annotate any elements)
+            regions = self.get_annotated_regions(table)
+            if not regions:
+                if include_orphan_tables:
+                    filtered_tables[table_name] = table
+                continue
+            
+            if by == 'cs':
+                # Filter by coordinate system - keep tables annotating elements in element_names
+                if isinstance(regions, str):
+                    regions = [regions]
+                if any(region in element_names_set for region in regions):
+                    filtered_tables[table_name] = table
+                
+            elif by == 'elements':
+                # Filter by elements - keep tables annotating elements in elements_dict
+                if isinstance(regions, str):
+                    regions = [regions]
+                if any(region in elements_dict for region in regions):
+                    filtered_tables[table_name] = table
+                
+            else:
+                raise ValueError(f"Unknown filter mode: {by}. Must be 'cs' or 'elements'")
+            
+        return filtered_tables
 
     def rename_coordinate_systems(self, rename_dict: dict[str, str]) -> None:
         """
