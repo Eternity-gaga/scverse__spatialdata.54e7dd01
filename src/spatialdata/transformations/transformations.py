@@ -74,8 +74,6 @@ class BaseTransformation(ABC):
 
     @classmethod
     def from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
-        if type(t) not in TRANSFORMATIONS_MAP:
-            raise ValueError(f"Conversion from {type(t)} to BaseTransformation is not supported")
         transformation = TRANSFORMATIONS_MAP[type(t)]._from_ngff(t)
         return transformation
 
