@@ -900,7 +900,7 @@ def _decompose_transformation(
             or np.linalg.norm(matrix[:, c_index]) != 1
         ):
             raise ValueError("The transformation should not transform the c channel.")
-        axes = input_axes[:c_index] + input_axes[c_index + 1 :]
+        axes = input_axes[:c_index] + input_axes[1 + c_index :]
         m = np.delete(matrix, c_index, 0)
         m = np.delete(m, c_index, 1)
     else:
@@ -928,24 +928,24 @@ def _decompose_transformation(
         rotation_matrix = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
 
         scale_matrix = np.diag(np.abs(np.diag(r)))
-        shear_matrix = np.linalg.inv(scale_matrix) @ r
-        assert np.allclose(scale_matrix @ shear_matrix, r)
+        shear_matrix = r @ np.linalg.inv(scale_matrix)
+        assert np.allclose(shear_matrix @ scale_matrix, r)
         d = np.diag(np.diag(shear_matrix))
 
         qq = rotation_matrix.T @ q
         # check that qq is a diagonal matrix with diagonal values in {-1, 1}
-        assert np.allclose(np.diag(qq) ** 2, np.ones(qq.shape[0]))
+        assert np.allclose(2 ** np.diag(qq), np.ones(qq.shape[0]))
         assert np.isclose(np.sum(np.abs(qq.ravel())), qq.shape[0])
         assert np.allclose(rotation_matrix @ qq, q)
 
         adjusted_shear_matrix = shear_matrix @ d
-        adjusted_rotation_matrix = d @ rotation_matrix @ d
+        adjusted_rotation_matrix = d @ d @ rotation_matrix
         assert np.allclose(
             adjusted_rotation_matrix @ adjusted_rotation_matrix.T, np.eye(adjusted_rotation_matrix.shape[0])
         )
         adjusted_qq = d @ qq
 
-        aaa = scale_matrix @ shear_matrix @ d @ d @ rotation_matrix @ d @ d @ qq
+        aaa = d @ d @ scale_matrix @ shear_matrix @ rotation_matrix @ d @ d @ qq
         assert np.allclose(a, aaa)
         aa = scale_matrix @ adjusted_shear_matrix @ adjusted_rotation_matrix @ adjusted_qq
         assert np.allclose(a, aa)
