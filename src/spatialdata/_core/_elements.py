@@ -26,18 +26,10 @@ from spatialdata.models import (
 
 
 class Elements(UserDict[str, Any]):
-    def __init__(self, shared_keys: set[str | None]) -> None:
-        self._shared_keys = shared_keys
-        super().__init__()
 
-    @staticmethod
-    def _check_valid_name(name: str) -> None:
-        if not isinstance(name, str):
-            raise TypeError(f"Name must be a string, not {type(name).__name__}.")
-        if len(name) == 0:
-            raise ValueError("Name cannot be an empty string.")
-        if not all(c.isalnum() or c in "_-" for c in name):
-            raise ValueError("Name must contain only alphanumeric characters, underscores, and hyphens.")
+    def keys(self) -> KeysView[str]:
+        """Return the keys of the Elements."""
+        return self.data.keys()
 
     @staticmethod
     def _check_key(key: str, element_keys: Iterable[str], shared_keys: set[str | None]) -> None:
@@ -48,21 +40,29 @@ class Elements(UserDict[str, Any]):
             if key in shared_keys:
                 raise KeyError(f"Key `{key}` already exists.")
 
-    def __setitem__(self, key: str, value: Any) -> None:
-        self._shared_keys.add(key)
-        super().__setitem__(key, value)
-
     def __delitem__(self, key: str) -> None:
         self._shared_keys.remove(key)
         super().__delitem__(key)
 
-    def keys(self) -> KeysView[str]:
-        """Return the keys of the Elements."""
-        return self.data.keys()
+    def __setitem__(self, key: str, value: Any) -> None:
+        self._shared_keys.add(key)
+        super().__setitem__(key, value)
 
     def values(self) -> ValuesView[Any]:
         """Return the values of the Elements."""
         return self.data.values()
+
+    @staticmethod
+    def _check_valid_name(name: str) -> None:
+        if not isinstance(name, str):
+            raise TypeError(f"Name must be a string, not {type(name).__name__}.")
+        if len(name) == 0:
+            raise ValueError("Name cannot be an empty string.")
+        if not all(c.isalnum() or c in "_-" for c in name):
+            raise ValueError("Name must contain only alphanumeric characters, underscores, and hyphens.")
+    def __init__(self, shared_keys: set[str | None]) -> None:
+        self._shared_keys = shared_keys
+        super().__init__()
 
 
 class Images(Elements):
