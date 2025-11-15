@@ -284,8 +284,6 @@ def _(
     to_coordinate_system: str | None = None,
 ) -> SpatialData:
     if not maintain_positioning:
-        if transformation is None and to_coordinate_system is not None:
-            return data.transform_to_coordinate_system(target_coordinate_system=to_coordinate_system)
         raise RuntimeError(ERROR_MSG_AFTER_0_0_15)
     assert bool(transformation is None) != bool(
         to_coordinate_system is None
