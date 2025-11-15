@@ -1239,12 +1239,9 @@ class SpatialData:
         else:
             raise ValueError(f"Unknown element type: {element_type}")
 
-    def write_element(
-        self,
-        element_name: str | list[str],
-        overwrite: bool = False,
-        format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
-    ) -> None:
+    def write_element(self, element_name: (str | list[str]), overwrite: bool=
+        False, format: (SpatialDataFormat | list[SpatialDataFormat] | None)=None
+        ) ->None:
         """
         Write a single element, or a list of elements, to the Zarr store used for backing.
 
@@ -1267,34 +1264,17 @@ class SpatialData:
         """
         if isinstance(element_name, list):
             for name in element_name:
-                assert isinstance(name, str)
-                self.write_element(name, overwrite=overwrite)
+                self.write_element(name, overwrite=overwrite, format=format)
             return
 
-        from spatialdata._core._elements import Elements
-
-        Elements._check_valid_name(element_name)
-        self._validate_element_names_are_unique()
         element = self.get(element_name)
         if element is None:
-            raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
+            raise ValueError(f"Element {element_name} not found in SpatialData object")
 
         if self.path is None:
-            raise ValueError(
-                "The SpatialData object appears not to be backed by a Zarr storage, so elements cannot be written to "
-                "disk."
-            )
+            raise ValueError("The SpatialData object is not backed by a Zarr store.")
 
-        element_type = None
-        for _element_type, _element_name, _ in self.gen_elements():
-            if _element_name == element_name:
-                element_type = _element_type
-                break
-        if element_type is None:
-            raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
-
-        self._check_element_not_on_disk_with_different_type(element_type=element_type, element_name=element_name)
-
+        element_type = self._element_type_from_element_name(element_name)
         self._write_element(
             element=element,
             zarr_container_path=self.path,
