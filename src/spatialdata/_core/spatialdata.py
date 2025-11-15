@@ -1771,13 +1771,9 @@ class SpatialData:
         """Deprecated. Use `sdata[name] = points` instead."""  # noqa: D401
         _error_message_add_element()
 
-    def add_shapes(
-        self,
-        name: str,
-        shapes: GeoDataFrame,
-        overwrite: bool = False,
-    ) -> None:
-        """Deprecated. Use `sdata[name] = shapes` instead."""  # noqa: D401
+    def add_shapes(self, name: str, shapes: GeoDataFrame, overwrite: bool=False
+        ) ->None:
+        """Deprecated. Use `sdata[name] = shapes` instead."""
         _error_message_add_element()
 
     @property
