@@ -1604,9 +1604,6 @@ class SpatialData:
         except TypeError as e:
             raise TypeError("Invalid attribute in SpatialData.attrs") from e
 
-        if store is not None:
-            store.close()
-
     def write_metadata(
         self,
         element_name: str | None = None,
