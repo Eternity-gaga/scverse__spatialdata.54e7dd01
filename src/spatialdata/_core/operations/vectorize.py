@@ -135,7 +135,6 @@ def _get_centroids(element: SpatialElement) -> pd.DataFrame:
     assert isinstance(d, dict)
     if INTRINSIC_COORDINATE_SYSTEM in d:
         raise RuntimeError(f"The name {INTRINSIC_COORDINATE_SYSTEM} is reserved.")
-    d[INTRINSIC_COORDINATE_SYSTEM] = Identity()
     centroids = get_centroids(element, coordinate_system=INTRINSIC_COORDINATE_SYSTEM).compute()
     del d[INTRINSIC_COORDINATE_SYSTEM]
     return centroids
