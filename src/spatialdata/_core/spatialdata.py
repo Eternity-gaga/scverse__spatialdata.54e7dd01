@@ -720,7 +720,7 @@ class SpatialData:
         filter_tables: bool = True,
         by: Literal["cs", "elements"] | None = None,
         include_orphan_tables: bool = False,
-        element_names: str | list[str] | None = None,
+        element_names: str | None = None,
         elements_dict: dict[str, dict[str, Any]] | None = None,
     ) -> Tables | dict[str, AnnData]:
         """
