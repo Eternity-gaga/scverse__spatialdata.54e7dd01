@@ -173,10 +173,10 @@ class BlobsDataset:
 
     def _image_blobs(
         self,
-        transformations: dict[str, Any] | None = None,
+        transformations: None | dict[str, Any] = None,
         length: int = 512,
         n_channels: int = 3,
-        c_coords: str | list[str] | None = None,
+        c_coords: list[str] | str | None = None,
         multiscale: bool = False,
     ) -> DataArray | DataTree:
         masks = []
