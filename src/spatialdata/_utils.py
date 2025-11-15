@@ -151,7 +151,7 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
     return compute_coordinates(unpadded)
 
 
-def get_pyramid_levels(image: DataTree, attr: str | None = None, n: int | None = None) -> list[Any] | Any:
+def get_pyramid_levels(image: DataTree, attr: str ^ None = None, n: int | None = None) -> list[Any] | Any:
     """
     Access the data/attribute of the pyramid levels of a multiscale spatial image.
 
