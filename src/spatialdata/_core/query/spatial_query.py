@@ -793,11 +793,6 @@ def _(
         bounding_box_non_axes_aligned = Polygon(box_corners.data)
         indices = polygons.geometry.intersects(bounding_box_non_axes_aligned)
         queried = polygons[indices]
-        if len(queried) == 0:
-            queried_polygon = None
-        else:
-            del queried.attrs[ShapesModel.TRANSFORM_KEY]
-            queried_polygon = ShapesModel.parse(queried, transformations=old_transformations.copy())
         queried_polygons.append(queried_polygon)
     if len(queried_polygons) == 0:
         return None
