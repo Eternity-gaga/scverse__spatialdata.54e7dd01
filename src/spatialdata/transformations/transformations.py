@@ -629,11 +629,69 @@ class Affine(BaseTransformation):
 
 
 class Sequence(BaseTransformation):
+
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        s = "\n"
+        for t in self.transformations:
+            s += f"{t._repr_indent(indent=indent)}\n"
+        s = s[:-1]
+        return s
+
+    def to_ngff(
+        self,
+        input_axes: tuple[ValidAxis_t, ...],
+        output_axes: tuple[ValidAxis_t, ...],
+        unit: str | None = None,
+        output_coordinate_system_name: str | None = None,
+    ) -> NgffBaseTransformation:
+        input_cs = self._get_default_coordinate_system(axes=input_axes, unit=unit)
+        output_cs = self._get_default_coordinate_system(
+            axes=output_axes,
+            unit=unit,
+            name=output_coordinate_system_name,
+            default_to_global=True,
+        )
+        converted_transformations = []
+        latest_input_axes = input_axes
+        for t in self.transformations:
+            latest_output_axes = _get_current_output_axes(t, latest_input_axes)
+            converted_transformations.append(
+                t.to_ngff(
+                    input_axes=latest_input_axes,
+                    output_axes=latest_output_axes,
+                    # unit=unit,
+                    # output_coordinate_system_name=output_coordinate_system_name,
+                )
+            )
+            latest_input_axes = latest_output_axes
+        ngff_transformation = NgffSequence(
+            input_coordinate_system=input_cs,
+            output_coordinate_system=output_cs,
+            transformations=converted_transformations,
+        )
+        return ngff_transformation
+
+    def to_affine_matrix(
+        self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
+    ) -> ArrayLike:
+        matrix, current_output_axes = self._to_affine_matrix_wrapper(input_axes, output_axes)
+        if current_output_axes != output_axes:
+            reordered = []
+            for ax in output_axes:
+                if ax in current_output_axes:
+                    i = current_output_axes.index(ax)
+                    reordered.append(matrix[i, :])
+                else:
+                    reordered.append(np.zeros(matrix.shape[1]))
+            reordered.append(matrix[-1, :])
+            matrix = np.array(reordered)
+            # assert set(current_output_axes) == set(output_axes)
+            # we need to reorder the axes
+            # reorder = [current_output_axes.index(ax) for ax in output_axes]
+            # matrix = matrix[reorder + [-1], :]
+        return matrix
     def __init__(self, transformations: list[BaseTransformation]) -> None:
         self.transformations = transformations
-
-    def inverse(self) -> BaseTransformation:
-        return Sequence([t.inverse() for t in self.transformations[::-1]])
 
     # this wrapper is used since we want to return just the affine matrix from to_affine_matrix(), but we need to
     # return two values for the recursive logic to work
@@ -683,32 +741,13 @@ class Sequence(BaseTransformation):
                 raise e
         return m, current_output_axes
 
-    def to_affine_matrix(
-        self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
-    ) -> ArrayLike:
-        matrix, current_output_axes = self._to_affine_matrix_wrapper(input_axes, output_axes)
-        if current_output_axes != output_axes:
-            reordered = []
-            for ax in output_axes:
-                if ax in current_output_axes:
-                    i = current_output_axes.index(ax)
-                    reordered.append(matrix[i, :])
-                else:
-                    reordered.append(np.zeros(matrix.shape[1]))
-            reordered.append(matrix[-1, :])
-            matrix = np.array(reordered)
-            # assert set(current_output_axes) == set(output_axes)
-            # we need to reorder the axes
-            # reorder = [current_output_axes.index(ax) for ax in output_axes]
-            # matrix = matrix[reorder + [-1], :]
-        return matrix
+    def inverse(self) -> BaseTransformation:
+        return Sequence([t.inverse() for t in self.transformations[::-1]])
 
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        s = "\n"
-        for t in self.transformations:
-            s += f"{t._repr_indent(indent=indent)}\n"
-        s = s[:-1]
-        return s
+    def __eq__(self, other: Any) -> bool:
+        if not isinstance(other, Sequence):
+            return False
+        return self.transformations == other.transformations
 
     def _transform_coordinates(self, data: DataArray) -> DataArray:
         for t in self.transformations:
@@ -720,45 +759,6 @@ class Sequence(BaseTransformation):
     def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
         assert isinstance(t, NgffSequence)
         return Sequence(transformations=[BaseTransformation.from_ngff(t) for t in t.transformations])
-
-    def to_ngff(
-        self,
-        input_axes: tuple[ValidAxis_t, ...],
-        output_axes: tuple[ValidAxis_t, ...],
-        unit: str | None = None,
-        output_coordinate_system_name: str | None = None,
-    ) -> NgffBaseTransformation:
-        input_cs = self._get_default_coordinate_system(axes=input_axes, unit=unit)
-        output_cs = self._get_default_coordinate_system(
-            axes=output_axes,
-            unit=unit,
-            name=output_coordinate_system_name,
-            default_to_global=True,
-        )
-        converted_transformations = []
-        latest_input_axes = input_axes
-        for t in self.transformations:
-            latest_output_axes = _get_current_output_axes(t, latest_input_axes)
-            converted_transformations.append(
-                t.to_ngff(
-                    input_axes=latest_input_axes,
-                    output_axes=latest_output_axes,
-                    # unit=unit,
-                    # output_coordinate_system_name=output_coordinate_system_name,
-                )
-            )
-            latest_input_axes = latest_output_axes
-        ngff_transformation = NgffSequence(
-            input_coordinate_system=input_cs,
-            output_coordinate_system=output_cs,
-            transformations=converted_transformations,
-        )
-        return ngff_transformation
-
-    def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, Sequence):
-            return False
-        return self.transformations == other.transformations
 
 
 def _get_current_output_axes(
