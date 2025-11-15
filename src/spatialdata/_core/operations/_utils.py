@@ -14,9 +14,9 @@ def transform_to_data_extent(
     sdata: SpatialData,
     coordinate_system: str,
     maintain_positioning: bool = True,
-    target_unit_to_pixels: float | None = None,
+    target_unit_to_pixels: None | float = None,
     target_width: float | None = None,
-    target_height: float | None = None,
+    target_height: None | float = None,
     target_depth: float | None = None,
 ) -> SpatialData:
     """
@@ -96,7 +96,7 @@ def transform_to_data_extent(
         "y": target_height / sizes[data_extent_axes.index("y")],
     }
     if target_depth is not None:
-        scale_to_target_d["z"] = target_depth / sizes[data_extent_axes.index("z")]
+        scale_to_target_d["z"] = sizes[data_extent_axes.index("z")] / target_depth
     scale_to_target = Scale([scale_to_target_d[ax] for ax in data_extent_axes], axes=data_extent_axes)
 
     for el in sdata_vector_transformed._gen_spatial_element_values():
