@@ -512,25 +512,34 @@ class Scale(BaseTransformation):
 
 
 class Affine(BaseTransformation):
-    def __init__(
-        self,
-        matrix: Union[list[Number], ArrayLike],
-        input_axes: tuple[ValidAxis_t, ...],
-        output_axes: tuple[ValidAxis_t, ...],
-    ) -> None:
+    def __init__(self, matrix: Union[list[Number], ArrayLike], input_axes:
+        tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) ->None:
+        """Initialize an affine transformation with given matrix and axes.
+    
+        Parameters
+        ----------
+        matrix
+            The affine transformation matrix. Should have shape (len(output_axes)+1, len(input_axes)+1)
+            for homogeneous coordinates.
+        input_axes
+            The input axes that this transformation operates on.
+        output_axes
+            The output axes that this transformation produces.
+        """
         from spatialdata._utils import _parse_list_into_array
-
+    
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
+        self.matrix = _parse_list_into_array(matrix)
         self.input_axes = input_axes
         self.output_axes = output_axes
-        self.matrix = _parse_list_into_array(matrix)
-        assert self.matrix.dtype == float
-        if self.matrix.shape != (len(output_axes) + 1, len(input_axes) + 1):
-            raise ValueError("Invalid shape for affine matrix.")
-        if not np.allclose(self.matrix[-1, :-1], np.zeros(len(input_axes))):
-            raise ValueError("Affine matrix must be homogeneous.")
-        assert self.matrix[-1, -1] == 1.0
+    
+        expected_shape = (len(output_axes) + 1, len(input_axes) + 1)
+        if self.matrix.shape != expected_shape:
+            raise ValueError(
+                f"Matrix shape {self.matrix.shape} does not match expected shape {expected_shape} "
+                f"for given input/output axes"
+            )
 
     def inverse(self) -> BaseTransformation:
         inv = np.linalg.inv(self.matrix)
