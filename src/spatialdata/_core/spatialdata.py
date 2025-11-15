@@ -1853,7 +1853,6 @@ class SpatialData:
         non_empty_elements
             The names of the elements that are not empty.
         """
-        all_elements = ["images", "labels", "points", "shapes", "tables"]
         return [
             element
             for element in all_elements
