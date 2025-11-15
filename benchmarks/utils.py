@@ -76,7 +76,6 @@ def _generate_ball(radius: int, ndim: int) -> np.ndarray:
     if ndim == 3:
         return morphology.ball(radius)
     shape = (2 * radius + 1,) * ndim
-    radius_sq = radius**2
     coords = np.indices(shape) - radius
     return (np.sum(coords**2, axis=0) <= radius_sq).astype(np.uint8)
 
