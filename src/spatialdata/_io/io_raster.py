@@ -133,10 +133,10 @@ def _write_raster(
     # the correct group is created by the ome-zarr-py APIs. For images we do it manually in the function
     # _get_group_for_writing_data()
     if raster_type == "image":
-        assert label_metadata is None
-    else:
         metadata["name"] = name
         metadata["label_metadata"] = label_metadata
+    else:
+        assert label_metadata is None
 
     write_single_scale_ngff = write_image_ngff if raster_type == "image" else write_labels_ngff
     write_multi_scale_ngff = write_multiscale_ngff if raster_type == "image" else write_multiscale_labels_ngff
