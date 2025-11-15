@@ -238,9 +238,7 @@ class NgffCoordinateSystem:
         raise ValueError(f"Axis {axis_name} not found in {self.name} coordinate system.")
 
 
-def _get_spatial_axes(
-    coordinate_system: NgffCoordinateSystem,
-) -> list[str]:
+def _get_spatial_axes(coordinate_system: NgffCoordinateSystem) ->list[str]:
     """
     Get the names of the spatial axes (type = 'space') in a coordinate system.
 
