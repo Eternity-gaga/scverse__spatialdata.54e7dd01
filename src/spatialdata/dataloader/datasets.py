@@ -394,7 +394,14 @@ class ImageTilesDataset(Dataset):
         return self._coordinate_systems
 
     @coordinate_systems.setter
-    def coordinate_systems(self, coordinate_systems: list[str]) -> None:  # D102
+    def coordinate_systems(self, coordinate_systems: list[str]) ->None:
+        """Set the list of coordinate systems in the dataset.
+    
+        Parameters
+        ----------
+        coordinate_systems
+            List of coordinate system names to be used in the dataset.
+        """
         self._coordinate_systems = coordinate_systems
 
     @property
