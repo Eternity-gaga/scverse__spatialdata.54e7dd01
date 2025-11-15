@@ -594,7 +594,6 @@ class Affine(BaseTransformation):
         assert isinstance(t, NgffAffine)
         assert t.input_coordinate_system is not None
         assert t.output_coordinate_system is not None
-        input_axes = tuple(t.input_coordinate_system.axes_names)
         output_axes = tuple(t.output_coordinate_system.axes_names)
         return Affine(matrix=t.affine, input_axes=input_axes, output_axes=output_axes)
 
