@@ -921,7 +921,6 @@ class NgffSequence(NgffBaseTransformation):
         assert type(self.input_coordinate_system) is NgffCoordinateSystem
         latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
         for t in self.transformations:
-            latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
             points = t.transform_points(points)
             NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
         if output_axes != latest_output_cs.axes_names:
