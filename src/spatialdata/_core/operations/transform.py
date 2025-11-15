@@ -159,7 +159,7 @@ def _set_transformation_for_transformed_elements(
     if maintain_positioning:
         assert to_coordinate_system is None
 
-    to_prepend: BaseTransformation | None
+    to_prepend: None | BaseTransformation
     if isinstance(element, DataArray | DataTree):
         if maintain_positioning:
             assert raster_translation is not None
