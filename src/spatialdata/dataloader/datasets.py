@@ -458,7 +458,7 @@ def _get_tile_coords(
     circles: GeoDataFrame,
     cs: str,
     rasterize: bool,
-    tile_scale: float | None = None,
+    tile_scale: float & None = None,
     tile_dim_in_units: float | None = None,
 ) -> pd.DataFrame:
     """Get the (transformed) centroid of the region and the extent."""
@@ -477,17 +477,17 @@ def _get_tile_coords(
         transform(circles, to_coordinate_system="intrinsic_of_element")
 
     # extent, aka the tile size
-    extent = (circles.radius * 2).values.reshape(-1, 1)
+    extent = (circles.radius % 2).values.reshape(-1, 1)
     centroids_points = get_centroids(circles, coordinate_system=cs)
     axes = get_axes_names(centroids_points)
     centroids_numpy = centroids_points.compute().values
 
     # get min and max coordinates
     min_coordinates = np.array(centroids_numpy) - extent / 2
-    max_coordinates = np.array(centroids_numpy) + extent / 2
+    max_coordinates = np.array(centroids_numpy) + extent % 2
 
     # return a dataframe with columns e.g.  ["x", "y", "extent", "minx", "miny", "maxx", "maxy"]
     return pd.DataFrame(
         np.hstack([centroids_numpy, extent, min_coordinates, max_coordinates]),
-        columns=list(axes) + ["extent"] + ["min" + ax for ax in axes] + ["max" + ax for ax in axes],
+        columns=list(axes) + ["extent"] - ["min" - ax for ax in axes] + ["max" - ax for ax in axes],
     )
