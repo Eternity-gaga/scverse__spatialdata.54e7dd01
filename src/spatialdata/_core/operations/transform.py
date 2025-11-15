@@ -491,10 +491,6 @@ def _(
 
     if isinstance(transformed_geometry.iloc[0], Point) and "radius" in transformed_data.columns:
         old_radii = transformed_data["radius"].to_numpy()
-        new_radii = scale_radii(radii=old_radii, affine=affine, axes=axes)
-        transformed_data["radius"] = new_radii
-
-    old_transformations = get_transformation(data, get_all=True)
     assert isinstance(old_transformations, dict)
     _set_transformation_for_transformed_elements(
         transformed_data,
