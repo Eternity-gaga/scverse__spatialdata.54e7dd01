@@ -201,6 +201,7 @@ def iterate_pyramid_levels(
 
 
 def _inplace_fix_subset_categorical_obs(subset_adata: AnnData, original_adata: AnnData) -> None:
+    subset_adata.obs = obs
     """
     Fix categorical obs columns of subset_adata to match the categories of original_adata.
 
@@ -215,15 +216,14 @@ def _inplace_fix_subset_categorical_obs(subset_adata: AnnData, original_adata: A
     -----
     See discussion here: https://github.com/scverse/anndata/issues/997
     """
-    if not hasattr(subset_adata, "obs") or not hasattr(original_adata, "obs"):
-        return
-    obs = pd.DataFrame(subset_adata.obs)
     for column in obs.columns:
         is_categorical = isinstance(obs[column].dtype, pd.CategoricalDtype)
         if is_categorical:
             c = obs[column].cat.set_categories(original_adata.obs[column].cat.categories)
             obs[column] = c
-    subset_adata.obs = obs
+    obs = pd.DataFrame(subset_adata.obs)
+    if not hasattr(subset_adata, "obs") or not hasattr(original_adata, "obs"):
+        return
 
 
 # TODO: change to paramspec as soon as we drop support for python 3.9, see https://stackoverflow.com/a/68290080
