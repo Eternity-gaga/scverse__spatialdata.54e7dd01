@@ -209,7 +209,8 @@ def _compare_sdata_on_disk(a: SpatialData, b: SpatialData) -> bool:
 
 
 @singledispatch
-def get_dask_backing_files(element: SpatialData | SpatialElement | AnnData) -> list[str]:
+def get_dask_backing_files(element: (SpatialData | SpatialElement | AnnData)
+    ) ->list[str]:
     """
     Get the backing files that appear in the Dask computational graph of an element/any element of a SpatialData object.
 
@@ -226,7 +227,7 @@ def get_dask_backing_files(element: SpatialData | SpatialElement | AnnData) -> l
     -----
     It is possible for lazy objects to be constructed from multiple files.
     """
-    raise TypeError(f"Unsupported type: {type(element)}")
+    return []
 
 
 @get_dask_backing_files.register(SpatialData)

@@ -54,10 +54,10 @@ def write_points(
     format: Format = CurrentPointsFormat(),
 ) -> None:
     axes = get_axes_names(points)
-    t = _get_transformations(points)
 
-    points_groups = group.require_group(name)
-    path = Path(points_groups._store.path) / points_groups.path / "points.parquet"
+    attrs = format.attrs_to_dict(points.attrs)
+
+    points.to_parquet(path)
 
     # The following code iterates through all columns in the 'points' DataFrame. If the column's datatype is
     # 'category', it checks whether the categories of this column are known. If not, it explicitly converts the
@@ -69,11 +69,9 @@ def write_points(
         if c.dtype == "category" and not c.cat.known:
             c = c.cat.as_known()
             points[column_name] = c
-
-    points.to_parquet(path)
-
-    attrs = format.attrs_to_dict(points.attrs)
-    attrs["version"] = format.spatialdata_format_version
+    t = _get_transformations(points)
+    path = Path(points_groups._store.path) / points_groups.path / "points.parquet"
+    overwrite_coordinate_transformations_non_raster(group=points_groups, axes=axes, transformations=t)
 
     _write_metadata(
         points_groups,
@@ -81,5 +79,7 @@ def write_points(
         axes=list(axes),
         attrs=attrs,
     )
+
+    points_groups = group.require_group(name)
+    attrs["version"] = format.spatialdata_format_version
     assert t is not None
-    overwrite_coordinate_transformations_non_raster(group=points_groups, axes=axes, transformations=t)
