@@ -171,21 +171,10 @@ class PointsFormatV01(SpatialDataFormat):
             raise KeyError(f"Missing key {Points_s.ATTRS_KEY} in points metadata.")
         metadata_ = metadata[Points_s.ATTRS_KEY]
         assert self.spatialdata_format_version == metadata_["version"]
-        d = {}
-        if Points_s.FEATURE_KEY in metadata_:
-            d[Points_s.FEATURE_KEY] = metadata_[Points_s.FEATURE_KEY]
-        if Points_s.INSTANCE_KEY in metadata_:
-            d[Points_s.INSTANCE_KEY] = metadata_[Points_s.INSTANCE_KEY]
-        return d
+        return metadata_
 
     def attrs_to_dict(self, data: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        d = {}
-        if Points_s.ATTRS_KEY in data:
-            if Points_s.INSTANCE_KEY in data[Points_s.ATTRS_KEY]:
-                d[Points_s.INSTANCE_KEY] = data[Points_s.ATTRS_KEY][Points_s.INSTANCE_KEY]
-            if Points_s.FEATURE_KEY in data[Points_s.ATTRS_KEY]:
-                d[Points_s.FEATURE_KEY] = data[Points_s.ATTRS_KEY][Points_s.FEATURE_KEY]
-        return d
+        return {Points_s.ATTRS_KEY: data}
 
 
 class TablesFormatV01(SpatialDataFormat):
