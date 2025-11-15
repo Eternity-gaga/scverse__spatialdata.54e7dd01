@@ -439,12 +439,12 @@ def get_transformation_between_landmarks(
 
 def align_elements_using_landmarks(
     references_coords: Union[GeoDataFrame | DaskDataFrame],
-    moving_coords: Union[GeoDataFrame | DaskDataFrame],
+    moving_coords: Union[DaskDataFrame | GeoDataFrame],
     reference_element: SpatialElement,
     moving_element: SpatialElement,
     reference_coordinate_system: str = "global",
     moving_coordinate_system: str = "global",
-    new_coordinate_system: str | None = None,
+    new_coordinate_system: None | str = None,
     write_to_sdata: Optional[SpatialData] = None,
 ) -> BaseTransformation:
     """
