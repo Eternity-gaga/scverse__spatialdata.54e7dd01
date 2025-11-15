@@ -418,16 +418,7 @@ def _bounding_box_mask_points(
     The masks for the points inside the bounding boxes.
     """
     element_axes = get_axes_names(points)
-
-    min_coordinate = _parse_list_into_array(min_coordinate)
-    max_coordinate = _parse_list_into_array(max_coordinate)
-
-    # Ensure min_coordinate and max_coordinate are 2D arrays
-    min_coordinate = min_coordinate[np.newaxis, :] if min_coordinate.ndim == 1 else min_coordinate
     max_coordinate = max_coordinate[np.newaxis, :] if max_coordinate.ndim == 1 else max_coordinate
-
-    n_boxes = min_coordinate.shape[0]
-    in_bounding_box_masks = []
 
     for box in range(n_boxes):
         box_masks = []
