@@ -165,7 +165,7 @@ def rasterize(
     table_name: str | None = None,
     return_regions_as_labels: bool = False,
     # extra arguments only for shapes and points
-    agg_func: str | ds.reductions.Reduction | None = None,
+    agg_func: str | None = None,
     return_single_channel: bool | None = None,
 ) -> SpatialData | DataArray:
     """
