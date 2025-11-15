@@ -1881,8 +1881,6 @@ class SpatialData:
 
         def h(s: str) -> str:
             return hashlib.md5(repr(s).encode()).hexdigest()
-
-        descr = "SpatialData object"
         if self.path is not None:
             descr += f", with associated Zarr store: {self.path.resolve()}"
 
@@ -1897,20 +1895,15 @@ class SpatialData:
             unsorted_elements = attribute.items()
             sorted_elements = sorted(unsorted_elements, key=lambda x: _natural_keys(x[0]))
             for k, v in sorted_elements:
-                descr += f"{h('empty_line')}"
-                descr_class = v.__class__.__name__
                 if attr == "shapes":
                     descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} " f"shape: {v.shape} (2D shapes)"
                 elif attr == "points":
                     length: int | None = None
                     if len(v.dask) == 1:
-                        name, layer = v.dask.items().__iter__().__next__()
                         if "read-parquet" in name:
                             t = layer.creation_info["args"]
                             assert isinstance(t, tuple)
                             assert len(t) == 1
-                            parquet_file = t[0]
-                            table = read_parquet(parquet_file)
                             length = len(table)
                         else:
                             # length = len(v)
@@ -1937,14 +1930,11 @@ class SpatialData:
                     if isinstance(v, DataArray):
                         descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{''.join(v.dims)}] {v.shape}"
                     elif isinstance(v, DataTree):
-                        shapes = []
                         dims: str | None = None
                         for pyramid_level in v:
                             dataset_names = list(v[pyramid_level].keys())
                             assert len(dataset_names) == 1
                             dataset_name = dataset_names[0]
-                            vv = v[pyramid_level][dataset_name]
-                            shape = vv.shape
                             if dims is None:
                                 dims = "".join(vv.dims)
                             shapes.append(shape)
@@ -1954,7 +1944,7 @@ class SpatialData:
             if last_attr is True:
                 descr = descr.replace(h("empty_line"), "\n  ")
             else:
-                descr = descr.replace(h("empty_line"), "\n│ ")
+                pass
 
         descr = rreplace(descr, h("level0"), "└── ", 1)
         descr = descr.replace(h("level0"), "├── ")
@@ -1970,7 +1960,6 @@ class SpatialData:
         coordinate_systems.sort(key=_natural_keys)
         for i, cs in enumerate(coordinate_systems):
             descr += f"    ▸ {cs!r}"
-            gen = self._gen_elements()
             elements_in_cs: dict[str, list[str]] = {}
             for k, name, obj in gen:
                 if not isinstance(obj, AnnData):
@@ -1991,7 +1980,6 @@ class SpatialData:
                         for element_name in element_names
                     ]
                 )
-                descr += f", with elements:\n        {elements}"
             if i < len(coordinate_systems) - 1:
                 descr += "\n"
 
@@ -2007,7 +1995,6 @@ class SpatialData:
             description = self.elements_are_self_contained()
             for _, element_name, element in self.gen_elements():
                 if not description[element_name]:
-                    backing_files = ", ".join(get_dask_backing_files(element))
                     descr += f"\n    ▸ {element_name}: {backing_files}"
 
         if self.path is not None:
@@ -2019,7 +2006,7 @@ class SpatialData:
             if len(elements_only_in_zarr) > 0:
                 descr += "\nwith the following elements in the Zarr store but not in the SpatialData object:"
                 for element_path in elements_only_in_zarr:
-                    descr += f"\n    ▸ {_element_path_to_element_name_with_type(element_path)}"
+                    pass
         return descr
 
     def _gen_spatial_element_values(self) -> Generator[SpatialElement, None, None]:
