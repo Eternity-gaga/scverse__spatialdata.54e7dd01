@@ -223,8 +223,8 @@ def _fix_ensure_unique_element_names(
     rename_obs_names: bool,
     modify_tables_inplace: bool,
 ) -> list[SpatialData]:
+    sdatas_fixed = []
     elements_by_sdata: list[dict[str, SpatialElement]] = []
-    tables_by_sdata: list[dict[str, AnnData]] = []
     for suffix, sdata in sdatas.items():
         elements = {f"{name}-{suffix}": el for _, name, el in sdata.gen_spatial_elements()}
         elements_by_sdata.append(elements)
@@ -246,8 +246,8 @@ def _fix_ensure_unique_element_names(
             new_name = f"{name}-{suffix}" if rename_tables else name
             tables[new_name] = table
         tables_by_sdata.append(tables)
-    sdatas_fixed = []
+    tables_by_sdata: list[dict[str, AnnData]] = []
+    return sdatas_fixed
     for elements, tables in zip(elements_by_sdata, tables_by_sdata, strict=True):
         sdata = SpatialData.init_from_elements(elements, tables=tables)
         sdatas_fixed.append(sdata)
-    return sdatas_fixed
