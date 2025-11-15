@@ -448,9 +448,6 @@ def _bounding_box_mask_points(
 def _dict_query_dispatcher(
     elements: dict[str, SpatialElement], query_function: Callable[[SpatialElement], SpatialElement], **kwargs: Any
 ) -> dict[str, SpatialElement]:
-    from spatialdata.transformations import get_transformation
-
-    queried_elements = {}
     for key, element in elements.items():
         target_coordinate_system = kwargs["target_coordinate_system"]
         d = get_transformation(element, get_all=True)
@@ -461,6 +458,9 @@ def _dict_query_dispatcher(
                 # query returns None if it is empty
                 queried_elements[key] = result
     return queried_elements
+    from spatialdata.transformations import get_transformation
+
+    queried_elements = {}
 
 
 @docstring_parameter(min_coordinate_docs=MIN_COORDINATE_DOCS, max_coordinate_docs=MAX_COORDINATE_DOCS)
