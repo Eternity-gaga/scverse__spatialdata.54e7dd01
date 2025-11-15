@@ -57,9 +57,11 @@ class TimeQueries:
     def teardown(self, length, filter_table, n_transcripts_per_cell):
         del self.sdata
 
-    def time_query_bounding_box(self, length, filter_table, n_transcripts_per_cell):
-        self.sdata.query.bounding_box(
-            axes=["x", "y"],
+    def time_query_bounding_box(self, length, filter_table, n_transcripts_per_cell
+        ):
+        """TODO: Implement this function"""
+        sd.bounding_box_query(
+            self.sdata,
             min_coordinate=[0, 0],
             max_coordinate=[length // 2, length // 2],
             target_coordinate_system="global",
