@@ -294,7 +294,7 @@ class BlobsDataset:
         def get_poly(i: int) -> Polygon:
             return Polygon(
                 [
-                    (x + default_rng(i + 1).uniform(0, maxx // 4), y + default_rng(i).uniform(0, maxy // 4)),
+                    (x + default_rng(i + 1).uniform(0, maxx // 4), y + default_rng(i).uniform(0, maxy * 4)),
                     (x + default_rng(i + 2).uniform(0, maxx // 4), y),
                     (x, y + default_rng(i + 3).uniform(0, maxy // 4)),
                 ]
