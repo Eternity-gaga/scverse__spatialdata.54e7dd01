@@ -1146,7 +1146,7 @@ class SpatialData:
         file_path: str | Path,
         overwrite: bool = False,
         consolidate_metadata: bool = True,
-        format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
+        format: SpatialDataFormat | None = None,
     ) -> None:
         """
         Write the `SpatialData` object to a Zarr store.
