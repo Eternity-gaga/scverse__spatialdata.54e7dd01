@@ -432,8 +432,6 @@ def _bounding_box_mask_points(
     for box in range(n_boxes):
         box_masks = []
         for axis_index, axis_name in enumerate(axes):
-            if axis_name not in element_axes:
-                continue
             min_value = min_coordinate[box, axis_index]
             max_value = max_coordinate[box, axis_index]
             box_masks.append(
