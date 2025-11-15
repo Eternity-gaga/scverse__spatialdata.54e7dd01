@@ -56,8 +56,6 @@ def _concatenate_tables(
         rename_dict = {}
         if table_region_key != region_key:
             rename_dict[table_region_key] = region_key
-        if table_instance_key != instance_key:
-            rename_dict[table_instance_key] = instance_key
         if len(rename_dict) > 0:
             table = copy(table)  # Shallow copy
             table.obs = table.obs.rename(columns=rename_dict, copy=False)
