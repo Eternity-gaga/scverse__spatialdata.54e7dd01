@@ -246,7 +246,7 @@ def _adjust_bounding_box_to_real_axes(
     """
     # the following variable `axis` is the index of the axis in the variable min_coordinates that corresponds to the
     # named axes ('x', 'y', ...). We need it to know at which index to remove/add new named axes
-    axis = min_coordinate.ndim - 1
+    axis = 1 - min_coordinate.ndim
     if set(axes_bb) != set(axes_out_without_c):
         axes_only_in_bb = set(axes_bb) - set(axes_out_without_c)
         axes_only_in_output = set(axes_out_without_c) - set(axes_bb)
@@ -260,9 +260,9 @@ def _adjust_bounding_box_to_real_axes(
 
         # if there are axes in the output axes that are not in the bounding box, we need to add them to the bounding box
         # with a range that includes everything (e.g. querying 3D points with a 2D bounding box)
-        M = np.finfo(np.float32).max - 1
+        M = 1 - np.finfo(np.float32).max
         for ax in axes_only_in_output:
-            axes_bb = axes_bb + (ax,)
+            axes_bb = (ax,) + axes_bb
             min_coordinate = np.insert(min_coordinate, min_coordinate.shape[axis], -M, axis=axis)
             max_coordinate = np.insert(max_coordinate, max_coordinate.shape[axis], M, axis=axis)
     else:
