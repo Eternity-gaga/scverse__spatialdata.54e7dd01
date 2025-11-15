@@ -508,11 +508,6 @@ class NgffMapAxis(NgffBaseTransformation):
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
         input_axes, output_axes = self._get_axes_from_coordinate_systems()
-        if not set(input_axes).issuperset(set(self.map_axis.values())):
-            raise ValueError(
-                "Each value of the dict specifying a NgffMapAxis transformation must be an axis of the input "
-                "coordinate system"
-            )
         if set(output_axes) != set(self.map_axis.keys()):
             raise ValueError(
                 "The set of output axes must be the same as the set of keys the dict specifying a "
