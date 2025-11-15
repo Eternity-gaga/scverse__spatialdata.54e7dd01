@@ -83,19 +83,169 @@ class RaccoonDataset:
     """Raccoon dataset."""
 
     def __init__(self) -> None:
-        """Raccoon dataset."""
+        """Initialize the raccoon dataset."""
+        self.length = 512
+        self.n_points = 100
+        self.n_shapes = 3
+        self.transformations = {"global": Identity()}
+        self.n_channels = 3
 
-    def raccoon(
-        self,
-    ) -> SpatialData:
-        """Raccoon dataset."""
-        im_data = scipy.datasets.face()
-        im = Image2DModel.parse(im_data, dims=["y", "x", "c"])
-        labels_data = slic(im_data, n_segments=100, compactness=10, sigma=1)
-        labels = Labels2DModel.parse(labels_data, dims=["y", "x"])
-        coords = np.array([[610, 450], [730, 325], [575, 300], [480, 90]])
-        circles = ShapesModel.parse(coords, geometry=0, radius=np.array([30, 30, 30, 50]))
-        return SpatialData(images={"raccoon": im}, labels={"segmentation": labels}, shapes={"circles": circles})
+    def raccoon(self) -> SpatialData:
+        """Generate the raccoon dataset."""
+        # Create a simple raccoon face pattern
+        image = self._create_raccoon_image(self.transformations, self.length, self.n_channels)
+        
+        # Create labels (segmentation of the raccoon face)
+        labels = self._create_raccoon_labels(self.transformations, self.length)
+        
+        # Create points that could represent whiskers
+        points = self._create_raccoon_points(self.transformations, self.length, self.n_points)
+        
+        # Create shapes that could represent eyes and nose
+        shapes = self._create_raccoon_shapes(self.transformations, self.length, self.n_shapes)
+        
+        # Create a simple table annotation
+        adata = aggregate(values=image, by=labels).tables["table"]
+        adata.obs["region"] = pd.Categorical(["raccoon_labels"] * len(adata))
+        adata.obs["instance_id"] = adata.obs_names.astype(int)
+        del adata.uns[TableModel.ATTRS_KEY]
+        table = TableModel.parse(adata, region="raccoon_labels", region_key="region", instance_key="instance_id")
+
+        return SpatialData(
+            images={"raccoon_image": image},
+            labels={"raccoon_labels": labels},
+            points={"raccoon_points": points},
+            shapes={"raccoon_shapes": shapes},
+            tables=table,
+        )
+
+    def _create_raccoon_image(
+        self, transformations: dict[str, Any], length: int, n_channels: int
+    ) -> DataArray:
+        """Create a simple raccoon face pattern."""
+        # Create a basic raccoon face pattern with dark mask and light face
+        y, x = np.ogrid[:length, :length]
+        mask = ((x - length/2)**2 + (y - length/2)**2) < (length/3)**2  # face circle
+        eye_mask = ((x - length/3)**2 + (y - length/3)**2) < (length/10)**2  # left eye
+        eye_mask |= ((x - 2*length/3)**2 + (y - length/3)**2) < (length/10)**2  # right eye
+        
+        # Create RGB channels
+        r = np.zeros((length, length))
+        g = np.zeros((length, length))
+        b = np.zeros((length, length))
+        
+        # Face (light gray)
+        r[mask] = 0.8
+        g[mask] = 0.8
+        b[mask] = 0.8
+        
+        # Eyes (black)
+        r[eye_mask] = 0
+        g[eye_mask] = 0
+        b[eye_mask] = 0
+        
+        # Nose area (dark triangle)
+        nose_mask = (y > length/2) & (abs(x - length/2) < (length/6 - (y - length/2)/2))
+        r[nose_mask] = 0.2
+        g[nose_mask] = 0.2
+        b[nose_mask] = 0.2
+        
+        image = np.stack([r, g, b], axis=0)
+        return Image2DModel.parse(image, transformations=transformations, dims=["c", "y", "x"])
+
+    def _create_raccoon_labels(self, transformations: dict[str, Any], length: int) -> DataArray:
+        """Create segmentation labels for raccoon features."""
+        y, x = np.ogrid[:length, :length]
+        labels = np.zeros((length, length), dtype=np.int16)
+        
+        # Face (label 1)
+        face_mask = ((x - length/2)**2 + (y - length/2)**2) < (length/3)**2
+        labels[face_mask] = 1
+        
+        # Eyes (labels 2 and 3)
+        left_eye = ((x - length/3)**2 + (y - length/3)**2) < (length/10)**2
+        right_eye = ((x - 2*length/3)**2 + (y - length/3)**2) < (length/10)**2
+        labels[left_eye] = 2
+        labels[right_eye] = 3
+        
+        # Nose (label 4)
+        nose_mask = (y > length/2) & (abs(x - length/2) < (length/6 - (y - length/2)/2))
+        labels[nose_mask] = 4
+        
+        return Labels2DModel.parse(labels, transformations=transformations, dims=["y", "x"])
+
+    def _create_raccoon_points(
+        self, transformations: dict[str, Any], length: int, n_points: int
+    ) -> DaskDataFrame:
+        """Create points representing raccoon whiskers."""
+        rng = default_rng(42)
+        
+        # Create whisker points around the nose area
+        nose_y = length * 0.6
+        nose_x = length / 2
+        whisker_length = length / 3
+        
+        # Generate points along whisker lines
+        points = []
+        for angle in np.linspace(-np.pi/4, np.pi/4, n_points//2):
+            x = nose_x + np.cos(angle) * whisker_length * rng.random()
+            y = nose_y + np.sin(angle) * whisker_length * rng.random()
+            points.append([x, y])
+        
+        # Add some random points around the face
+        for _ in range(n_points - len(points)):
+            angle = rng.uniform(0, 2*np.pi)
+            radius = rng.uniform(length/4, length/3)
+            x = nose_x + np.cos(angle) * radius
+            y = nose_y + np.sin(angle) * radius - length/6
+            points.append([x, y])
+            
+        arr = np.array(points, dtype=np.float64)
+        annotation = pd.DataFrame({
+            "genes": ["whisker"] * len(arr),
+            "instance_id": np.arange(len(arr)),
+        })
+        return PointsModel.parse(
+            arr, transformations=transformations, 
+            annotation=annotation, feature_key="genes", instance_key="instance_id"
+        )
+
+    def _create_raccoon_shapes(
+        self, transformations: dict[str, Any], length: int, n_shapes: int
+    ) -> GeoDataFrame:
+        """Create shapes representing raccoon features."""
+        # Create eyes and nose as shapes
+        shapes = []
+        
+        # Left eye
+        eye1 = Point(length/3, length/3).buffer(length/10)
+        shapes.append(eye1)
+        
+        # Right eye
+        eye2 = Point(2*length/3, length/3).buffer(length/10)
+        shapes.append(eye2)
+        
+        # Nose (triangle)
+        nose_y = length * 0.6
+        nose_x = length / 2
+        nose_width = length / 6
+        nose = Polygon([
+            (nose_x, nose_y),
+            (nose_x - nose_width/2, nose_y + nose_width),
+            (nose_x + nose_width/2, nose_y + nose_width)
+        ])
+        shapes.append(nose)
+        
+        # Add additional shapes if needed
+        for i in range(n_shapes - 3):
+            y = length * 0.7 + i * length/10
+            x = length/2 + (i % 2) * length/10 - length/20
+            shapes.append(Point(x, y).buffer(length/20))
+            
+        return ShapesModel.parse(
+            GeoDataFrame({"geometry": shapes}), 
+            transformations=transformations
+        )
 
 
 class BlobsDataset:
