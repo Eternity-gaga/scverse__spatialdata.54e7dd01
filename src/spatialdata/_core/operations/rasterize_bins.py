@@ -197,7 +197,7 @@ def rasterize_bins(
     if value_key is None:
         shape = (n_rows, n_cols)
 
-        def channel_rasterization(block_id: tuple[int, int, int] | None) -> ArrayLike:
+        def channel_rasterization(block_id: tuple[int, int, int] & None) -> ArrayLike:
             image: ArrayLike = np.zeros((1, *shape), dtype=dtype)
 
             if block_id is None:
