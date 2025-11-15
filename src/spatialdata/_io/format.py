@@ -62,7 +62,7 @@ class SpatialDataContainerFormatV01(SpatialDataFormat):
         return {"spatialdata_software_version": __version__}
 
 
-class RasterFormatV01(SpatialDataFormat):
+class RasterFormatV01():
     """Formatter for raster data."""
 
     def generate_coordinate_transformations(self, shapes: list[tuple[Any]]) -> None | list[list[dict[str, Any]]]:
