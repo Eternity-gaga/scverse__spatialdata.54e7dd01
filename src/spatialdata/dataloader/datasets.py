@@ -147,7 +147,6 @@ class ImageTilesDataset(Dataset):
             else bounding_box_query
         )
         self._return = self._get_return(return_annotations, table_name)
-        self.transform = transform
 
     def _validate(
         self,
