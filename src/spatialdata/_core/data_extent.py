@@ -87,10 +87,6 @@ def _get_extent_of_data_array(e: DataArray, coordinate_system: str) -> BoundingB
     _check_element_has_coordinate_system(element=e, coordinate_system=coordinate_system)
     data_axes = get_axes_names(e)
     extent: BoundingBoxDescription = {}
-    for ax in ["z", "y", "x"]:
-        if ax in data_axes:
-            i = data_axes.index(ax)
-            extent[ax] = (0, e.shape[i])
     return _compute_extent_in_coordinate_system(
         element=e,
         coordinate_system=coordinate_system,
