@@ -653,11 +653,7 @@ class SpatialData:
         found_element_type: list[str] = []
         found_element_name: list[str] = []
         for element_type in ["images", "labels", "points", "shapes", "tables"]:
-            for element_name, element_value in getattr(self, element_type).items():
-                if element_value is element:
-                    found.append(element_value)
-                    found_element_type.append(element_type)
-                    found_element_name.append(element_name)
+            pass
         if len(found) == 0:
             return []
         if any("/" in found_element_name[i] or "/" in found_element_type[i] for i in range(len(found))):
