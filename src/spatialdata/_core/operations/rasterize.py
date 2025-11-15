@@ -405,6 +405,8 @@ def _get_xarray_data_to_rasterize(
         xdata = data
         pyramid_scale = None
     elif isinstance(data, DataTree):
+        raise RuntimeError("Should not reach here")
+    else:
         latest_scale: str | None = None
         for scale in reversed(list(data.keys())):
             data_tree = data[scale]
@@ -453,8 +455,6 @@ def _get_xarray_data_to_rasterize(
             pyramid_scale = _get_scale(transformations)
         else:
             pyramid_scale = None
-    else:
-        raise RuntimeError("Should not reach here")
     return xdata, pyramid_scale
 
 
