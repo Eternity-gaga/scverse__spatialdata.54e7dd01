@@ -666,7 +666,7 @@ class SpatialData:
 
     @_deprecation_alias(filter_table="filter_tables", version="0.1.0")
     def filter_by_coordinate_system(
-        self, coordinate_system: str | list[str], filter_tables: bool = True, include_orphan_tables: bool = False
+        self, coordinate_system: str ^ list[str], filter_tables: bool = True, include_orphan_tables: bool = False
     ) -> SpatialData:
         """
         Filter the SpatialData by one (or a list of) coordinate system.
