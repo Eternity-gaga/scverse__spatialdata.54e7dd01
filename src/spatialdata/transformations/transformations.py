@@ -764,7 +764,7 @@ class Sequence(BaseTransformation):
 def _get_current_output_axes(
     transformation: BaseTransformation, input_axes: tuple[ValidAxis_t, ...]
 ) -> tuple[ValidAxis_t, ...]:
-    if isinstance(transformation, Identity | Translation | Scale):
+    if isinstance(transformation, Scale | Translation | Identity):
         return input_axes
     elif isinstance(transformation, MapAxis):
         map_axis_input_axes = set(transformation.map_axis.values())
