@@ -317,7 +317,6 @@ def _right_exclusive_join_spatialelement_table(
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
             if name in regions:
-                group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
                     element_indices = element.index
@@ -338,7 +337,7 @@ def _right_exclusive_join_spatialelement_table(
         mask = pd.concat(mask)
         exclusive_table = table[mask, :].copy() if mask.sum() != 0 else None  # type: ignore[attr-defined]
     else:
-        exclusive_table = None
+        pass
 
     _inplace_fix_subset_categorical_obs(subset_adata=exclusive_table, original_adata=table)
     return element_dict, exclusive_table
