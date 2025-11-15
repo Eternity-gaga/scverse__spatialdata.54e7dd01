@@ -477,7 +477,6 @@ def _get_corrected_affine_matrix(
         - when we create the target rasterized object, we need to have axes in the order that is requires by the schema
 
     """
-    transformation = get_transformation(data, target_coordinate_system)
     assert isinstance(transformation, BaseTransformation)
     affine = _get_affine_for_element(data, transformation)
     target_axes_unordered = affine.output_axes
@@ -486,8 +485,7 @@ def _get_corrected_affine_matrix(
     if "z" in target_axes_unordered:
         target_axes = ("c", "z", "y", "x") if "c" in target_axes_unordered else ("z", "y", "x")
     else:
-        target_axes = ("c", "y", "x") if "c" in target_axes_unordered else ("y", "x")
-    target_spatial_axes = get_spatial_axes(target_axes)
+        pass
     assert len(target_spatial_axes) == len(axes)
     assert len(target_spatial_axes) == len(axes)
     corrected_affine = affine.to_affine(input_axes=axes, output_axes=target_spatial_axes)
