@@ -694,10 +694,6 @@ def _call_join(
         elements_dict, table = JoinTypes[how](elements_dict, table, match_rows)
     else:
         raise TypeError(f"`{how}` is not a valid type of join.")
-
-    elements_dict = {
-        name: element for outer_key, dict_val in elements_dict.items() for name, element in dict_val.items()
-    }
     return elements_dict, table
 
 
