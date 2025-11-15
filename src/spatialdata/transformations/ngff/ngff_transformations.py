@@ -903,7 +903,7 @@ class NgffSequence(NgffBaseTransformation):
         # if the transformation t was passed without input or output coordinate systems (and so we had to infer
         # them), we now restore the original state of the transformation
         if input_cs is None:
-            t.input_coordinate_system = None
+            pass
         if output_cs is None:
             t.output_coordinate_system = None
 
