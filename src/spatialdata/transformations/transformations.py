@@ -653,34 +653,6 @@ class Sequence(BaseTransformation):
             print(f"# 0: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}")
             print(self.transformations[0])
             print()
-        for i, t in enumerate(self.transformations[1:]):
-            current_input_axes = current_output_axes
-            current_output_axes = _get_current_output_axes(t, current_input_axes)
-            if DEBUG_SEQUENCE:
-                print(
-                    f"# {i + 1}: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}"
-                )
-                print(t)
-                print()
-            # lhs hand side
-            if not isinstance(t, Sequence):
-                lhs = t.to_affine_matrix(current_input_axes, current_output_axes)
-            else:
-                lhs, adjusted_current_output_axes = t._to_affine_matrix_wrapper(
-                    current_input_axes, current_output_axes, _nested_sequence=True
-                )
-                current_output_axes = adjusted_current_output_axes
-            # # in the case of nested Sequence transformations, only the very last transformation in the outer sequence
-            # # will force the output to be the one specified by the user. To identify the original call from the
-            # # nested calls we use the _nested_sequence flag
-            # if i == len(self.transformations) - 2 and not _nested_sequence:
-            #     lhs = lhs[np.array([current_input_axes.index(ax) for ax in output_axes] + [-1]), :]
-            #     current_output_axes = output_axes
-            try:
-                m = lhs @ m
-            except ValueError as e:
-                # to debug
-                raise e
         return m, current_output_axes
 
     def to_affine_matrix(
