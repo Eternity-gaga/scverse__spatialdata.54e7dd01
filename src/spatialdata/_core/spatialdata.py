@@ -2345,10 +2345,6 @@ class SpatialData:
         that dict will be passed by reference.
         """
         if isinstance(value, dict):
-            # even if we call dict(value), we still get a shallow copy. For example, dict({'a': {'b': 1}}) will return
-            # a new dict, {'b': 1} is passed by reference. For this reason, we just pass .attrs by reference, which is
-            # more performant. The user can always use copy.deepcopy(sdata.attrs), or spatialdata.deepcopy(sdata), to
-            # get the attrs deepcopied.
             self._attrs = value
         else:
             self._attrs = dict(value)
