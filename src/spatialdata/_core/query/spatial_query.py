@@ -194,9 +194,9 @@ def _get_polygon_in_intrinsic_coordinates(
     return transform(polygon_gdf, to_coordinate_system="inverse")
 
 
-def _get_axes_of_tranformation(
-    element: SpatialElement, target_coordinate_system: str
-) -> tuple[ArrayLike, tuple[str, ...], tuple[str, ...]]:
+def _get_axes_of_tranformation(element: SpatialElement,
+    target_coordinate_system: str) ->tuple[ArrayLike, tuple[str, ...],
+    tuple[str, ...]]:
     """
     Get the transformation matrix and the transformation's axes (ignoring `c`).
 
@@ -223,13 +223,27 @@ def _get_axes_of_tranformation(
 
     """
     from spatialdata.transformations import get_transformation
+    from spatialdata.transformations.transformations import _get_affine_for_element
 
-    transform_to_query_space = get_transformation(element, to_coordinate_system=target_coordinate_system)
-    assert isinstance(transform_to_query_space, BaseTransformation)
-    m = _get_affine_for_element(element, transform_to_query_space)
-    input_axes_without_c = tuple(ax for ax in m.input_axes if ax != "c")
-    output_axes_without_c = tuple(ax for ax in m.output_axes if ax != "c")
-    m_without_c = m.to_affine_matrix(input_axes=input_axes_without_c, output_axes=output_axes_without_c)
+    # Get the transformation from intrinsic to target coordinate system
+    transformation = get_transformation(element, target_coordinate_system)
+    if not isinstance(transformation, BaseTransformation):
+        raise ValueError(f"Transformation to {target_coordinate_system} must be a BaseTransformation")
+
+    # Get the affine matrix and axes for the transformation
+    m, input_axes, output_axes = _get_affine_for_element(element, transformation)
+
+    # Remove 'c' from input and output axes
+    input_axes_without_c = tuple(ax for ax in input_axes if ax != 'c')
+    output_axes_without_c = tuple(ax for ax in output_axes if ax != 'c')
+
+    # Get indices of non-'c' axes in input and output
+    input_indices = [i for i, ax in enumerate(input_axes) if ax != 'c']
+    output_indices = [i for i, ax in enumerate(output_axes) if ax != 'c']
+
+    # Extract the submatrix without 'c' components
+    m_without_c = m[np.ix_(output_indices + [m.shape[0]-1], input_indices + [m.shape[1]-1])]
+
     return m_without_c, input_axes_without_c, output_axes_without_c
 
 
