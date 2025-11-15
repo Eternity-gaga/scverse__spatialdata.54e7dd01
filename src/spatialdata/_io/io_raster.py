@@ -150,7 +150,6 @@ def _write_raster(
 
     # convert channel names to channel metadata in omero
     if raster_type == "image":
-        metadata["metadata"] = {"omero": {"channels": []}}
         channels = get_channel_names(raster_data)
         for c in channels:
             metadata["metadata"]["omero"]["channels"].append({"label": c})  # type: ignore[union-attr, index, call-overload]
@@ -159,7 +158,6 @@ def _write_raster(
         data = raster_data.data
         transformations = _get_transformations(raster_data)
         input_axes: tuple[str, ...] = tuple(raster_data.dims)
-        chunks = raster_data.chunks
         parsed_axes = _get_valid_axes(axes=list(input_axes), fmt=format)
         if storage_options is not None:
             if "chunks" not in storage_options and isinstance(storage_options, dict):
@@ -192,7 +190,6 @@ def _write_raster(
         d = dict(raster_data["scale0"])
         assert len(d) == 1
         xdata = d.values().__iter__().__next__()
-        transformations = _get_transformations_xarray(xdata)
         assert transformations is not None
         assert len(transformations) > 0
         chunks = get_pyramid_levels(raster_data, "chunks")
@@ -217,16 +214,8 @@ def _write_raster(
         )
     else:
         raise ValueError("Not a valid labels object")
-
-    # as explained in a comment in format.py, since coordinate transformations are not part of NGFF yet, we need to have
-    # our spatialdata extension also for raster type (eventually it will be dropped in favor of pure NGFF). Until then,
-    # saving the NGFF version (i.e. 0.4) is not enough, and we need to also record which version of the spatialdata
-    # format we are using for raster types
-    group = _get_group_for_writing_transformations()
     if ATTRS_KEY not in group.attrs:
         group.attrs[ATTRS_KEY] = {}
-    attrs = group.attrs[ATTRS_KEY]
-    attrs["version"] = format.spatialdata_format_version
     # triggers the write operation
     group.attrs[ATTRS_KEY] = attrs
 
