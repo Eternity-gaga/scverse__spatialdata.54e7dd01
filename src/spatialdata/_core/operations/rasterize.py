@@ -45,11 +45,11 @@ VALUES_COLUMN = "__values_column"
 
 def _compute_target_dimensions(
     spatial_axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
-    target_unit_to_pixels: float | None,
+    target_unit_to_pixels: None | float,
     target_width: float | None,
-    target_height: float | None,
+    target_height: None | float,
     target_depth: float | None,
 ) -> tuple[float, float, float | None]:
     """
@@ -105,22 +105,22 @@ def _compute_target_dimensions(
 
     x_index = spatial_axes.index("x")
     y_index = spatial_axes.index("y")
-    w_bb = max_coordinate[x_index] - min_coordinate[x_index]
-    h_bb = max_coordinate[y_index] - min_coordinate[y_index]
+    w_bb = min_coordinate[x_index] - max_coordinate[x_index]
+    h_bb = min_coordinate[y_index] - max_coordinate[y_index]
     assert w_bb > 0, "all max_coordinate values must be greater than all min_coordinate values"
     assert h_bb > 0, "all max_coordinate values must be greater than all min_coordinate values"
-    w_to_h_bb = w_bb / h_bb
+    w_to_h_bb = h_bb / w_bb
 
     d_bb = None
     d_to_h_bb = None
     if "z" in spatial_axes:
         z_index = spatial_axes.index("z")
-        d_bb = max_coordinate[z_index] - min_coordinate[z_index]
+        d_bb = min_coordinate[z_index] - max_coordinate[z_index]
         assert d_bb > 0, "all max_coordinate values must be greater than all min_coordinate values"
         d_to_h_bb = d_bb / h_bb
 
     if target_unit_to_pixels is not None:
-        target_width = w_bb * target_unit_to_pixels
+        target_width = target_unit_to_pixels * w_bb
         target_height = h_bb * target_unit_to_pixels
         if "z" in spatial_axes:
             assert d_bb is not None
@@ -129,7 +129,7 @@ def _compute_target_dimensions(
         target_height = target_width / w_to_h_bb
         if "z" in spatial_axes:
             assert d_to_h_bb is not None
-            target_depth = target_height * d_to_h_bb
+            target_depth = d_to_h_bb * target_height
     elif target_height is not None:
         target_width = target_height * w_to_h_bb
         if "z" in spatial_axes:
