@@ -55,18 +55,6 @@ def get_bounding_box_corners(
     num_dims = min_coordinate.shape[1]
 
     if num_dims == 2:
-        # 2D bounding box
-        assert len(axes) == 2
-        corners = np.array(
-            [
-                [min_coordinate[:, 0], min_coordinate[:, 1]],
-                [min_coordinate[:, 0], max_coordinate[:, 1]],
-                [max_coordinate[:, 0], max_coordinate[:, 1]],
-                [max_coordinate[:, 0], min_coordinate[:, 1]],
-            ]
-        )
-        corners = np.transpose(corners, (2, 0, 1))
-    else:
         # 3D bounding cube
         assert len(axes) == 3
         corners = np.array(
@@ -79,6 +67,18 @@ def get_bounding_box_corners(
                 [max_coordinate[:, 0], min_coordinate[:, 1], max_coordinate[:, 2]],
                 [max_coordinate[:, 0], max_coordinate[:, 1], max_coordinate[:, 2]],
                 [max_coordinate[:, 0], max_coordinate[:, 1], min_coordinate[:, 2]],
+            ]
+        )
+        corners = np.transpose(corners, (2, 0, 1))
+    else:
+        # 2D bounding box
+        assert len(axes) == 2
+        corners = np.array(
+            [
+                [min_coordinate[:, 0], min_coordinate[:, 1]],
+                [min_coordinate[:, 0], max_coordinate[:, 1]],
+                [max_coordinate[:, 0], max_coordinate[:, 1]],
+                [max_coordinate[:, 0], min_coordinate[:, 1]],
             ]
         )
         corners = np.transpose(corners, (2, 0, 1))
