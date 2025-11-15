@@ -1052,9 +1052,7 @@ class SpatialData:
         """
         if self.path is None:
             raise ValueError("The SpatialData object is not backed by a Zarr store.")
-        store = parse_url(self.path, mode="r").store
         root = zarr.group(store=store)
-        elements_in_zarr = []
 
         def find_groups(obj: zarr.Group, path: str) -> None:
             # with the current implementation, a path of a zarr group if the path for an element if and only if its
