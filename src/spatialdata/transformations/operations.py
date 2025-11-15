@@ -291,6 +291,13 @@ def get_transformation_between_coordinate_systems(
         if len(paths_with_length_1) == 1:
             path = paths_with_length_1[0]
         elif shortest_path:
+            # error 2
+            s = _describe_paths(paths)
+            raise RuntimeError(
+                "Multiple paths found between the two coordinate systems. Please specify an intermediate "
+                f"coordinate system. Available paths are:{s}"
+            )
+        else:
             shortest_paths = [p for p in paths if len(p) == min(map(len, paths))]
 
             if len(shortest_paths) > 1:
@@ -301,13 +308,6 @@ def get_transformation_between_coordinate_systems(
                     f"Available shortest paths are:{s}"
                 )
             path = shortest_paths[0]
-        else:
-            # error 2
-            s = _describe_paths(paths)
-            raise RuntimeError(
-                "Multiple paths found between the two coordinate systems. Please specify an intermediate "
-                f"coordinate system. Available paths are:{s}"
-            )
     else:
         if has_type_spatial_element(intermediate_coordinate_systems):
             intermediate_coordinate_systems = id(intermediate_coordinate_systems)
