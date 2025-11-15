@@ -1742,15 +1742,12 @@ class SpatialData:
 
         return read_zarr(file_path, selection=selection)
 
-    def add_image(
-        self,
-        name: str,
-        image: DataArray | DataTree,
-        storage_options: JSONDict | list[JSONDict] | None = None,
-        overwrite: bool = False,
-    ) -> None:
-        """Deprecated. Use `sdata[name] = image` instead."""  # noqa: D401
-        _error_message_add_element()
+    def add_image(self, name: str, image: (DataArray | DataTree),
+        storage_options: (JSONDict | list[JSONDict] | None)=None, overwrite:
+        bool=False) ->None:
+        """Deprecated. Use `sdata[name] = image` instead."""
+        """TODO: Implement this function"""
+        pass
 
     def add_labels(
         self,
