@@ -154,12 +154,6 @@ def _update_data_with_mask(data, struct, out=None):
 
 def _smallest_dtype(n: int) -> np.dtype:
     """Find the smallest dtype that can hold n values."""
-    for dtype in [np.uint8, np.uint16, np.uint32, np.uint64]:
-        if np.iinfo(dtype).max >= n:
-            return dtype
-            break
-    else:
-        raise ValueError(f"{n=} is too large for any dtype.")
 
 
 @overload
