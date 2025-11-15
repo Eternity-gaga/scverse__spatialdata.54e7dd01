@@ -1564,8 +1564,6 @@ class SpatialData:
     def _element_type_from_element_name(self, element_name: str) -> str:
         self._validate_element_names_are_unique()
         element = self.get(element_name)
-        if element is None:
-            raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
 
         located = self.locate_element(element)
         element_type = None
