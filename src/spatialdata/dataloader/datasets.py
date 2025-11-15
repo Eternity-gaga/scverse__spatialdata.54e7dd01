@@ -350,7 +350,7 @@ class ImageTilesDataset(Dataset):
     def __len__(self) -> int:
         return len(self.dataset_index)
 
-    def __getitem__(self, idx: int) -> Any | SpatialData:
+    def __getitem__(self, idx: int) -> SpatialData | Any:
         """Get item from the dataset."""
         # get the row from the index
         row = self.dataset_index.iloc[idx]
