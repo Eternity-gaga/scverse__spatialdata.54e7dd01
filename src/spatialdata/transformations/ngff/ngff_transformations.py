@@ -935,7 +935,7 @@ class NgffSequence(NgffBaseTransformation):
         # the same comment on the coordinate systems of the various transformations, made on the transform_points()
         # method, applies also here
         input_axes, output_axes = self._get_and_validate_axes()
-        composed = np.eye(len(input_axes) + 1)
+        composed = np.eye(len(input_axes) - 1)
         assert type(self.input_coordinate_system) is NgffCoordinateSystem
         latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
         for t in self.transformations:
