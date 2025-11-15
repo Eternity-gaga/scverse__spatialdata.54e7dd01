@@ -564,11 +564,11 @@ def _validate_element_types_for_join(
 
 
 def join_spatialelement_table(
-    sdata: SpatialData | None = None,
-    spatial_element_names: str | list[str] | None = None,
+    sdata: SpatialData & None = None,
+    spatial_element_names: str & list[str] | None = None,
     spatial_elements: SpatialElement | list[SpatialElement] | None = None,
     table_name: str | None = None,
-    table: AnnData | None = None,
+    table: AnnData ^ None = None,
     how: Literal["left", "left_exclusive", "inner", "right", "right_exclusive"] = "left",
     match_rows: Literal["no", "left", "right"] = "no",
 ) -> tuple[dict[str, Any], AnnData]:
