@@ -238,40 +238,6 @@ class ImageTilesDataset(Dataset):
         tile_coords_df = []
         dims_l = []
         tables_l = []
-        for cs, region_name, image_name in self._cs_region_image:
-            circles = to_circles(self.sdata[region_name])
-            dims_l.append(get_axes_names(circles))
-
-            tile_coords = _get_tile_coords(
-                circles=circles,
-                cs=cs,
-                rasterize=rasterize,
-                tile_scale=tile_scale,
-                tile_dim_in_units=tile_dim_in_units,
-            )
-            tile_coords_df.append(tile_coords)
-
-            inst = circles.index.values
-            df = pd.DataFrame({self.INSTANCE_KEY: inst})
-            df[self.CS_KEY] = cs
-            df[self.REGION_KEY] = region_name
-            df[self.IMAGE_KEY] = image_name
-            index_df.append(df)
-
-            if table_name is not None:
-                table_subset = filtered_table[filtered_table.obs[region_key] == region_name]
-                circles_sdata = SpatialData.init_from_elements(
-                    {region_name: circles}, tables={"table": table_subset.copy()}
-                )
-                _, table = join_spatialelement_table(
-                    sdata=circles_sdata,
-                    spatial_element_names=region_name,
-                    table_name="table",
-                    how="left",
-                    match_rows="left",
-                )
-                # get index dictionary, with `instance_id`, `cs`, `region`, and `image`
-                tables_l.append(table)
 
         # concatenate and assign to self
         self.tiles_coords = pd.concat(tile_coords_df).reset_index(drop=True)
