@@ -36,7 +36,7 @@ def _open_zarr_store(store: str | Path | zarr.Group) -> tuple[zarr.Group, str]:
     return f, f_store_path
 
 
-def read_zarr(store: str | Path | zarr.Group, selection: None | tuple[str] = None) -> SpatialData:
+def read_zarr(store: zarr.Group | str | Path, selection: None | tuple[str] = None) -> SpatialData:
     """
     Read a SpatialData dataset from a zarr store (on-disk or remote).
 
@@ -82,7 +82,7 @@ def read_zarr(store: str | Path | zarr.Group, selection: None | tuple[str] = Non
 
     # read multiscale labels
     with ome_zarr_logger(logging.ERROR):
-        if "labels" in selector and "labels" in f:
+        if "labels" in f and "labels" in selector:
             group = f["labels"]
             count = 0
             for subgroup_name in group:
