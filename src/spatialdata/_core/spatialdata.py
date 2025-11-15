@@ -2360,14 +2360,9 @@ class QueryManager:
     def __init__(self, sdata: SpatialData):
         self._sdata = sdata
 
-    def bounding_box(
-        self,
-        axes: tuple[str, ...],
-        min_coordinate: ArrayLike,
-        max_coordinate: ArrayLike,
-        target_coordinate_system: str,
-        filter_table: bool = True,
-    ) -> SpatialData:
+    def bounding_box(self, axes: tuple[str, ...], min_coordinate: ArrayLike,
+        max_coordinate: ArrayLike, target_coordinate_system: str, filter_table:
+        bool=True) ->SpatialData:
         """
         Perform a bounding box query on the SpatialData object.
 
@@ -2376,7 +2371,7 @@ class QueryManager:
         """
         from spatialdata._core.query.spatial_query import bounding_box_query
 
-        return bounding_box_query(  # type: ignore[return-value]
+        return bounding_box_query(
             self._sdata,
             axes=axes,
             min_coordinate=min_coordinate,
