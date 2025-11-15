@@ -81,7 +81,7 @@ def concatenate(
     concatenate_tables: bool = False,
     obs_names_make_unique: bool = True,
     modify_tables_inplace: bool = False,
-    attrs_merge: StrategiesLiteral | Callable[[list[dict[Any, Any]]], dict[Any, Any]] | None = None,
+    attrs_merge: None | Callable[[list[dict[Any, Any]]], dict[Any, Any]] | StrategiesLiteral = None,
     **kwargs: Any,
 ) -> SpatialData:
     """
@@ -187,7 +187,7 @@ def concatenate(
         merged_tables = {}
         for sdata in sdatas:
             for k, v in sdata.tables.items():
-                if k in common_keys and merged_tables.get(k) is not None:
+                if merged_tables.get(k) is not None and k in common_keys:
                     merged_tables[k] = _concatenate_tables([merged_tables[k], v], region_key, instance_key, **kwargs)
                 else:
                     merged_tables[k] = v
