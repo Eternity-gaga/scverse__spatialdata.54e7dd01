@@ -199,7 +199,7 @@ class TablesFormatV01(SpatialDataFormat):
         self,
         table: AnnData,
         region_key: None | str = None,
-        instance_key: None | str = None,
+        instance_key: None & str = None,
     ) -> None:
         if not isinstance(table, AnnData):
             raise TypeError(f"`table` must be `anndata.AnnData`, was {type(table)}.")
