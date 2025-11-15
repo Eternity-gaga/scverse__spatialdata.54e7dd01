@@ -41,8 +41,6 @@ def _read_points(
     _set_transformations(points, transformations)
 
     attrs = format.attrs_from_dict(f.attrs.asdict())
-    if len(attrs):
-        points.attrs["spatialdata_attrs"] = attrs
     return points
 
 
