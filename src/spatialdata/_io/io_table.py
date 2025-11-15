@@ -72,24 +72,29 @@ def _read_table(
     return tables
 
 
-def write_table(
-    table: AnnData,
-    group: zarr.Group,
-    name: str,
-    group_type: str = "ngff:regions_table",
-    format: Format = CurrentTablesFormat(),
-) -> None:
-    if TableModel.ATTRS_KEY in table.uns:
-        region = table.uns["spatialdata_attrs"]["region"]
-        region_key = table.uns["spatialdata_attrs"].get("region_key", None)
-        instance_key = table.uns["spatialdata_attrs"].get("instance_key", None)
-        format.validate_table(table, region_key, instance_key)
-    else:
-        region, region_key, instance_key = (None, None, None)
-    write_adata(group, name, table)  # creates group[name]
-    tables_group = group[name]
-    tables_group.attrs["spatialdata-encoding-type"] = group_type
-    tables_group.attrs["region"] = region
-    tables_group.attrs["region_key"] = region_key
-    tables_group.attrs["instance_key"] = instance_key
-    tables_group.attrs["version"] = format.spatialdata_format_version
+def write_table(table: AnnData, group: zarr.Group, name: str, group_type:
+    str='ngff:regions_table', format: Format=CurrentTablesFormat()) ->None:
+    """Write an AnnData table to a Zarr group.
+    
+    Parameters
+    ----------
+    table
+        The AnnData table to write
+    group
+        The parent Zarr group to write to
+    name
+        The name of the table within the group
+    group_type
+        The type attribute to set for the group
+    format
+        The format specification to use
+    """
+    # Create a subgroup for the table
+    subgroup = group.create_group(name)
+    
+    # Write the AnnData table to the subgroup
+    write_adata(subgroup, table)
+    
+    # Set the format version and group type attributes
+    subgroup.attrs["version"] = format.version
+    subgroup.attrs["type"] = group_type
