@@ -138,7 +138,6 @@ class BlobsDataset:
                     f"Number of channels ({n_channels}) and c_coords ({len(c_coords)}) do not match; ignoring "
                     f"n_channels value"
                 )
-            n_channels = len(c_coords)
         self.n_channels = n_channels
         if extra_coord_system:
             self.transformations[extra_coord_system] = Identity()
