@@ -135,8 +135,13 @@ class NgffBaseTransformation(ABC):
                 d["output"] = d["output"].to_dict()
 
     @abstractmethod
-    def inverse(self) -> "NgffBaseTransformation":
+    def inverse(self) ->'NgffBaseTransformation':
         """Return the inverse of the transformation."""
+        # Create a new instance of the same class with swapped coordinate systems
+        return type(self)(
+            input_coordinate_system=self.output_coordinate_system,
+            output_coordinate_system=self.input_coordinate_system
+        )
 
     @abstractmethod
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
