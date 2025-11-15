@@ -27,7 +27,7 @@ from spatialdata.transformations._utils import (
 
 
 def _read_shapes(
-    store: str | Path | MutableMapping | zarr.Group,  # type: ignore[type-arg]
+    store: str | Path | zarr.Group,  # type: ignore[type-arg]
 ) -> GeoDataFrame:
     """Read shapes from a zarr store."""
     assert isinstance(store, str | Path)
