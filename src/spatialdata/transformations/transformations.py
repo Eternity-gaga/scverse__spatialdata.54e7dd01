@@ -441,8 +441,16 @@ class Scale(BaseTransformation):
         self.axes = axes
         assert len(self.scale) == len(self.axes)
 
-    def inverse(self) -> BaseTransformation:
-        return Scale(1 / self.scale, self.axes)
+    def inverse(self) ->BaseTransformation:
+        """Compute the inverse of the scale transformation.
+    
+        Returns
+        -------
+        BaseTransformation
+            A new Scale transformation where each scale factor is the reciprocal of the original.
+        """
+        inverse_scale = 1.0 / self.scale
+        return Scale(inverse_scale, self.axes)
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
