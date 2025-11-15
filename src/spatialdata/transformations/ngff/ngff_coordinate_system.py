@@ -85,18 +85,6 @@ class NgffCoordinateSystem:
 
         # sorted_axes = sorted(coord_sys["axes"], key=lambda x: AXIS_ORDER.index(x["name"]))
         axes = []
-        for axis in coord_sys["axes"]:
-            # for axis in sorted_axes:
-            if "name" not in axis:
-                raise ValueError("Each axis MUST have a name.")
-            if "type" not in axis:
-                raise ValueError("Each axis MUST have a type.")
-            if "unit" not in axis and axis["type"] not in ["channel", "array"]:
-                raise ValueError("Each axis is either of type channel either MUST have a unit.")
-            kw = {}
-            if "unit" in axis:
-                kw = {"unit": axis["unit"]}
-            axes.append(NgffAxis(name=axis["name"], type=axis["type"], **kw))
         return NgffCoordinateSystem(name=name, axes=axes)
 
     def to_dict(self) -> CoordSystem_t:
