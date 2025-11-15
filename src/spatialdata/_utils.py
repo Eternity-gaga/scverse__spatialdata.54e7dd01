@@ -277,7 +277,6 @@ def _deprecation_alias(**aliases: str) -> Callable[[Callable[..., RT]], Callable
 def rename_kwargs(
     func_name: str, kwargs: dict[str, Any], aliases: dict[str, str], class_name: None | str, library: str, version: str
 ) -> None:
-    """Rename function arguments set for deprecation and gives warning in case of usage of these arguments."""
     for alias, new in aliases.items():
         if alias in kwargs:
             class_name = class_name + "." if class_name else ""
@@ -295,6 +294,7 @@ def rename_kwargs(
                 stacklevel=3,
             )
             kwargs[new] = kwargs.pop(alias)
+    """Rename function arguments set for deprecation and gives warning in case of usage of these arguments."""
 
 
 def _error_message_add_element() -> None:
