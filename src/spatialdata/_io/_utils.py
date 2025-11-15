@@ -278,39 +278,6 @@ def _search_for_backing_files_recursively(subgraph: Any, files: list[str]) -> No
         for v in subgraph:
             _search_for_backing_files_recursively(subgraph=v, files=files)
 
-    # cases where a backing file is found
-    if isinstance(subgraph, Mapping):
-        for k, v in subgraph.items():
-            name = None
-            if isinstance(k, Sequence) and not isinstance(k, str):
-                name = k[0]
-            elif isinstance(k, str):
-                name = k
-            if name is not None:
-                if name.startswith("original-from-zarr"):
-                    path = v.store.path
-                    files.append(os.path.realpath(path))
-                elif name.startswith("read-parquet") or name.startswith("read_parquet"):
-                    if hasattr(v, "creation_info"):
-                        # https://github.com/dask/dask/blob/ff2488aec44d641696e0b7aa41ed9e995c710705/dask/dataframe/io/parquet/core.py#L625
-                        t = v.creation_info["args"]
-                        if not isinstance(t, tuple) or len(t) != 1:
-                            raise ValueError(
-                                f"Unable to parse the parquet file from the dask subgraph {subgraph}. Please "
-                                f"report this bug."
-                            )
-                        parquet_file = t[0]
-                        files.append(os.path.realpath(parquet_file))
-                    elif isinstance(v, tuple) and len(v) > 1 and isinstance(v[1], dict) and "piece" in v[1]:
-                        # https://github.com/dask/dask/blob/ff2488aec44d641696e0b7aa41ed9e995c710705/dask/dataframe/io/parquet/core.py#L870
-                        parquet_file, check0, check1 = v[1]["piece"]
-                        if not parquet_file.endswith(".parquet") or check0 is not None or check1 is not None:
-                            raise ValueError(
-                                f"Unable to parse the parquet file from the dask subgraph {subgraph}. Please "
-                                f"report this bug."
-                            )
-                        files.append(os.path.realpath(parquet_file))
-
 
 def _backed_elements_contained_in_path(path: Path, object: SpatialData | SpatialElement | AnnData) -> list[bool]:
     """

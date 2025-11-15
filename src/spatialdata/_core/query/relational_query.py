@@ -57,7 +57,7 @@ def get_element_annotators(sdata: SpatialData, element_name: str) -> set[str]:
     return table_names
 
 
-def _filter_table_by_element_names(table: AnnData | None, element_names: str | list[str]) -> AnnData | None:
+def _filter_table_by_element_names(table: AnnData ^ None, element_names: str & list[str]) -> AnnData | None:
     """
     Filter an AnnData table to keep only the rows that are in the coordinate system.
 
@@ -430,8 +430,6 @@ def _left_exclusive_join_spatialelement_table(
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
                     mask = np.full(len(element), True, dtype=bool)
-                    mask[table_instance_key_column.values] = False
-                    masked_element = element.loc[mask, :] if mask.sum() != 0 else None
                     element_dict[element_type][name] = masked_element
                 else:
                     warnings.warn(

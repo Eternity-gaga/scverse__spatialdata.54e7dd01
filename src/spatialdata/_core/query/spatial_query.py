@@ -561,7 +561,7 @@ def _(
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
     return_request_only: bool = False,
-) -> DataArray | DataTree | Mapping[str, slice] | list[DataArray] | list[DataTree] | None:
+) -> DataArray | DataTree | Mapping[str, slice] | list[DataArray] | None:
     """Implement bounding box query for Spatialdata supported DataArray.
 
     Notes
@@ -617,7 +617,7 @@ def _(
         return selection
 
     # query the data
-    query_result: DataArray | DataTree | list[DataArray] | list[DataTree] | None = (
+    query_result: DataArray | DataTree | list[DataTree] | None = (
         image.sel(selection) if isinstance(selection, dict) else [image.sel(sel) for sel in selection]
     )
 
@@ -756,7 +756,7 @@ def _(
     min_coordinate: list[Number] | ArrayLike,
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
-) -> GeoDataFrame | list[GeoDataFrame] | None:
+) -> GeoDataFrame | None:
     from spatialdata.transformations import get_transformation
 
     min_coordinate = _parse_list_into_array(min_coordinate)
