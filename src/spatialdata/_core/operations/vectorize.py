@@ -67,16 +67,6 @@ def to_circles(
 def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
     assert len(kwargs) == 0
     model = get_model(element)
-    if model in (Image2DModel, Image3DModel):
-        raise RuntimeError("Cannot apply to_circles() to images.")
-    if model == Labels3DModel:
-        raise RuntimeError("to_circles() is not supported for 3D labels.")
-
-    # reduce to the single scale case
-    if isinstance(element, DataTree):
-        element_single_scale = element["scale0"].values().__iter__().__next__()
-    else:
-        element_single_scale = element
     shape = element_single_scale.shape
 
     # find the area of labels, estimate the radius from it; find the centroids

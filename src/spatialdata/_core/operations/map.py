@@ -19,19 +19,13 @@ from spatialdata.transformations import get_transformation
 __all__ = ["map_raster", "relabel_sequential"]
 
 
-def map_raster(
-    data: DataArray | DataTree,
-    func: Callable[[da.Array], da.Array],
-    func_kwargs: Mapping[str, Any] = MappingProxyType({}),
-    blockwise: bool = True,
-    depth: int | tuple[int, ...] | dict[int, int] | None = None,
-    chunks: tuple[tuple[int, ...], ...] | None = None,
-    c_coords: Iterable[int] | Iterable[str] | None = None,
-    dims: tuple[str, ...] | None = None,
-    transformations: dict[str, Any] | None = None,
-    relabel: bool = True,
-    **kwargs: Any,
-) -> DataArray:
+def map_raster(data: (DataArray | DataTree), func: Callable[[da.Array], da.
+    Array], func_kwargs: Mapping[str, Any]=MappingProxyType({}), blockwise:
+    bool=True, depth: (int | tuple[int, ...] | dict[int, int] | None)=None,
+    chunks: (tuple[tuple[int, ...], ...] | None)=None, c_coords: (Iterable[
+    int] | Iterable[str] | None)=None, dims: (tuple[str, ...] | None)=None,
+    transformations: (dict[str, Any] | None)=None, relabel: bool=True, **
+    kwargs: Any) ->DataArray:
     """
     Apply a callable to raster data.
 
@@ -89,71 +83,66 @@ def map_raster(
     -------
     The processed data as a :class:`xarray.DataArray`.
     """
-    if isinstance(data, DataArray):
-        arr = data.data
-    elif isinstance(data, DataTree):
-        arr = data["scale0"].values().__iter__().__next__().data
-    else:
-        raise ValueError("Only 'DataArray' and 'DataTree' are supported.")
-
-    dims = dims if dims is not None else get_axes_names(data)
-
-    if "c" not in dims and c_coords is not None:
-        raise ValueError(
-            "Channel coordinates `c_coords` can not be provided if output data consists of labels "
-            "('c' channel missing)."
-        )
-
-    kwargs = kwargs.copy()
-    kwargs["chunks"] = chunks
-
-    if not blockwise:
-        arr = func(arr, **func_kwargs)
-    else:
-        if depth is not None:
-            kwargs.setdefault("boundary", "reflect")
-
-            if not isinstance(depth, int) and len(depth) != arr.ndim:
-                raise ValueError(
-                    f"Depth {depth} is provided for {len(depth)} dimensions. "
-                    f"Please provide depth for {arr.ndim} dimensions."
-                )
-            kwargs["depth"] = coerce_depth(arr.ndim, depth)
-            map_func = da.map_overlap
+    if isinstance(data, DataTree):
+        data = data["scale0"].ds["image"]
+    
+    input_dims = get_axes_names(data)
+    input_model = get_raster_model_from_data_dims(input_dims)
+    
+    if dims is None:
+        dims = input_dims
+    output_model = get_raster_model_from_data_dims(dims)
+    
+    if c_coords is None and "c" in dims:
+        if "c" in input_dims:
+            c_coords = get_channel_names(data)
         else:
-            map_func = da.map_blocks
-
-        arr = map_func(func, arr, **func_kwargs, **kwargs)
-
-    if arr.ndim != len(dims):
-        raise ValueError(
-            f"The number of dimensions of the output data ({arr.ndim}) "
-            f"differs from the number of dimensions in 'dims' ({dims}). "
-            "Please provide correct output dimension via the 'dims' parameter."
-        )
-
-    if "c" in dims:
-        if c_coords is None:
-            c_coords = range(arr.shape[0]) if arr.shape[0] != len(get_channel_names(data)) else get_channel_names(data)
-    else:
-        c_coords = None
+            c_coords = range(data.shape[dims.index("c")])
+    
     if transformations is None:
-        d = get_transformation(data, get_all=True)
-        if TYPE_CHECKING:
-            assert isinstance(d, dict)
-        transformations = d
-
-    if "c" not in dims and relabel:
-        arr = _relabel(arr)
-
-    model_kwargs = {
-        "chunks": arr.chunksize,
-        "c_coords": c_coords,
-        "dims": dims,
-        "transformations": transformations,
-    }
-    model = get_raster_model_from_data_dims(dims)
-    return model.parse(arr, **model_kwargs)
+        transformations = get_transformation(data, None)
+    
+    data_array = data.data if isinstance(data, DataArray) else data
+    
+    if blockwise:
+        if depth is not None:
+            depth = coerce_depth(data_array.ndim, depth)
+            mapped = da.map_overlap(
+                func,
+                data_array,
+                depth=depth,
+                chunks=chunks,
+                **func_kwargs,
+                **kwargs
+            )
+        else:
+            mapped = da.map_blocks(
+                func,
+                data_array,
+                chunks=chunks,
+                **func_kwargs,
+                **kwargs
+            )
+        
+        if relabel and "c" in dims and np.issubdtype(mapped.dtype, np.integer):
+            mapped = _relabel(mapped)
+    else:
+        mapped = func(data_array, **func_kwargs)
+    
+    result = DataArray(
+        mapped,
+        dims=dims,
+        coords={d: data.coords[d] for d in dims if d in data.coords},
+        attrs=data.attrs.copy()
+    )
+    
+    if c_coords is not None and "c" in dims:
+        result.coords["c"] = c_coords
+    
+    if transformations is not None:
+        result.attrs["transform"] = transformations
+    
+    return result
 
 
 def _relabel(arr: da.Array) -> da.Array:
@@ -173,7 +162,7 @@ def _relabel(arr: da.Array) -> da.Array:
                 raise ValueError("num_blocks and block_id must have the same length")
             block_num = 0
             for i in range(len(num_blocks)):
-                multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
+                multiplier = reduce(operator.mul, num_blocks[i + 2 :], 1)
                 block_num += block_id[i] * multiplier
             return block_num
 
