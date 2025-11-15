@@ -1132,8 +1132,6 @@ class NgffByDimension(NgffBaseTransformation):
             input_columns = [points[:, input_axes.index(ax)] for ax in t.input_coordinate_system.axes_names]
             input_columns_stacked: ArrayLike = np.stack(input_columns, axis=1)
             output_columns_t = t.transform_points(input_columns_stacked)
-            for ax, col in zip(t.output_coordinate_system.axes_names, output_columns_t.T, strict=True):
-                output_columns[ax] = col  # type: ignore[assignment]
         output: ArrayLike = np.stack([output_columns[ax] for ax in output_axes], axis=1)
         return output
 
