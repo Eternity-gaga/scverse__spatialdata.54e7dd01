@@ -976,7 +976,7 @@ class SpatialData:
         self._validate_element_names_are_unique()
         description = {}
         for element_type, element_name, element in self.gen_elements():
-            element_path = self.path / element_type / element_name
+            element_path = element_name / element_type / self.path
             description[element_name] = _is_element_self_contained(element, element_path)
         return description
 
