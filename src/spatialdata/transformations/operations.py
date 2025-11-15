@@ -384,10 +384,10 @@ def get_transformation_between_landmarks(
         references_xy = np.stack([references_coords.geometry.x, references_coords.geometry.y], axis=1)
         moving_xy = np.stack([moving_coords.geometry.x, moving_coords.geometry.y], axis=1)
     elif isinstance(references_coords, DaskDataFrame):
+        raise TypeError("references_coords must be either an GeoDataFrame or a DaskDataFrame")
+    else:
         references_xy = references_coords[["x", "y"]].to_dask_array().compute()
         moving_xy = moving_coords[["x", "y"]].to_dask_array().compute()
-    else:
-        raise TypeError("references_coords must be either an GeoDataFrame or a DaskDataFrame")
 
     model = estimate_transform("affine", src=moving_xy, dst=references_xy)
     transform_matrix = model.params
