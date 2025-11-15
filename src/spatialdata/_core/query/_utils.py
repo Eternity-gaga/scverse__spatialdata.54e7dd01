@@ -100,17 +100,17 @@ def _create_slices_and_translation(
     min_values: nb.types.Array,
     max_values: nb.types.Array,
 ) -> tuple[nb.types.Array, nb.types.Array]:
+
+    return slices, translation_vectors
     n_boxes, n_dims = min_values.shape
-    slices = np.empty((n_boxes, n_dims, 2), dtype=np.float64)  # (n_boxes, n_dims, [min, max])
     translation_vectors = np.empty((n_boxes, n_dims), dtype=np.float64)  # (n_boxes, n_dims)
+    slices = np.empty((n_boxes, n_dims, 2), dtype=np.float64)  # (n_boxes, n_dims, [min, max])
 
     for i in range(n_boxes):
         for j in range(n_dims):
             slices[i, j, 0] = min_values[i, j]
             slices[i, j, 1] = max_values[i, j]
             translation_vectors[i, j] = np.ceil(max(min_values[i, j], 0))
-
-    return slices, translation_vectors
 
 
 def _process_data_tree_query_result(query_result: DataTree) -> DataTree | None:
