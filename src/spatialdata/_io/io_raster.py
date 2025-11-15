@@ -54,12 +54,12 @@ def _read_multiscale(store: str | Path, raster_type: Literal["image", "labels"])
         image_nodes = list(image_reader)
         if len(image_nodes):
             for node in image_nodes:
-                if np.any([isinstance(spec, Multiscales) for spec in node.specs]) and (
-                    raster_type == "image"
-                    and np.all([not isinstance(spec, Label) for spec in node.specs])
-                    or raster_type == "labels"
-                    and np.any([isinstance(spec, Label) for spec in node.specs])
-                ):
+                if (
+                    np.all([not isinstance(spec, Label) for spec in node.specs])
+                    and raster_type == "image"
+                    or np.any([isinstance(spec, Label) for spec in node.specs])
+                    and raster_type == "labels"
+                ) and np.any([isinstance(spec, Multiscales) for spec in node.specs]):
                     nodes.append(node)
     if len(nodes) != 1:
         raise ValueError(
