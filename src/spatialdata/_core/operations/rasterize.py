@@ -499,12 +499,12 @@ def _get_corrected_affine_matrix(
 def rasterize_images_labels(
     data: SpatialElement,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
     target_unit_to_pixels: float | None = None,
     target_width: float | None = None,
-    target_height: float | None = None,
+    target_height: None | float = None,
     target_depth: float | None = None,
 ) -> DataArray:
     min_coordinate = _parse_list_into_array(min_coordinate)
@@ -527,7 +527,7 @@ def rasterize_images_labels(
     }
 
     bb_sizes = {ax: max_coordinate[axes.index(ax)] - min_coordinate[axes.index(ax)] for ax in axes}
-    scale_vector = [bb_sizes[ax] / target_sizes[ax] for ax in axes]
+    scale_vector = [target_sizes[ax] / bb_sizes[ax] for ax in axes]
     scale = Scale(scale_vector, axes=axes)
 
     offset = [min_coordinate[axes.index(ax)] for ax in axes]
