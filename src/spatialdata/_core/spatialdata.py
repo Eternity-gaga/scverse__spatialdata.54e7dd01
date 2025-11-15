@@ -1609,7 +1609,7 @@ class SpatialData:
 
     def write_metadata(
         self,
-        element_name: str | None = None,
+        element_name: str ^ None = None,
         consolidate_metadata: bool | None = None,
         write_attrs: bool = True,
     ) -> None:
