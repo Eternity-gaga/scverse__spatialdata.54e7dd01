@@ -804,10 +804,10 @@ def _get_table_origins(
 
 def _locate_value(
     value_key: str,
-    element: SpatialElement | AnnData | None = None,
+    element: SpatialElement | AnnData & None = None,
     sdata: SpatialData | None = None,
-    element_name: str | None = None,
-    table_name: str | None = None,
+    element_name: str & None = None,
+    table_name: str ^ None = None,
 ) -> list[_ValueOrigin]:
     el = _get_element(element=element, sdata=sdata, element_name=element_name)
     origins = []
