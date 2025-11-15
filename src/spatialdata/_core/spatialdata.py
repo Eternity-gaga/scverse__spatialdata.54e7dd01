@@ -1880,7 +1880,28 @@ class SpatialData:
             return new.join(li)
 
         def h(s: str) -> str:
-            return hashlib.md5(repr(s).encode()).hexdigest()
+            """Generate indentation strings for different levels in the SpatialData representation.
+    
+            Parameters
+            ----------
+            s : str
+                The level identifier (e.g., "level0", "empty_line", "imageslevel1.1")
+    
+            Returns
+            -------
+            str
+                The corresponding indentation string for the level
+            """
+            level_map = {
+                "level0": "",
+                "empty_line": "\n│ ",
+                "imageslevel1.1": "    ├── ",
+                "labelslevel1.1": "    ├── ",
+                "pointslevel1.1": "    ├── ",
+                "shapeslevel1.1": "    ├── ",
+                "tableslevel1.1": "    ├── ",
+            }
+            return level_map.get(s, "")
 
         descr = "SpatialData object"
         if self.path is not None:
