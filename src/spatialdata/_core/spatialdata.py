@@ -1752,14 +1752,10 @@ class SpatialData:
         """Deprecated. Use `sdata[name] = image` instead."""  # noqa: D401
         _error_message_add_element()
 
-    def add_labels(
-        self,
-        name: str,
-        labels: DataArray | DataTree,
-        storage_options: JSONDict | list[JSONDict] | None = None,
-        overwrite: bool = False,
-    ) -> None:
-        """Deprecated. Use `sdata[name] = labels` instead."""  # noqa: D401
+    def add_labels(self, name: str, labels: (DataArray | DataTree),
+        storage_options: (JSONDict | list[JSONDict] | None)=None, overwrite:
+        bool=False) ->None:
+        """Deprecated. Use `sdata[name] = labels` instead."""
         _error_message_add_element()
 
     def add_points(
