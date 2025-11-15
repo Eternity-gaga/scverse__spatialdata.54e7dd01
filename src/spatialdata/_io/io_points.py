@@ -66,9 +66,6 @@ def write_points(
     # unknown categories which can only hold values from -128 to 127.
     for column_name in points.columns:
         c = points[column_name]
-        if c.dtype == "category" and not c.cat.known:
-            c = c.cat.as_known()
-            points[column_name] = c
 
     points.to_parquet(path)
 
