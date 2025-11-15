@@ -296,8 +296,6 @@ def cluster_blobs(
     coordinate_system="global",
 ):
     """Faster `spatialdata.datasets.make_blobs` using napari.datasets code."""
-    if n_cells is None:
-        n_cells = length
     # cells
     labels, density, points, values = labeled_particles((length, length), return_density=True, n=n_cells)
 
