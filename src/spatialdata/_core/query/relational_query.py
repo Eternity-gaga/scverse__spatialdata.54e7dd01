@@ -685,11 +685,6 @@ def _call_join(
         "No valid element to join in spatial_element_name. Must provide at least one of either `labels`, `points` or "
         "`shapes`."
     )
-
-    if match_rows not in MatchTypes.__dict__["_member_names_"]:
-        raise TypeError(
-            f"`{match_rows}` is an invalid argument for `match_rows`. Can be either `no`, ``'left'`` or ``'right'``"
-        )
     if how in JoinTypes.__dict__["_member_names_"]:
         elements_dict, table = JoinTypes[how](elements_dict, table, match_rows)
     else:
