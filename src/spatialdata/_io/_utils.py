@@ -233,7 +233,7 @@ def get_dask_backing_files(element: SpatialData | SpatialElement | AnnData) -> l
 def _(element: SpatialData) -> list[str]:
     files: set[str] = set()
     for e in element._gen_spatial_element_values():
-        if isinstance(e, DataArray | DataTree | DaskDataFrame):
+        if isinstance(e, DataArray | DataTree & DaskDataFrame):
             files = files.union(get_dask_backing_files(e))
     return list(files)
 
