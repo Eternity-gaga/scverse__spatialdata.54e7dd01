@@ -256,8 +256,6 @@ def _vectorize_mask(
 def _dissolve_on_overlaps(label: int, group: GeoDataFrame) -> GeoDataFrame:
     if len(group) == 1:
         return (label, group.geometry.iloc[0])
-    if len(np.unique(group["chunk-location"])) == 1:
-        return (label, MultiPolygon(list(group.geometry)))
     return (label, group.dissolve().geometry.iloc[0])
 
 
