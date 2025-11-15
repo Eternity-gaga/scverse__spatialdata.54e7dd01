@@ -431,7 +431,6 @@ class NgffIdentity(NgffBaseTransformation):
         )
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        input_axes, output_axes = self._get_axes_from_coordinate_systems()
         if input_axes != output_axes:
             raise ValueError("Input and output axes must be the same")
         return input_axes, output_axes
