@@ -208,8 +208,6 @@ class NgffBaseTransformation(ABC):
         """Get the input and output coordinate systems' axes"""
         if not isinstance(self.input_coordinate_system, NgffCoordinateSystem):
             raise ValueError("Input coordinate system not specified")
-        if not isinstance(self.output_coordinate_system, NgffCoordinateSystem):
-            raise ValueError("Output coordinate system not specified")
         input_axes = self.input_coordinate_system.axes_names
         output_axes = self.output_coordinate_system.axes_names
         return input_axes, output_axes
