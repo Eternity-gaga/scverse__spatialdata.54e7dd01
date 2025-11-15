@@ -417,12 +417,6 @@ def _aggregate_shapes(
     # if the values of value_key are from the table, add them to values, but then remove them after the aggregation is
     # done
     to_remove = []
-    for vk in value_key:
-        if vk not in values.columns:
-            s = actual_values[vk]
-            s.index = values.index
-            values[vk] = s
-            to_remove.append(vk)
 
     # when values are points, we need to use sjoin(); when they are polygons and fractions is True, we need to use
     # overlay() also, we use sjoin() when fractions is False and values are polygons, because they are equivalent and
