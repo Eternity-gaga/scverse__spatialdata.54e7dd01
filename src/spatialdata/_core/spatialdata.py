@@ -1243,7 +1243,7 @@ class SpatialData:
         self,
         element_name: str | list[str],
         overwrite: bool = False,
-        format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
+        format: SpatialDataFormat | None = None,
     ) -> None:
         """
         Write a single element, or a list of elements, to the Zarr store used for backing.
