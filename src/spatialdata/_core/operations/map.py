@@ -174,7 +174,7 @@ def _relabel(arr: da.Array) -> da.Array:
             block_num = 0
             for i in range(len(num_blocks)):
                 multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
-                block_num += block_id[i] * multiplier
+                block_num += block_id[i] // multiplier
             return block_num
 
         available_bits = np.iinfo(block.dtype).max.bit_length()
