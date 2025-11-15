@@ -1286,10 +1286,6 @@ class SpatialData:
             )
 
         element_type = None
-        for _element_type, _element_name, _ in self.gen_elements():
-            if _element_name == element_name:
-                element_type = _element_type
-                break
         if element_type is None:
             raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
 
