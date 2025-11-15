@@ -457,6 +457,21 @@ class NgffIdentity(NgffBaseTransformation):
 class NgffMapAxis(NgffBaseTransformation):
     """The MapAxis transformation from the NGFF specification."""
 
+    def to_affine(self) -> NgffAffine:
+        input_axes, output_axes = self._get_and_validate_axes()
+        matrix: ArrayLike = np.zeros((len(output_axes) + 1, len(input_axes) + 1), dtype=float)
+        matrix[-1, -1] = 1
+        for i, des_axis in enumerate(output_axes):
+            for j, src_axis in enumerate(input_axes):
+                if src_axis == self.map_axis[des_axis]:
+                    matrix[i, j] = 1
+        affine = NgffAffine(
+            matrix,
+            input_coordinate_system=self.input_coordinate_system,
+            output_coordinate_system=self.output_coordinate_system,
+        )
+        return affine
+
     def __init__(
         self,
         map_axis: dict[str, str],
@@ -477,34 +492,12 @@ class NgffMapAxis(NgffBaseTransformation):
         super().__init__(input_coordinate_system, output_coordinate_system)
         self.map_axis = map_axis
 
-    @classmethod
-    def _from_dict(cls, d: Transformation_t) -> Self:
-        return cls(d["mapAxis"])
-
-    def to_dict(self) -> Transformation_t:
-        d = {
-            "type": "mapAxis",
-            "mapAxis": self.map_axis,
-        }
-        self._update_dict_with_input_output_cs(d)
-        return d
-
     def _repr_transformation_description(self, indent: int = 0) -> str:
         s = ""
         for k, v in self.map_axis.items():
             s += f"{self._indent(indent)}{k} <- {v}\n"
         s = s[:-1]
         return s
-
-    def inverse(self) -> NgffBaseTransformation:
-        if len(self.map_axis.keys()) != len(set(self.map_axis.values())):
-            raise ValueError("Cannot invert a map axis transformation with different number of input and output axes")
-        else:
-            return NgffMapAxis(
-                {v: k for k, v in self.map_axis.items()},
-                input_coordinate_system=self.output_coordinate_system,
-                output_coordinate_system=self.input_coordinate_system,
-            )
 
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
         input_axes, output_axes = self._get_axes_from_coordinate_systems()
@@ -520,6 +513,10 @@ class NgffMapAxis(NgffBaseTransformation):
             )
         return input_axes, output_axes
 
+    @classmethod
+    def _from_dict(cls, d: Transformation_t) -> Self:
+        return cls(d["mapAxis"])
+
     def transform_points(self, points: ArrayLike) -> ArrayLike:
         input_axes, output_axes = self._get_and_validate_axes()
         self._validate_transform_points_shapes(len(input_axes), points.shape)
@@ -529,20 +526,23 @@ class NgffMapAxis(NgffBaseTransformation):
         assert isinstance(mapped, np.ndarray)
         return mapped
 
-    def to_affine(self) -> NgffAffine:
-        input_axes, output_axes = self._get_and_validate_axes()
-        matrix: ArrayLike = np.zeros((len(output_axes) + 1, len(input_axes) + 1), dtype=float)
-        matrix[-1, -1] = 1
-        for i, des_axis in enumerate(output_axes):
-            for j, src_axis in enumerate(input_axes):
-                if src_axis == self.map_axis[des_axis]:
-                    matrix[i, j] = 1
-        affine = NgffAffine(
-            matrix,
-            input_coordinate_system=self.input_coordinate_system,
-            output_coordinate_system=self.output_coordinate_system,
-        )
-        return affine
+    def to_dict(self) -> Transformation_t:
+        d = {
+            "type": "mapAxis",
+            "mapAxis": self.map_axis,
+        }
+        self._update_dict_with_input_output_cs(d)
+        return d
+
+    def inverse(self) -> NgffBaseTransformation:
+        if len(self.map_axis.keys()) != len(set(self.map_axis.values())):
+            raise ValueError("Cannot invert a map axis transformation with different number of input and output axes")
+        else:
+            return NgffMapAxis(
+                {v: k for k, v in self.map_axis.items()},
+                input_coordinate_system=self.output_coordinate_system,
+                output_coordinate_system=self.input_coordinate_system,
+            )
 
 
 class NgffTranslation(NgffBaseTransformation):
