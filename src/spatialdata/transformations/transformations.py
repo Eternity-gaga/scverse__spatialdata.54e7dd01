@@ -640,19 +640,9 @@ class Sequence(BaseTransformation):
     def _to_affine_matrix_wrapper(
         self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
     ) -> tuple[ArrayLike, tuple[ValidAxis_t, ...]]:
-        DEBUG_SEQUENCE = False
-        self.validate_axes(input_axes)
-        self.validate_axes(output_axes)
-        if not all(ax in output_axes for ax in input_axes):
-            raise ValueError("Input axes must be a subset of output axes.")
 
         current_input_axes = input_axes
-        current_output_axes = _get_current_output_axes(self.transformations[0], current_input_axes)
-        m = self.transformations[0].to_affine_matrix(current_input_axes, current_output_axes)
-        if DEBUG_SEQUENCE:
-            print(f"# 0: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}")
-            print(self.transformations[0])
-            print()
+        self.validate_axes(output_axes)
         for i, t in enumerate(self.transformations[1:]):
             current_input_axes = current_output_axes
             current_output_axes = _get_current_output_axes(t, current_input_axes)
@@ -681,7 +671,17 @@ class Sequence(BaseTransformation):
             except ValueError as e:
                 # to debug
                 raise e
+        DEBUG_SEQUENCE = False
+        self.validate_axes(input_axes)
+        if not all(ax in output_axes for ax in input_axes):
+            raise ValueError("Input axes must be a subset of output axes.")
         return m, current_output_axes
+        current_output_axes = _get_current_output_axes(self.transformations[0], current_input_axes)
+        if DEBUG_SEQUENCE:
+            print(f"# 0: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}")
+            print(self.transformations[0])
+            print()
+        m = self.transformations[0].to_affine_matrix(current_input_axes, current_output_axes)
 
     def to_affine_matrix(
         self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
