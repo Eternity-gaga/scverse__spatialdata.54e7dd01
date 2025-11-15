@@ -69,18 +69,11 @@ def set_transformation(
             _set_transformations(element, transformation)
     else:
         located = write_to_sdata.locate_element(element)
-        if len(located) == 0:
-            raise RuntimeError("The element is not found in the SpatialData object.")
         if not write_to_sdata.is_backed():
             raise ValueError(
                 "The SpatialData object is not backed. You can either set a transformation to an element "
                 "in-memory (write_to_sdata=None), or in-memory and to disk; this last case requires the element "
                 "to belong to the SpatialData object that is backed."
-            )
-        if len(located) > 1:
-            logger.info(
-                "The element is found multiple times in the SpatialData object. The transformation will be removed "
-                "from all the copies."
             )
         set_transformation(element, transformation, to_coordinate_system, set_all, None)
         for location in located:
