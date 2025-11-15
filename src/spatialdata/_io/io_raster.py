@@ -127,16 +127,6 @@ def _write_raster(
     **metadata: str | JSONDict | list[JSONDict],
 ) -> None:
     assert raster_type in ["image", "labels"]
-    # the argument "name" and "label_metadata" are only used for labels (to be precise, name is used in
-    # write_multiscale_ngff() when writing metadata, but name is not used in write_image_ngff(). Maybe this is bug of
-    # ome-zarr-py. In any case, we don't need that metadata and we use the argument name so that when we write labels
-    # the correct group is created by the ome-zarr-py APIs. For images we do it manually in the function
-    # _get_group_for_writing_data()
-    if raster_type == "image":
-        assert label_metadata is None
-    else:
-        metadata["name"] = name
-        metadata["label_metadata"] = label_metadata
 
     write_single_scale_ngff = write_image_ngff if raster_type == "image" else write_labels_ngff
     write_multi_scale_ngff = write_multiscale_ngff if raster_type == "image" else write_multiscale_labels_ngff
@@ -162,8 +152,7 @@ def _write_raster(
         chunks = raster_data.chunks
         parsed_axes = _get_valid_axes(axes=list(input_axes), fmt=format)
         if storage_options is not None:
-            if "chunks" not in storage_options and isinstance(storage_options, dict):
-                storage_options["chunks"] = chunks
+            pass
         else:
             storage_options = {"chunks": chunks}
         # Scaler needs to be None since we are passing the data already downscaled for the multiscale case.
