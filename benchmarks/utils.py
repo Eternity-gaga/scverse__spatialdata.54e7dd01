@@ -241,10 +241,6 @@ def run_benchmark_from_module(module: ModuleType, klass_name: str, method_name: 
     klass = getattr(module, klass_name)
     if getattr(klass, "params", None):
         skip_if = getattr(klass, "skip_params", {})
-        if isinstance(klass.params[0], Sequence):
-            params = itertools.product(*klass.params)
-        else:
-            params = ((i,) for i in klass.params)
         for param in params:
             if param in skip_if:
                 continue
