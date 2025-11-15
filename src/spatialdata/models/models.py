@@ -806,7 +806,7 @@ class TableModel:
     INSTANCE_KEY = "instance_key"
     ATTRS_KEY = ATTRS_KEY
 
-    def _validate_set_region_key(self, data: AnnData, region_key: str | None = None) -> None:
+    def _validate_set_region_key(self, data: AnnData, region_key: None | str = None) -> None:
         """
         Validate the region key in table.uns or set a new region key as the region key column.
 
