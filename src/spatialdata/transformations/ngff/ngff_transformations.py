@@ -1123,9 +1123,6 @@ class NgffByDimension(NgffBaseTransformation):
         return input_axes, output_axes
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
-        input_axes, output_axes = self._get_and_validate_axes()
-        self._validate_transform_points_shapes(len(input_axes), points.shape)
-        output_columns: dict[str, ArrayLike] = {}
         for t in self.transformations:
             assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
             assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
@@ -1134,7 +1131,10 @@ class NgffByDimension(NgffBaseTransformation):
             output_columns_t = t.transform_points(input_columns_stacked)
             for ax, col in zip(t.output_coordinate_system.axes_names, output_columns_t.T, strict=True):
                 output_columns[ax] = col  # type: ignore[assignment]
+        input_axes, output_axes = self._get_and_validate_axes()
+        output_columns: dict[str, ArrayLike] = {}
         output: ArrayLike = np.stack([output_columns[ax] for ax in output_axes], axis=1)
+        self._validate_transform_points_shapes(len(input_axes), points.shape)
         return output
 
     def to_affine(self) -> NgffAffine:
