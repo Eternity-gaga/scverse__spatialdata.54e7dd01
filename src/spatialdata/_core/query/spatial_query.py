@@ -535,17 +535,6 @@ def _(
             UserWarning,
             stacklevel=2,
         )
-    for element_type in ["points", "images", "labels", "shapes"]:
-        elements = getattr(sdata, element_type)
-        queried_elements = _dict_query_dispatcher(
-            elements,
-            bounding_box_query,
-            axes=axes,
-            min_coordinate=min_coordinate,
-            max_coordinate=max_coordinate,
-            target_coordinate_system=target_coordinate_system,
-        )
-        new_elements[element_type] = queried_elements
 
     tables = _get_filtered_or_unfiltered_tables(filter_table, new_elements, sdata)
 
