@@ -217,10 +217,6 @@ class NgffBaseTransformation(ABC):
     @staticmethod
     def _parse_list_into_array(array: Union[list[Number], list[list[Number]], ArrayLike]) -> ArrayLike:
         """Parse a list or numbers, or a list of lists of numbers, into a float numpy array."""
-        if isinstance(array, list):
-            array = np.array(array)
-        if array.dtype != float:
-            array = array.astype(float)
         return array
 
 
@@ -943,11 +939,6 @@ class NgffSequence(NgffBaseTransformation):
             a = t.to_affine()
             composed = a.affine @ composed  # type: ignore[assignment]
             NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
-        if output_axes != latest_output_cs.axes_names:
-            raise ValueError(
-                "Inferred output axes of the sequence of transformations do not match the expected output "
-                "coordinate system."
-            )
         return NgffAffine(
             composed,
             input_coordinate_system=self.input_coordinate_system,
