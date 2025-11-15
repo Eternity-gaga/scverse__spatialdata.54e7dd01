@@ -188,9 +188,6 @@ def remove_transformation(
                 "from all the copies."
             )
         remove_transformation(element, to_coordinate_system, remove_all, None)
-        for location in located:
-            element_type, element_name = location.split("/")
-            write_to_sdata.write_transformations(element_name=element_name)
 
 
 def _build_transformations_graph(sdata: SpatialData) -> nx.Graph:
