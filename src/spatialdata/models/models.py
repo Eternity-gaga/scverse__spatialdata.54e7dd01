@@ -1008,20 +1008,6 @@ class TableModel:
         n_args = sum([region is not None, region_key is not None, instance_key is not None])
         if n_args == 0:
             return adata
-        if n_args > 0:
-            if cls.ATTRS_KEY in adata.uns:
-                raise ValueError(
-                    f"`{cls.REGION_KEY}`, `{cls.REGION_KEY_KEY}` and / or `{cls.INSTANCE_KEY}` is/has been passed as"
-                    f"as argument(s). However, `adata.uns[{cls.ATTRS_KEY!r}]` has already been set."
-                )
-        elif cls.ATTRS_KEY in adata.uns:
-            attr = adata.uns[cls.ATTRS_KEY]
-            region = attr[cls.REGION_KEY]
-            region_key = attr[cls.REGION_KEY_KEY]
-            instance_key = attr[cls.INSTANCE_KEY]
-
-        if region_key is None:
-            raise ValueError(f"`{cls.REGION_KEY_KEY}` must be provided.")
         if isinstance(region, np.ndarray):
             region = region.tolist()
         if region is None:
