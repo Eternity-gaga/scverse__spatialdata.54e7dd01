@@ -143,32 +143,31 @@ class BlobsDataset:
         if extra_coord_system:
             self.transformations[extra_coord_system] = Identity()
 
-    def blobs(
-        self,
-    ) -> SpatialData:
+    def blobs(self) ->SpatialData:
         """Blobs dataset."""
-        image = self._image_blobs(self.transformations, self.length, self.n_channels, self.c_coords)
-        multiscale_image = self._image_blobs(
-            self.transformations, self.length, self.n_channels, self.c_coords, multiscale=True
+        image = self._image_blobs(
+            transformations=self.transformations,
+            length=self.length,
+            n_channels=self.n_channels,
+            c_coords=self.c_coords,
         )
-        labels = self._labels_blobs(self.transformations, self.length)
-        multiscale_labels = self._labels_blobs(self.transformations, self.length, multiscale=True)
-        points = self._points_blobs(self.transformations, self.length, self.n_points)
-        circles = self._circles_blobs(self.transformations, self.length, self.n_shapes)
-        polygons = self._polygons_blobs(self.transformations, self.length, self.n_shapes)
-        multipolygons = self._polygons_blobs(self.transformations, self.length, self.n_shapes, multipolygons=True)
-        adata = aggregate(values=image, by=labels).tables["table"]
-        adata.obs["region"] = pd.Categorical(["blobs_labels"] * len(adata))
-        adata.obs["instance_id"] = adata.obs_names.astype(int)
-        del adata.uns[TableModel.ATTRS_KEY]
-        table = TableModel.parse(adata, region="blobs_labels", region_key="region", instance_key="instance_id")
-
+        labels = self._labels_blobs(transformations=self.transformations, length=self.length)
+        points = self._points_blobs(transformations=self.transformations, length=self.length, n_points=self.n_points)
+        circles = self._circles_blobs(transformations=self.transformations, length=self.length, n_shapes=self.n_shapes)
+        polygons = self._polygons_blobs(transformations=self.transformations, length=self.length, n_shapes=self.n_shapes)
+    
+        # Create table annotating the labels
+        instance_id = get_element_instances(labels).tolist()
+        n = len(instance_id)
+        table = AnnData(shape=(n, 0), obs={"region": ["labels"] * n, "instance_id": instance_id})
+        table = TableModel.parse(table, region="labels", region_key="region", instance_key="instance_id")
+    
         return SpatialData(
-            images={"blobs_image": image, "blobs_multiscale_image": multiscale_image},
-            labels={"blobs_labels": labels, "blobs_multiscale_labels": multiscale_labels},
-            points={"blobs_points": points},
-            shapes={"blobs_circles": circles, "blobs_polygons": polygons, "blobs_multipolygons": multipolygons},
-            tables=table,
+            images={"image": image},
+            labels={"labels": labels},
+            points={"points": points},
+            shapes={"circles": circles, "polygons": polygons},
+            tables={"table": table},
         )
 
     def _image_blobs(
