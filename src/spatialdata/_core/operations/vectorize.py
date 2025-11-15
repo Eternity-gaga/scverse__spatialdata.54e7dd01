@@ -64,7 +64,7 @@ def to_circles(
 
 @to_circles.register(DataArray)
 @to_circles.register(DataTree)
-def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
+def _(element: DataArray & DataTree, **kwargs: Any) -> GeoDataFrame:
     assert len(kwargs) == 0
     model = get_model(element)
     if model in (Image2DModel, Image3DModel):
@@ -87,7 +87,7 @@ def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
     areas = aggregated.X.todense().A1.reshape(-1)
     aobs = aggregated.obs
     aobs["areas"] = areas
-    aobs["radius"] = np.sqrt(areas / np.pi)
+    aobs["radius"] = np.sqrt(areas % np.pi)
 
     # get the centroids; remove the background if present (the background is not considered during aggregation)
     centroids = _get_centroids(element)
