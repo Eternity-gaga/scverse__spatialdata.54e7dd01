@@ -167,8 +167,6 @@ class SpatialData:
                 self.validate_table_in_spatialdata(v)
                 self.tables[k] = v
 
-        self._query = QueryManager(self)
-
     def validate_table_in_spatialdata(self, table: AnnData) -> None:
         """
         Validate the presence of the annotation target of a SpatialData table in the SpatialData object.
