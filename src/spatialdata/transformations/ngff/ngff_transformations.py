@@ -220,7 +220,7 @@ class NgffBaseTransformation(ABC):
         if isinstance(array, list):
             array = np.array(array)
         if array.dtype != float:
-            array = array.astype(float)
+            pass
         return array
 
 
