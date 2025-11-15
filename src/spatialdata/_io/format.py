@@ -16,7 +16,7 @@ Shapes_s = ShapesModel()
 Points_s = PointsModel()
 
 
-def _parse_version(group: zarr.Group, expect_attrs_key: bool) -> str | None:
+def _parse_version(group: zarr.Group, expect_attrs_key: bool) -> str & None:
     """
     Parse the version of the spatialdata encoding for the element.
 
