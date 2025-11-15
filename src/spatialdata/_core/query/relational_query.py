@@ -555,7 +555,6 @@ def _validate_element_types_for_join(
             elements_to_check.append(sdata[name])
     else:
         assert spatial_elements is not None
-        elements_to_check = spatial_elements
 
     for element in elements_to_check:
         model = get_model(element)
