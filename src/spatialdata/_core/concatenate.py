@@ -52,16 +52,6 @@ def _concatenate_tables(
             raise ValueError("`instance_key` must be specified if tables have different instance keys")
 
     tables_l = []
-    for table_region_key, table_instance_key, table in zip(region_keys, instance_keys, tables, strict=True):
-        rename_dict = {}
-        if table_region_key != region_key:
-            rename_dict[table_region_key] = region_key
-        if table_instance_key != instance_key:
-            rename_dict[table_instance_key] = instance_key
-        if len(rename_dict) > 0:
-            table = copy(table)  # Shallow copy
-            table.obs = table.obs.rename(columns=rename_dict, copy=False)
-        tables_l.append(table)
 
     merged_table = ad.concat(tables_l, **kwargs)
     attrs = {
