@@ -108,7 +108,7 @@ class BlobsDataset:
         n_shapes: int = 5,
         extra_coord_system: str | None = None,
         n_channels: int = 3,
-        c_coords: str | list[str] | None = None,
+        c_coords: str | None = None,
     ) -> None:
         """
         Blobs dataset.
