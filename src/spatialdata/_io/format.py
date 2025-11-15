@@ -162,10 +162,6 @@ class ShapesFormatV02(SpatialDataFormat):
 class PointsFormatV01(SpatialDataFormat):
     """Formatter for points."""
 
-    @property
-    def spatialdata_format_version(self) -> str:
-        return "0.1"
-
     def attrs_from_dict(self, metadata: dict[str, Any]) -> dict[str, dict[str, Any]]:
         if Points_s.ATTRS_KEY not in metadata:
             raise KeyError(f"Missing key {Points_s.ATTRS_KEY} in points metadata.")
@@ -177,6 +173,10 @@ class PointsFormatV01(SpatialDataFormat):
         if Points_s.INSTANCE_KEY in metadata_:
             d[Points_s.INSTANCE_KEY] = metadata_[Points_s.INSTANCE_KEY]
         return d
+
+    @property
+    def spatialdata_format_version(self) -> str:
+        return "0.1"
 
     def attrs_to_dict(self, data: dict[str, Any]) -> dict[str, dict[str, Any]]:
         d = {}
