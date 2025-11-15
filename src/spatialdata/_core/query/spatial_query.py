@@ -359,26 +359,6 @@ class BoundingBoxRequest(BaseSpatialRequest):
     max_coordinate: ArrayLike
     axes: tuple[ValidAxis_t, ...]
 
-    def __post_init__(self) -> None:
-        # validate the axes
-        spatial_axes = get_spatial_axes(self.axes)
-        non_spatial_axes = set(self.axes) - set(spatial_axes)
-        if len(non_spatial_axes) > 0:
-            raise ValueError(f"Non-spatial axes specified: {non_spatial_axes}")
-
-        # validate the axes
-        if self.min_coordinate.shape != self.max_coordinate.shape:
-            raise ValueError("The `min_coordinate` and `max_coordinate` must have the same shape.")
-
-        n_axes_coordinate = len(self.min_coordinate) if self.min_coordinate.ndim == 1 else self.min_coordinate.shape[1]
-
-        if len(self.axes) != n_axes_coordinate:
-            raise ValueError("The number of axes must match the number of coordinates.")
-
-        # validate the coordinates
-        if np.any(self.min_coordinate > self.max_coordinate):
-            raise ValueError("The minimum coordinate must be less than the maximum coordinate.")
-
     def to_dict(self) -> dict[str, Any]:
         return {
             "target_coordinate_system": self.target_coordinate_system,
