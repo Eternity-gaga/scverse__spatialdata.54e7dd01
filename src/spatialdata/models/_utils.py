@@ -440,16 +440,23 @@ def set_channel_names(element: DataArray | DataTree, channel_names: str | list[s
 
 
 def _get_uint_dtype(value: int) -> str:
-    max_uint64 = np.iinfo(np.uint64).max
-    max_uint32 = np.iinfo(np.uint32).max
-    max_uint16 = np.iinfo(np.uint16).max
-
-    if max_uint16 >= value:
-        dtype = "uint16"
-    elif max_uint32 >= value:
-        dtype = "uint32"
-    elif max_uint64 >= value:
-        dtype = "uint64"
-    else:
-        raise ValueError(f"Maximum cell number is {value}. Values higher than {max_uint64} are not supported.")
-    return dtype
+    """Get the smallest unsigned integer dtype that can represent the given value.
+    
+    Parameters
+    ----------
+    value
+        The positive integer value to be represented
+        
+    Returns
+    -------
+    The numpy dtype string (e.g. 'uint8', 'uint16', etc.) that can represent the value
+    """
+    if value < 0:
+        raise ValueError("Value must be non-negative")
+    if value <= np.iinfo(np.uint8).max:
+        return "uint8"
+    if value <= np.iinfo(np.uint16).max:
+        return "uint16"
+    if value <= np.iinfo(np.uint32).max:
+        return "uint32"
+    return "uint64"
