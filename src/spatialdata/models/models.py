@@ -87,6 +87,42 @@ class RasterSchema(DataArraySchema):
     # TODO add DataTree validation, validate has scale0... etc and each scale contains 1 image in .variables.
     ATTRS_KEY = ATTRS_KEY
 
+    @singledispatchmethod
+    def validate(self, data: Any) -> None:
+        """
+        Validate data.
+
+        Parameters
+        ----------
+        data
+            Data to validate.
+
+        Raises
+        ------
+        ValueError
+            If data is not valid.
+        """
+        raise ValueError(
+            f"Unsupported data type: {type(data)}. Please use .parse() from Image2DModel, Image3DModel, Labels2DModel "
+            "or Labels3DModel to construct data that is guaranteed to be valid."
+        )
+
+    @validate.register(DataTree)
+    def _(self, data: DataTree) -> None:
+        for j, k in zip(data.keys(), [f"scale{i}" for i in np.arange(len(data.keys()))], strict=True):
+            if j != k:
+                raise ValueError(f"Wrong key for multiscale data, found: `{j}`, expected: `{k}`.")
+        name = {list(data[i].data_vars.keys())[0] for i in data}
+        if len(name) != 1:
+            raise ValueError(f"Expected exactly one data variable for the datatree: found `{name}`.")
+        name = list(name)[0]
+        for d in data:
+            super().validate(data[d][name])
+
+    @validate.register(DataArray)
+    def _(self, data: DataArray) -> None:
+        super().validate(data)
+
     @classmethod
     def parse(
         cls,
@@ -226,42 +262,6 @@ class RasterSchema(DataArraySchema):
             _parse_transformations(data, parsed_transform)
         # recompute coordinates for (multiscale) spatial image
         return compute_coordinates(data)
-
-    @singledispatchmethod
-    def validate(self, data: Any) -> None:
-        """
-        Validate data.
-
-        Parameters
-        ----------
-        data
-            Data to validate.
-
-        Raises
-        ------
-        ValueError
-            If data is not valid.
-        """
-        raise ValueError(
-            f"Unsupported data type: {type(data)}. Please use .parse() from Image2DModel, Image3DModel, Labels2DModel "
-            "or Labels3DModel to construct data that is guaranteed to be valid."
-        )
-
-    @validate.register(DataArray)
-    def _(self, data: DataArray) -> None:
-        super().validate(data)
-
-    @validate.register(DataTree)
-    def _(self, data: DataTree) -> None:
-        for j, k in zip(data.keys(), [f"scale{i}" for i in np.arange(len(data.keys()))], strict=True):
-            if j != k:
-                raise ValueError(f"Wrong key for multiscale data, found: `{j}`, expected: `{k}`.")
-        name = {list(data[i].data_vars.keys())[0] for i in data}
-        if len(name) != 1:
-            raise ValueError(f"Expected exactly one data variable for the datatree: found `{name}`.")
-        name = list(name)[0]
-        for d in data:
-            super().validate(data[d][name])
 
 
 class Labels2DModel(RasterSchema):
