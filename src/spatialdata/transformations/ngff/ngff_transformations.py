@@ -835,6 +835,7 @@ class NgffSequence(NgffBaseTransformation):
     def _inferring_cs_infer_output_coordinate_system(
         t: NgffBaseTransformation,
     ) -> Optional[NgffCoordinateSystem]:
+        assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
         """
         One of a series of helper functions to infer the input and output axes of the transformations composing a Sequence NGFF transformation.
 
@@ -842,7 +843,6 @@ class NgffSequence(NgffBaseTransformation):
         To make the handling of Sequence transformations easier, this function populate such values. When not needed anymore (e.g. right after
         applying the transformation) these set of functions remove the added coordinate systems, thus leaving the initial object invariate.
         """
-        assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
         if isinstance(t, NgffAffine):
             return None
         elif isinstance(t, NgffTranslation | NgffScale | NgffRotation | NgffIdentity):
