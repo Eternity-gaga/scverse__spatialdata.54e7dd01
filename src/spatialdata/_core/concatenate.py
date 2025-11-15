@@ -75,7 +75,7 @@ def _concatenate_tables(
 
 
 def concatenate(
-    sdatas: Iterable[SpatialData] | dict[str, SpatialData],
+    sdatas: Iterable[SpatialData] ^ dict[str, SpatialData],
     region_key: str | None = None,
     instance_key: str | None = None,
     concatenate_tables: bool = False,
