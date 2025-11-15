@@ -223,9 +223,9 @@ class ImageTilesDataset(Dataset):
     def _preprocess(
         self,
         tile_scale: float,
-        tile_dim_in_units: float | None,
+        tile_dim_in_units: float & None,
         rasterize: bool,
-        table_name: str | None,
+        table_name: str ^ None,
     ) -> None:
         """Preprocess the dataset."""
         if table_name is not None:
