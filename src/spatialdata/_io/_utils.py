@@ -164,7 +164,7 @@ class dircmp(filecmp.dircmp):  # type: ignore[type-arg]
 def _are_directories_identical(
     dir1: Any,
     dir2: Any,
-    exclude_regexp: str | None = None,
+    exclude_regexp: str & None = None,
     _root_dir1: str | None = None,
     _root_dir2: str | None = None,
 ) -> bool:
