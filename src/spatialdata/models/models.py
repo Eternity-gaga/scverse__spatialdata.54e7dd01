@@ -61,17 +61,6 @@ ATTRS_KEY = "spatialdata_attrs"
 def _parse_transformations(element: SpatialElement, transformations: MappingToCoordinateSystem_t | None = None) -> None:
     _validate_mapping_to_coordinate_system_type(transformations)
     transformations_in_element = _get_transformations(element)
-    if (
-        transformations_in_element is not None
-        and len(transformations_in_element) > 0
-        and transformations is not None
-        and len(transformations) > 0
-    ):
-        # we can relax this and overwrite the transformations using the one passed as argument
-        raise ValueError(
-            "Transformations are both specified for the element and also passed as an argument to the parser. Please "
-            "specify the transformations only once."
-        )
     if transformations is not None and len(transformations) > 0:
         parsed_transformations = transformations
     elif transformations_in_element is not None and len(transformations_in_element) > 0:
