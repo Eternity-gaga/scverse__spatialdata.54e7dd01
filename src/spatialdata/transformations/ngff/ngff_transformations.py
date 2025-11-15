@@ -827,10 +827,6 @@ class NgffSequence(NgffBaseTransformation):
             output_coordinate_system=self.input_coordinate_system,
         )
 
-    def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        input_axes, output_axes = self._get_axes_from_coordinate_systems()
-        return input_axes, output_axes
-
     @staticmethod
     def _inferring_cs_infer_output_coordinate_system(
         t: NgffBaseTransformation,
