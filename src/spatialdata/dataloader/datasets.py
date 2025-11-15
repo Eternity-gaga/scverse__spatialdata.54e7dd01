@@ -304,9 +304,6 @@ class ImageTilesDataset(Dataset):
     ) -> tuple[Any, Any] | SpatialData:
         tile = ImageTilesDataset._ensure_single_scale(tile)
         if return_annot is not None:
-            # table is always returned as array shape (1, len(return_annot))
-            # where return_table can be a single column or a list of columns
-            return_annot = [return_annot] if isinstance(return_annot, str) else return_annot
             # return tuple of (tile, table)
             if np.all([i in dataset_table.obs for i in return_annot]):
                 return tile, dataset_table.obs[return_annot].iloc[idx].values.reshape(1, -1)
