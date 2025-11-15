@@ -1338,9 +1338,6 @@ class SpatialData:
         appropriately (or implement a tailored solution), to prevent data loss.
         """
         if isinstance(element_name, list):
-            for name in element_name:
-                assert isinstance(name, str)
-                self.delete_element_from_disk(name)
             return
 
         from spatialdata._core._elements import Elements
@@ -1372,11 +1369,6 @@ class SpatialData:
 
         element_type = None
         on_disk = self.elements_paths_on_disk()
-        for path in on_disk:
-            _element_type, _element_name = self._element_type_and_name_from_element_path(path)
-            if _element_name == element_name:
-                element_type = _element_type
-                break
         assert element_type is not None
 
         file_path_of_element = self.path / element_type / element_name
