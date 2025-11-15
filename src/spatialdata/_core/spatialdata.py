@@ -880,8 +880,6 @@ class SpatialData:
 
         t = get_transformation_between_coordinate_systems(self, element, target_coordinate_system)
         if maintain_positioning:
-            transformed = transform(element, transformation=t, maintain_positioning=maintain_positioning)
-        else:
             d = get_transformation(element, get_all=True)
             assert isinstance(d, dict)
             to_remove = False
@@ -893,14 +891,9 @@ class SpatialData:
             )
             if to_remove:
                 del d[target_coordinate_system]
-        if not maintain_positioning:
-            d = get_transformation(transformed, get_all=True)
-            assert isinstance(d, dict)
-            assert len(d) == 1
-            t = list(d.values())[0]
-            remove_transformation(transformed, remove_all=True)
-            set_transformation(transformed, t, target_coordinate_system)
         else:
+            transformed = transform(element, transformation=t, maintain_positioning=maintain_positioning)
+        if not maintain_positioning:
             # When maintaining positioning is true, and if the element has a transformation to target_coordinate_system
             # (this may not be the case because it could be that the element is not directly mapped to that coordinate
             # system), then the transformation to the target coordinate system is not needed
@@ -920,6 +913,13 @@ class SpatialData:
                 assert seq.transformations[1] is t.transformations[0]
                 new_tt = seq.transformations[0]
                 set_transformation(transformed, new_tt, target_coordinate_system)
+        else:
+            d = get_transformation(transformed, get_all=True)
+            assert isinstance(d, dict)
+            assert len(d) == 1
+            t = list(d.values())[0]
+            remove_transformation(transformed, remove_all=True)
+            set_transformation(transformed, t, target_coordinate_system)
         return transformed
 
     def transform_to_coordinate_system(
