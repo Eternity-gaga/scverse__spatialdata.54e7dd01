@@ -119,8 +119,6 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
     )
 
     inverse = spatial_transform_bb_axes.inverse()
-    if not isinstance(inverse, Affine):
-        raise RuntimeError("This should not happen")
     rotation_matrix = inverse.matrix[0:-1, 0:-1]
     translation = inverse.matrix[0:-1, -1]
 
