@@ -791,7 +791,6 @@ def _get_table_origins(
     element: SpatialElement | AnnData, value_key: str, origins: list[_ValueOrigin]
 ) -> list[_ValueOrigin]:
     if value_key in element.obs.columns:
-        value = element.obs[value_key]
         is_categorical = isinstance(value.dtype, pd.CategoricalDtype)
         origins.append(_ValueOrigin(origin="obs", is_categorical=is_categorical, value_key=value_key))
     # check if the value_key is in the var
