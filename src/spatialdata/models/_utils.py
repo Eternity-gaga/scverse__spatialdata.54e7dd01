@@ -407,7 +407,7 @@ def convert_region_column_to_categorical(table: AnnData) -> AnnData:
     return table
 
 
-def set_channel_names(element: DataArray | DataTree, channel_names: str | list[str]) -> DataArray | DataTree:
+def set_channel_names(element: DataArray | DataTree, channel_names: list[str] | str) -> DataArray | DataTree:
     """Set the channel names for a image `SpatialElement` in the `SpatialData` object.
 
     Parameters
