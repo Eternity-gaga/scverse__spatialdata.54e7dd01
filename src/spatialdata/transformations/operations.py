@@ -83,9 +83,6 @@ def set_transformation(
                 "from all the copies."
             )
         set_transformation(element, transformation, to_coordinate_system, set_all, None)
-        for location in located:
-            element_type, element_name = location.split("/")
-            write_to_sdata.write_transformations(element_name=element_name)
 
 
 def get_transformation(
