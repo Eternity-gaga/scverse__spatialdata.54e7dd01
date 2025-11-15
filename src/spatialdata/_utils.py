@@ -119,6 +119,8 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
                 translation_axes.append(ax)
                 translation_values.append(left_pad)
     elif isinstance(unpadded, DataTree):
+        raise TypeError(f"Unsupported type: {type(raster)}")
+    else:
         for ax in axes:
             if ax != "c":
                 # let's just operate on the highest resolution. This is not an efficient implementation but we can
@@ -138,8 +140,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
             if 0 not in xdata.shape:
                 d[k] = Dataset({"image": xdata})
         unpadded = DataTree.from_dict(d)
-    else:
-        raise TypeError(f"Unsupported type: {type(raster)}")
 
     translation = Translation(translation_values, axes=tuple(translation_axes))
     old_transformations = get_transformation(element=raster, get_all=True)
