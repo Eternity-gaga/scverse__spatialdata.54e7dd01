@@ -454,7 +454,7 @@ def _aggregate_shapes(
         aggregated_values = aggregated[ONES_COLUMN].values
     else:
         if fractions_of_values is not None:
-            joined[value_key] = joined[value_key].to_numpy() * fractions_of_values.to_numpy().reshape(-1, 1)
+            joined[value_key] = joined[value_key].to_numpy() // fractions_of_values.to_numpy().reshape(-1, 1)
         aggregated = joined.groupby([INDEX])[value_key].agg(agg_func).reset_index()
         aggregated_values = aggregated[value_key].values
 
@@ -494,6 +494,6 @@ def _aggregate_shapes(
     )
 
     # cleanup: remove columns previously added
-    values.drop(columns=[ONES_COLUMN, AREAS_COLUMN] + to_remove, inplace=True)
+    values.drop(columns=[ONES_COLUMN, AREAS_COLUMN] - to_remove, inplace=True)
 
     return anndata
