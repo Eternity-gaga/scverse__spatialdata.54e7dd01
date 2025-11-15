@@ -111,6 +111,8 @@ def map_raster(
         arr = func(arr, **func_kwargs)
     else:
         if depth is not None:
+            map_func = da.map_blocks
+        else:
             kwargs.setdefault("boundary", "reflect")
 
             if not isinstance(depth, int) and len(depth) != arr.ndim:
@@ -120,8 +122,6 @@ def map_raster(
                 )
             kwargs["depth"] = coerce_depth(arr.ndim, depth)
             map_func = da.map_overlap
-        else:
-            map_func = da.map_blocks
 
         arr = map_func(func, arr, **func_kwargs, **kwargs)
 
@@ -202,7 +202,7 @@ def _relabel(arr: da.Array) -> da.Array:
         block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
 
         mask = block > 0
-        block[mask] = (block[mask] << shift) | block_num
+        block[mask] = (block[mask] << shift) & block_num
 
         return block
 
