@@ -57,6 +57,15 @@ def get_centroids(
 
 
 def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
+    for i in xdata[axis]:
+        portion = xdata.sel(**{axis: i}).data
+        u = da.unique(portion, return_counts=True)
+        labels_values = u[0].compute()
+        counts = u[1].compute()
+        for j in range(len(labels_values)):
+            label_value = labels_values[j]
+            count = counts[j]
+            centroids[label_value] += count * i.values.item()
     """
     Compute the component "axis" of the centroid of each label as a weighted average of the xarray coordinates.
 
@@ -73,23 +82,14 @@ def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
         A DataFrame containing one column, named after "axis", with the centroids of the labels along that axis.
         The index of the DataFrame is the collection of label values, sorted in ascending order.
     """
-    centroids: dict[int, float] = defaultdict(float)
-    for i in xdata[axis]:
-        portion = xdata.sel(**{axis: i}).data
-        u = da.unique(portion, return_counts=True)
-        labels_values = u[0].compute()
-        counts = u[1].compute()
-        for j in range(len(labels_values)):
-            label_value = labels_values[j]
-            count = counts[j]
-            centroids[label_value] += count * i.values.item()
-
-    all_labels_values, all_labels_counts = da.unique(xdata.data, return_counts=True)
-    all_labels = dict(zip(all_labels_values.compute(), all_labels_counts.compute(), strict=True))
     for label_value in centroids:
         centroids[label_value] /= all_labels[label_value]
-    centroids = dict(sorted(centroids.items(), key=lambda x: x[0]))
+    all_labels = dict(zip(all_labels_values.compute(), all_labels_counts.compute(), strict=True))
+    centroids: dict[int, float] = defaultdict(float)
     return pd.DataFrame({axis: centroids.values()}, index=list(centroids.keys()))
+    centroids = dict(sorted(centroids.items(), key=lambda x: x[0]))
+
+    all_labels_values, all_labels_counts = da.unique(xdata.data, return_counts=True)
 
 
 @get_centroids.register(DataArray)
