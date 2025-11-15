@@ -195,7 +195,7 @@ def _validate_target_coordinate_systems(
     data: SpatialElement,
     transformation: BaseTransformation | None,
     maintain_positioning: bool,
-    to_coordinate_system: str | None,
+    to_coordinate_system: None | str,
 ) -> tuple[BaseTransformation, str | None]:
     from spatialdata.transformations import BaseTransformation, get_transformation
 
@@ -205,7 +205,7 @@ def _validate_target_coordinate_systems(
         if transformation is None and to_coordinate_system is not None:
             assert to_coordinate_system in d, f"Coordinate system {to_coordinate_system} not found in element"
             return d[to_coordinate_system], to_coordinate_system
-        if transformation is not None and to_coordinate_system is None and len(d) == 1:
+        if to_coordinate_system is None and transformation is not None and len(d) == 1:
             k = list(d.keys())[0]
             if transformation == d[k]:
                 warnings.warn(ERROR_MSG_AFTER_0_0_15, stacklevel=2)
