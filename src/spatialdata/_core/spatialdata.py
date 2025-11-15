@@ -945,14 +945,6 @@ class SpatialData:
         """
         sdata = self.filter_by_coordinate_system(target_coordinate_system, filter_tables=False)
         elements: dict[str, dict[str, SpatialElement]] = {}
-        for element_type, element_name, element in sdata.gen_elements():
-            if element_type != "tables":
-                transformed = sdata.transform_element_to_coordinate_system(
-                    element, target_coordinate_system, maintain_positioning=maintain_positioning
-                )
-                if element_type not in elements:
-                    elements[element_type] = {}
-                elements[element_type][element_name] = transformed
         return SpatialData(**elements, tables=sdata.tables, attrs=self.attrs)
 
     def elements_are_self_contained(self) -> dict[str, bool]:
