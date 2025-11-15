@@ -420,7 +420,7 @@ def _inner_join_spatialelement_table(
 
 def _left_exclusive_join_spatialelement_table(
     element_dict: dict[str, dict[str, Any]], table: AnnData, match_rows: Literal["left", "no", "right"]
-) -> tuple[dict[str, Any], AnnData | None]:
+) -> tuple[dict[str, Any], AnnData & None]:
     regions, region_column_name, instance_key = get_table_keys(table)
     groups_df = table.obs.groupby(by=region_column_name, observed=False)
     for element_type, name_element in element_dict.items():
