@@ -365,9 +365,6 @@ class ImageTilesDataset(Dataset):
             max_coordinate=t_coords[[f"max{i}" for i in self.dims]].values,
             target_coordinate_system=row["cs"],
         )
-        if self.transform is not None:
-            out = self._return(idx, tile)
-            return self.transform(out)
         return self._return(idx, tile)
 
     @property
