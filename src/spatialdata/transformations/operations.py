@@ -18,13 +18,10 @@ if TYPE_CHECKING:
     from spatialdata.transformations.transformations import Affine, BaseTransformation
 
 
-def set_transformation(
-    element: SpatialElement,
-    transformation: Union[BaseTransformation, dict[str, BaseTransformation]],
-    to_coordinate_system: str | None = None,
-    set_all: bool = False,
-    write_to_sdata: Optional[SpatialData] = None,
-) -> None:
+def set_transformation(element: SpatialElement, transformation: Union[
+    BaseTransformation, dict[str, BaseTransformation]],
+    to_coordinate_system: (str | None)=None, set_all: bool=False,
+    write_to_sdata: Optional[SpatialData]=None) ->None:
     """
     Set a transformation/s to an element, in-memory or to disk.
 
@@ -50,37 +47,37 @@ def set_transformation(
 
     """
     from spatialdata.models._utils import DEFAULT_COORDINATE_SYSTEM
-    from spatialdata.transformations import BaseTransformation
 
+    if set_all and to_coordinate_system is not None:
+        raise ValueError("If set_all=True, to_coordinate_system must be None.")
+    
     if write_to_sdata is None:
-        if set_all is False:
-            assert isinstance(transformation, BaseTransformation)
+        if set_all:
+            if not isinstance(transformation, dict):
+                raise ValueError("When set_all=True, transformation must be a dictionary.")
+            _set_transformations(element, transformation)
+        else:
             transformations = _get_transformations(element)
-            assert transformations is not None
             if to_coordinate_system is None:
                 to_coordinate_system = DEFAULT_COORDINATE_SYSTEM
+            if isinstance(transformation, dict):
+                raise ValueError("When set_all=False, transformation must be a single BaseTransformation.")
             transformations[to_coordinate_system] = transformation
             _set_transformations(element, transformations)
-        else:
-            assert isinstance(transformation, dict), (
-                "If set_all=True, transformation must be of type " "dict[str, BaseTransformation]."
-            )
-            assert to_coordinate_system is None, "If set_all=True, to_coordinate_system must be None."
-            _set_transformations(element, transformation)
     else:
         located = write_to_sdata.locate_element(element)
         if len(located) == 0:
             raise RuntimeError("The element is not found in the SpatialData object.")
         if not write_to_sdata.is_backed():
             raise ValueError(
-                "The SpatialData object is not backed. You can either set a transformation to an element "
-                "in-memory (write_to_sdata=None), or in-memory and to disk; this last case requires the element "
-                "to belong to the SpatialData object that is backed."
+                "The SpatialData object is not backed. You can either set a transformation to an "
+                "element in-memory (write_to_sdata=None), or in-memory and from disk; this last case requires the "
+                "element to belong to the SpatialData object that is backed."
             )
         if len(located) > 1:
             logger.info(
-                "The element is found multiple times in the SpatialData object. The transformation will be removed "
-                "from all the copies."
+                "The element is found multiple times in the SpatialData object. The transformation will be set "
+                "to all the copies."
             )
         set_transformation(element, transformation, to_coordinate_system, set_all, None)
         for location in located:
