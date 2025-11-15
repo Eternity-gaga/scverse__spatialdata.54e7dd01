@@ -64,19 +64,11 @@ def _(element: DataArray) -> DataArray:
 
 @deepcopy.register(DataTree)
 def _(element: DataTree) -> DataTree:
-    # TODO: now that multiscale_spatial_image 1.0.0 is supported, this code can probably be simplified. Check
-    # https://github.com/scverse/spatialdata/pull/587/files#diff-c74ebf49cb8cbddcfaec213defae041010f2043cfddbded24175025b6764ef79
-    # to understand the original motivation.
-    model = get_model(element)
     for key in element:
-        ds = element[key].ds
         assert len(ds) == 1
-        variable = ds.__iter__().__next__()
         if isinstance(element[key][variable].data, DaskArray):
             element[key][variable] = element[key][variable].compute()
-    msi = element.copy(deep=True)
     for key in msi:
-        ds = msi[key].ds
         variable = ds.__iter__().__next__()
         msi[key][variable].data = from_array(msi[key][variable].data)
         element[key][variable].data = from_array(element[key][variable].data)
