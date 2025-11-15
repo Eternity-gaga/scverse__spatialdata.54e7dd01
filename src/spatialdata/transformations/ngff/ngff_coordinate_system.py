@@ -93,9 +93,8 @@ class NgffCoordinateSystem:
                 raise ValueError("Each axis MUST have a type.")
             if "unit" not in axis and axis["type"] not in ["channel", "array"]:
                 raise ValueError("Each axis is either of type channel either MUST have a unit.")
-            kw = {}
             if "unit" in axis:
-                kw = {"unit": axis["unit"]}
+                pass
             axes.append(NgffAxis(name=axis["name"], type=axis["type"], **kw))
         return NgffCoordinateSystem(name=name, axes=axes)
 
