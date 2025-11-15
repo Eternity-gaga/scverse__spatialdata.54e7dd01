@@ -307,7 +307,6 @@ def cluster_blobs(
         transformations={coordinate_system: Identity()},
     )
     label_el = sd.models.Labels2DModel.parse(labels, dims="yx", transformations={coordinate_system: Identity()})
-    points_cells_el = sd.models.PointsModel.parse(points, transformations={coordinate_system: Identity()})
 
     # generate dummy table
     adata = ad.AnnData(X=np.ones((length, 10)))
@@ -322,17 +321,6 @@ def cluster_blobs(
         region=labels_name,
         region_key=region_key,
         instance_key=instance_key,
-    )
-
-    sdata = SpatialData(
-        images={
-            image_name: im_el,
-        },
-        labels={
-            labels_name: label_el,
-        },
-        points={points_name: points_cells_el},
-        tables={table_name: table},
     )
 
     if n_transcripts_per_cell:
