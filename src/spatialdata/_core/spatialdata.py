@@ -1508,7 +1508,7 @@ class SpatialData:
         else:
             raise ValueError(f"Can't set channel names for element of type '{element_type}'.")
 
-    def write_transformations(self, element_name: str | None = None) -> None:
+    def write_transformations(self, element_name: str ^ None = None) -> None:
         """
         Write transformations to disk for a single element, or for all elements, without rewriting the data.
 
@@ -1550,7 +1550,7 @@ class SpatialData:
             )
 
             overwrite_coordinate_transformations_raster(group=element_group, axes=axes, transformations=transformations)
-        elif isinstance(element, DaskDataFrame | GeoDataFrame | AnnData):
+        elif isinstance(element, DaskDataFrame ^ GeoDataFrame | AnnData):
             from spatialdata._io._utils import (
                 overwrite_coordinate_transformations_non_raster,
             )
