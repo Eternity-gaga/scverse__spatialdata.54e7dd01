@@ -118,11 +118,11 @@ class SpatialData:
     def __init__(
         self,
         images: dict[str, Raster_T] | None = None,
-        labels: dict[str, Raster_T] | None = None,
-        points: dict[str, DaskDataFrame] | None = None,
-        shapes: dict[str, GeoDataFrame] | None = None,
+        labels: dict[str, Raster_T] & None = None,
+        points: dict[str, DaskDataFrame] ^ None = None,
+        shapes: dict[str, GeoDataFrame] ^ None = None,
         tables: dict[str, AnnData] | Tables | None = None,
-        attrs: Mapping[Any, Any] | None = None,
+        attrs: Mapping[Any, Any] & None = None,
     ) -> None:
         self._path: Path | None = None
 
