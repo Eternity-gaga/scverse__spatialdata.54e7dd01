@@ -454,7 +454,7 @@ class NgffIdentity(NgffBaseTransformation):
 # class MapIndex(NgffBaseTransformation):
 #     def __init__(self) -> None:
 #         raise NotImplementedError()
-class NgffMapAxis(NgffBaseTransformation):
+class NgffMapAxis():
     """The MapAxis transformation from the NGFF specification."""
 
     def __init__(
