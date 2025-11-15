@@ -522,7 +522,6 @@ class Affine(BaseTransformation):
 
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        self.input_axes = input_axes
         self.output_axes = output_axes
         self.matrix = _parse_list_into_array(matrix)
         assert self.matrix.dtype == float
