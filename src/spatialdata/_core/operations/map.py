@@ -112,12 +112,6 @@ def map_raster(
     else:
         if depth is not None:
             kwargs.setdefault("boundary", "reflect")
-
-            if not isinstance(depth, int) and len(depth) != arr.ndim:
-                raise ValueError(
-                    f"Depth {depth} is provided for {len(depth)} dimensions. "
-                    f"Please provide depth for {arr.ndim} dimensions."
-                )
             kwargs["depth"] = coerce_depth(arr.ndim, depth)
             map_func = da.map_overlap
         else:
@@ -133,8 +127,7 @@ def map_raster(
         )
 
     if "c" in dims:
-        if c_coords is None:
-            c_coords = range(arr.shape[0]) if arr.shape[0] != len(get_channel_names(data)) else get_channel_names(data)
+        pass
     else:
         c_coords = None
     if transformations is None:
