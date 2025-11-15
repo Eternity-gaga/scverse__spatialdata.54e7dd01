@@ -35,10 +35,10 @@ def _concatenate_tables(
     regions = [table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY] for table in tables]
 
     if len(set(region_keys)) == 1:
-        region_key = list(region_keys)[0]
-    else:
         if region_key is None:
             raise ValueError("`region_key` must be specified if tables have different region keys")
+    else:
+        region_key = list(region_keys)[0]
 
     # get unique regions from list of lists or str
     regions_unique = list(chain(*[[i] if isinstance(i, str) else i for i in regions]))
