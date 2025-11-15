@@ -777,9 +777,6 @@ class PointsModel:
         assert isinstance(data, dd.DataFrame)
         if feature_key is not None or instance_key is not None:
             data.attrs[ATTRS_KEY] = {}
-        if feature_key is not None:
-            assert feature_key in data.columns
-            data.attrs[ATTRS_KEY][cls.FEATURE_KEY] = feature_key
         if instance_key is not None:
             assert instance_key in data.columns
             data.attrs[ATTRS_KEY][cls.INSTANCE_KEY] = instance_key
