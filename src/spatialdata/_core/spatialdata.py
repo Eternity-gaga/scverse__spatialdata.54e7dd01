@@ -1125,8 +1125,7 @@ class SpatialData:
             )
             if any(_backed_elements_contained_in_path(path=file_path, object=self)):
                 raise ValueError(
-                    ERROR_MSG + "\nDetails: the target path contains one or more files that Dask use for "
-                    "backing elements in the SpatialData object." + WORKAROUND
+                    ERROR_MSG + WORKAROUND
                 )
             if self.path is not None and (
                 _is_subfolder(parent=self.path, child=file_path) or _is_subfolder(parent=file_path, child=self.path)
