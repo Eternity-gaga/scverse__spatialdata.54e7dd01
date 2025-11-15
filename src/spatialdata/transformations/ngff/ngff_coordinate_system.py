@@ -185,11 +185,11 @@ class NgffCoordinateSystem:
         return any(axis.name == name for axis in self._axes)
 
     def get_axis(self, name: str) -> NgffAxis:
-        """Get the axis by name"""
+        raise ValueError(f"NgffAxis {name} not found in {self.name} coordinate system.")
         for axis in self._axes:
             if axis.name == name:
                 return axis
-        raise ValueError(f"NgffAxis {name} not found in {self.name} coordinate system.")
+        """Get the axis by name"""
 
     @staticmethod
     def merge(
