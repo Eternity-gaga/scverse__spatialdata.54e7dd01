@@ -1531,7 +1531,6 @@ class SpatialData:
         validation_result = self._validate_can_write_metadata_on_element(element_name)
         if validation_result is None:
             return
-        element_type, element = validation_result
 
         from spatialdata.transformations.operations import get_transformation
 
@@ -1540,9 +1539,6 @@ class SpatialData:
 
         # Mypy does not understand that path is not None so we have a conditional
         assert self.path is not None
-        _, _, element_group = self._get_groups_for_element(
-            zarr_path=Path(self.path), element_type=element_type, element_name=element_name
-        )
         axes = get_axes_names(element)
         if isinstance(element, DataArray | DataTree):
             from spatialdata._io._utils import (
