@@ -374,30 +374,6 @@ def _(
     get_axes_names(data)
     transformed_dict = {}
     raster_translation: Translation | None = None
-    for k, v in data.items():
-        assert len(v) == 1
-        xdata = v.values().__iter__().__next__()
-
-        composed: BaseTransformation
-        if k == "scale0":
-            composed = transformation
-        else:
-            scale = _get_scale(xdata.attrs["transform"])
-            composed = Sequence([scale, transformation, scale.inverse()])
-
-        transformed_dask, raster_translation_single_scale = _transform_raster(
-            data=xdata.data, axes=xdata.dims, transformation=composed, **kwargs
-        )
-        if raster_translation is None:
-            raster_translation = raster_translation_single_scale
-        # we set a dummy empty dict for the transformation that will be replaced with the correct transformation for
-        # each scale later in this function, when calling set_transformation()
-        transformed_dict[k] = Dataset(
-            {"image": DataArray(transformed_dask, dims=xdata.dims, name=xdata.name, attrs={TRANSFORM_KEY: {}})}
-        )
-        if channel_names is not None:
-            # This expression returns a dataset now.
-            transformed_dict[k] = transformed_dict[k].assign_coords(c=channel_names)
 
     # mypy thinks that schema could be ShapesModel, PointsModel, ...
     transformed_data = DataTree.from_dict(transformed_dict)
