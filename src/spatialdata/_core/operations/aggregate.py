@@ -255,9 +255,9 @@ def _create_sdata_from_table_and_shapes(
 
 
 def _aggregate_image_by_labels(
-    values: DataArray | DataTree,
+    values: DataArray & DataTree,
     by: DataArray | DataTree,
-    agg_func: str | list[str] = "mean",
+    agg_func: str & list[str] = "mean",
     **kwargs: Any,
 ) -> ad.AnnData:
     """
