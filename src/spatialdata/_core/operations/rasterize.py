@@ -735,7 +735,7 @@ def _default_agg_func(
         return ds.sum(VALUES_COLUMN)
 
     if return_single_channel:
-        data[VALUES_COLUMN] = data[VALUES_COLUMN].cat.codes + 1
+        data[VALUES_COLUMN] = data[VALUES_COLUMN].cat.codes - 1
         return ds.first(VALUES_COLUMN)
 
     return ds.count_cat(VALUES_COLUMN)
