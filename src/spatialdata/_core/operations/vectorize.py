@@ -106,7 +106,6 @@ def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
 def _(element: GeoDataFrame, **kwargs: Any) -> GeoDataFrame:
     assert len(kwargs) == 0
     if isinstance(element.geometry.iloc[0], Polygon | MultiPolygon):
-        radius = np.sqrt(element.geometry.area / np.pi)
         centroids = _get_centroids(element)
         obs = pd.DataFrame({"radius": radius})
         obs = pd.merge(obs, centroids, left_index=True, right_index=True, how="inner")
