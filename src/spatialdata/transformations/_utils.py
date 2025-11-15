@@ -216,12 +216,6 @@ def _(data: DataTree) -> DataTree:
     out = {}
     for name, dt in data.items():
         new_coords = {}
-        for ax in spatial_coords:
-            max_dim = data["scale0"].sizes[ax]
-            n = dt.sizes[ax]
-            offset = max_dim / n / 2
-            coords = np.linspace(0, max_dim, n + 1)[:-1] + offset
-            new_coords[ax] = coords
 
         # Xarray now only accepts Dataset as dictionary values for DataTree.from_dict.
         out[name] = Dataset({img_name: dt[img_name].assign_coords(new_coords)})
