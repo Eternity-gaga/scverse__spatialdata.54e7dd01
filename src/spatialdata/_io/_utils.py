@@ -46,15 +46,24 @@ def ome_zarr_logger(level: Any) -> Generator[None, None, None]:
         logger.setLevel(current_level)
 
 
-def _get_transformations_from_ngff_dict(
-    list_of_encoded_ngff_transformations: list[dict[str, Any]]
-) -> MappingToCoordinateSystem_t:
-    list_of_ngff_transformations = [NgffBaseTransformation.from_dict(d) for d in list_of_encoded_ngff_transformations]
-    list_of_transformations = [BaseTransformation.from_ngff(t) for t in list_of_ngff_transformations]
-    transformations = {}
-    for ngff_t, t in zip(list_of_ngff_transformations, list_of_transformations, strict=True):
-        assert ngff_t.output_coordinate_system is not None
-        transformations[ngff_t.output_coordinate_system.name] = t
+def _get_transformations_from_ngff_dict(list_of_encoded_ngff_transformations:
+    list[dict[str, Any]]) ->MappingToCoordinateSystem_t:
+    """Convert a list of NGFF transformation dictionaries into a mapping of coordinate system transformations.
+    
+    Parameters
+    ----------
+    list_of_encoded_ngff_transformations
+        List of NGFF transformation dictionaries
+        
+    Returns
+    -------
+    Mapping from coordinate system names to transformation objects
+    """
+    transformations: MappingToCoordinateSystem_t = {}
+    for transformation_dict in list_of_encoded_ngff_transformations:
+        transformation = NgffBaseTransformation.from_dict(transformation_dict)
+        coordinate_system = transformation_dict["output_coordinate_system"]
+        transformations[coordinate_system] = transformation
     return transformations
 
 
