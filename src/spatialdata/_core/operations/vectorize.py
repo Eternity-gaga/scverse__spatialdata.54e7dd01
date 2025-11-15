@@ -184,10 +184,9 @@ def to_polygons(data: SpatialElement, buffer_resolution: int | None = None) -> G
 
 @to_polygons.register(DataArray)
 @to_polygons.register(DataTree)
-def _(
-    element: DataArray | DataArray | DataTree,
-    **kwargs: Any,
-) -> GeoDataFrame:
+def _(element: (DataArray | DataArray | DataTree), **kwargs: Any
+    ) ->GeoDataFrame:
+    """Convert raster labels to polygons by finding contours around each labeled region."""
     assert len(kwargs) == 0
     model = get_model(element)
     if model in (Image2DModel, Image3DModel):
@@ -201,30 +200,20 @@ def _(
     else:
         element_single_scale = element
 
-    chunk_sizes = element_single_scale.data.chunks
-
-    def _vectorize_chunk(chunk: np.ndarray, yoff: int, xoff: int) -> GeoDataFrame:  # type: ignore[type-arg]
-        gdf = _vectorize_mask(chunk)
-        gdf["chunk-location"] = f"({yoff}, {xoff})"
-        gdf.geometry = gdf.translate(xoff, yoff)
+    # convert the labels to polygons
+    mask = element_single_scale.values
+    if mask.ndim != 2:
+        raise RuntimeError("Only 2D labels are supported for polygon conversion")
+    
+    gdf = _vectorize_mask(mask)
+    if len(gdf) == 0:
         return gdf
 
-    tasks = [
-        dask.delayed(_vectorize_chunk)(chunk, sum(chunk_sizes[0][:iy]), sum(chunk_sizes[1][:ix]))
-        for iy, row in enumerate(element_single_scale.data.to_delayed())
-        for ix, chunk in enumerate(row)
-    ]
-
-    results = dask.compute(*tasks)
-    gdf = pd.concat(results)
-    gdf = GeoDataFrame([_dissolve_on_overlaps(*item) for item in gdf.groupby("label")], columns=["label", "geometry"])
-    gdf.index = gdf["label"]
-
-    transformations = get_transformation(element_single_scale, get_all=True)
-
+    # add transformations and return
+    transformations = get_transformation(element, get_all=True)
     assert isinstance(transformations, dict)
-
-    return ShapesModel.parse(gdf, transformations=transformations.copy())
+    gdf.attrs[ShapesModel.TRANSFORM_KEY] = transformations.copy()
+    return gdf
 
 
 def _region_props_to_polygons(region_props: RegionProperties) -> list[Polygon]:
