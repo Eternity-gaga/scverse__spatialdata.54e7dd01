@@ -299,7 +299,7 @@ class ImageTilesDataset(Dataset):
         tile: Any,
         dataset_table: AnnData,
         dataset_index: pd.DataFrame,
-        table_name: str | None,
+        table_name: None | str,
         return_annot: str | list[str] | None,
     ) -> tuple[Any, Any] | SpatialData:
         tile = ImageTilesDataset._ensure_single_scale(tile)
