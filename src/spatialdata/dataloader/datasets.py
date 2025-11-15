@@ -111,44 +111,6 @@ class ImageTilesDataset(Dataset):
     REGION_KEY = "region"
     IMAGE_KEY = "image"
 
-    def __init__(
-        self,
-        sdata: SpatialData,
-        regions_to_images: dict[str, str],
-        regions_to_coordinate_systems: dict[str, str],
-        tile_scale: float = 1.0,
-        tile_dim_in_units: float | None = None,
-        rasterize: bool = False,
-        return_annotations: str | list[str] | None = None,
-        table_name: str | None = None,
-        transform: Callable[[Any], Any] | None = None,
-        rasterize_kwargs: Mapping[str, Any] = MappingProxyType({}),
-    ):
-        from spatialdata import bounding_box_query
-        from spatialdata._core.operations.rasterize import rasterize as rasterize_fn
-
-        self._validate(sdata, regions_to_images, regions_to_coordinate_systems, return_annotations, table_name)
-        self._preprocess(tile_scale, tile_dim_in_units, rasterize, table_name)
-
-        if rasterize_kwargs is not None and len(rasterize_kwargs) > 0 and rasterize is False:
-            warnings.warn(
-                "rasterize_kwargs are passed to the rasterize function, but rasterize is set to False. The arguments "
-                "will be ignored. If you want to use the rasterize function, please set rasterize to True.",
-                UserWarning,
-                stacklevel=2,
-            )
-
-        self._crop_image: Callable[..., Any] = (
-            partial(
-                rasterize_fn,
-                **dict(rasterize_kwargs),
-            )
-            if rasterize
-            else bounding_box_query
-        )
-        self._return = self._get_return(return_annotations, table_name)
-        self.transform = transform
-
     def _validate(
         self,
         sdata: SpatialData,
@@ -350,31 +312,6 @@ class ImageTilesDataset(Dataset):
     def __len__(self) -> int:
         return len(self.dataset_index)
 
-    def __getitem__(self, idx: int) -> Any | SpatialData:
-        """Get item from the dataset."""
-        # get the row from the index
-        row = self.dataset_index.iloc[idx]
-        # get the tile coordinates
-        t_coords = self.tiles_coords.iloc[idx]
-
-        image = self.sdata[row["image"]]
-        tile = self._crop_image(
-            image,
-            axes=tuple(self.dims),
-            min_coordinate=t_coords[[f"min{i}" for i in self.dims]].values,
-            max_coordinate=t_coords[[f"max{i}" for i in self.dims]].values,
-            target_coordinate_system=row["cs"],
-        )
-        if self.transform is not None:
-            out = self._return(idx, tile)
-            return self.transform(out)
-        return self._return(idx, tile)
-
-    @property
-    def regions(self) -> list[str]:
-        """List of regions in the dataset."""
-        return self._regions
-
     @regions.setter
     def regions(self, regions: list[str]) -> None:  # D102
         self._regions = regions
@@ -448,10 +385,6 @@ class ImageTilesDataset(Dataset):
     def dims(self) -> list[str]:
         """Dimensions of the dataset."""
         return self._dims
-
-    @dims.setter
-    def dims(self, dims: list[str]) -> None:
-        self._dims = dims
 
 
 def _get_tile_coords(
