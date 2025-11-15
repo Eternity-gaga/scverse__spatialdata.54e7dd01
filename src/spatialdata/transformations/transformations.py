@@ -36,6 +36,20 @@ class BaseTransformation(ABC):
     """Base class for all transformations."""
 
     @staticmethod
+    def _xarray_coords_reorder_axes(data: DataArray) -> DataArray:
+        axes = BaseTransformation._xarray_coords_get_coords(data)
+        data = data.sel(dim=["x", "y", "z"]) if "z" in axes else data.sel(dim=["x", "y"])
+        BaseTransformation._xarray_coords_validate_axes(data)
+        return data
+
+    # order of the composition: self is applied first, then the transformation passed as argument
+    def compose_with(self, transformations: Union[BaseTransformation, list[BaseTransformation]]) -> BaseTransformation:
+        if isinstance(transformations, BaseTransformation):
+            return Sequence([self, transformations])
+        else:
+            return Sequence([self, *transformations])
+
+    @staticmethod
     def validate_axes(axes: tuple[ValidAxis_t, ...]) -> None:
         """Validate the axes.
 
@@ -46,38 +60,35 @@ class BaseTransformation(ABC):
 
         validate_axes(axes)
 
-    @staticmethod
-    def _empty_affine_matrix(input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
-        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
-        m[-1, -1] = 1
-        return m
+    # def __eq__(self, other: Any) -> bool:
+    #     if not isinstance(other, BaseTransformation):
+    #         raise NotImplementedError("Cannot compare BaseTransformation with other types")
+    #     return self.to_dict() == other.to_dict()
 
-    def _indent(self, indent: int) -> str:
-        return " " * indent * 4
-
+    # helper functions to transform coordinates; we use an internal representation based on xarray.DataArray
+    #
+    # warning: the function _transform_coordinates() will always expect points that are x, y or x, y, z and return
+    # points that are x, y or x, y, z (it allows the case in which the number of dimensions changes) the function
+    # to_affine_matrix() is public so it doesn't add this costraint, but this function is used only to transform
+    # SpatialElements, where we always have x, y, z
     @abstractmethod
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        pass
+    def _transform_coordinates(self, data: DataArray) -> DataArray:
+        raise NotImplementedError
 
-    def _repr_indent(self, indent: int = 0) -> str:
-        s = f"{self._indent(indent)}{type(self).__name__} "
-        s += f"{self._repr_transformation_description(indent + 1)}"
-        return s
+    def to_affine(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> Affine:
+        affine_matrix = self.to_affine_matrix(input_axes, output_axes)
+        return Affine(affine_matrix, input_axes, output_axes)
 
     def __repr__(self) -> str:
         return self._repr_indent(0)
 
-    @classmethod
-    @abstractmethod
-    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
-        pass
+    # @abstractmethod
+    # def transform_points(self, points: ArrayLike) -> ArrayLike:
+    #     pass
 
-    @classmethod
-    def from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
-        if type(t) not in TRANSFORMATIONS_MAP:
-            raise ValueError(f"Conversion from {type(t)} to BaseTransformation is not supported")
-        transformation = TRANSFORMATIONS_MAP[type(t)]._from_ngff(t)
-        return transformation
+    @abstractmethod
+    def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
+        pass
 
     @abstractmethod
     def to_ngff(
@@ -88,6 +99,45 @@ class BaseTransformation(ABC):
         output_coordinate_system_name: str | None = None,
     ) -> NgffBaseTransformation:
         pass
+
+    def _repr_indent(self, indent: int = 0) -> str:
+        s = f"{self._indent(indent)}{type(self).__name__} "
+        s += f"{self._repr_transformation_description(indent + 1)}"
+        return s
+
+    @classmethod
+    def from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
+        if type(t) not in TRANSFORMATIONS_MAP:
+            raise ValueError(f"Conversion from {type(t)} to BaseTransformation is not supported")
+        transformation = TRANSFORMATIONS_MAP[type(t)]._from_ngff(t)
+        return transformation
+
+    @staticmethod
+    def _xarray_coords_get_column(data: DataArray, axis: ValidAxis_t) -> DataArray:
+        return data[:, data["dim"] == axis]
+
+    # utils for the internal representation of coordinates using xarray
+    @staticmethod
+    def _xarray_coords_get_coords(data: DataArray) -> tuple[ValidAxis_t, ...]:
+        axes = data.coords["dim"].data.tolist()
+        assert isinstance(axes, list)
+        return tuple(axes)
+
+    @staticmethod
+    def _xarray_coords_validate_axes(data: DataArray) -> None:
+        axes = BaseTransformation._xarray_coords_get_coords(data)
+        if axes not in [("x", "y"), ("x", "y", "z")]:
+            raise ValueError(f"Invalid axes: {axes}")
+
+    @abstractmethod
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        pass
+
+    def _get_n_spatial_dims(self, axes: tuple[str, ...]) -> int:
+        valid_axes = {("c", "z", "y", "x"): 3, ("c", "y", "x"): 2, ("z", "y", "x"): 3, ("y", "x"): 2}
+        if axes not in valid_axes:
+            raise ValueError(f"Invalid axes: {axes}")
+        return valid_axes[axes]
 
     def _get_default_coordinate_system(
         self,
@@ -113,60 +163,8 @@ class BaseTransformation(ABC):
             cs.name = DEFAULT_COORDINATE_SYSTEM
         return cs
 
-    @abstractmethod
-    def inverse(self) -> BaseTransformation:
-        pass
-
-    # @abstractmethod
-    # def transform_points(self, points: ArrayLike) -> ArrayLike:
-    #     pass
-
-    @abstractmethod
-    def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
-        pass
-
-    def to_affine(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> Affine:
-        affine_matrix = self.to_affine_matrix(input_axes, output_axes)
-        return Affine(affine_matrix, input_axes, output_axes)
-
-    # order of the composition: self is applied first, then the transformation passed as argument
-    def compose_with(self, transformations: Union[BaseTransformation, list[BaseTransformation]]) -> BaseTransformation:
-        if isinstance(transformations, BaseTransformation):
-            return Sequence([self, transformations])
-        else:
-            return Sequence([self, *transformations])
-
-    # def __eq__(self, other: Any) -> bool:
-    #     if not isinstance(other, BaseTransformation):
-    #         raise NotImplementedError("Cannot compare BaseTransformation with other types")
-    #     return self.to_dict() == other.to_dict()
-
-    # helper functions to transform coordinates; we use an internal representation based on xarray.DataArray
-    #
-    # warning: the function _transform_coordinates() will always expect points that are x, y or x, y, z and return
-    # points that are x, y or x, y, z (it allows the case in which the number of dimensions changes) the function
-    # to_affine_matrix() is public so it doesn't add this costraint, but this function is used only to transform
-    # SpatialElements, where we always have x, y, z
-    @abstractmethod
-    def _transform_coordinates(self, data: DataArray) -> DataArray:
-        raise NotImplementedError
-
-    # utils for the internal representation of coordinates using xarray
-    @staticmethod
-    def _xarray_coords_get_coords(data: DataArray) -> tuple[ValidAxis_t, ...]:
-        axes = data.coords["dim"].data.tolist()
-        assert isinstance(axes, list)
-        return tuple(axes)
-
-    @staticmethod
-    def _xarray_coords_get_column(data: DataArray, axis: ValidAxis_t) -> DataArray:
-        return data[:, data["dim"] == axis]
-
-    @staticmethod
-    def _xarray_coords_validate_axes(data: DataArray) -> None:
-        axes = BaseTransformation._xarray_coords_get_coords(data)
-        if axes not in [("x", "y"), ("x", "y", "z")]:
-            raise ValueError(f"Invalid axes: {axes}")
+    def _indent(self, indent: int) -> str:
+        return " " * indent * 4
 
     @staticmethod
     def _xarray_coords_filter_axes(data: DataArray, axes: Optional[tuple[ValidAxis_t, ...]] = None) -> DataArray:
@@ -174,18 +172,20 @@ class BaseTransformation(ABC):
             axes = ("x", "y", "z")
         return data[:, data["dim"].isin(axes)]
 
-    @staticmethod
-    def _xarray_coords_reorder_axes(data: DataArray) -> DataArray:
-        axes = BaseTransformation._xarray_coords_get_coords(data)
-        data = data.sel(dim=["x", "y", "z"]) if "z" in axes else data.sel(dim=["x", "y"])
-        BaseTransformation._xarray_coords_validate_axes(data)
-        return data
+    @abstractmethod
+    def inverse(self) -> BaseTransformation:
+        pass
 
-    def _get_n_spatial_dims(self, axes: tuple[str, ...]) -> int:
-        valid_axes = {("c", "z", "y", "x"): 3, ("c", "y", "x"): 2, ("z", "y", "x"): 3, ("y", "x"): 2}
-        if axes not in valid_axes:
-            raise ValueError(f"Invalid axes: {axes}")
-        return valid_axes[axes]
+    @classmethod
+    @abstractmethod
+    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
+        pass
+
+    @staticmethod
+    def _empty_affine_matrix(input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
+        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
+        m[-1, -1] = 1
+        return m
 
     @abstractmethod
     def __eq__(self, other: Any) -> bool:
