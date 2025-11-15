@@ -353,6 +353,7 @@ class NgffAffine(NgffBaseTransformation):
     def _affine_matrix_from_input_and_output_axes(
         cls, input_axes: tuple[str, ...], output_axes: tuple[str, ...]
     ) -> ArrayLike:
+        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
         """
         computes a permutation matrix to match the input and output axes.
 
@@ -363,16 +364,15 @@ class NgffAffine(NgffBaseTransformation):
         output_axes
             the output axes.
         """
-        from spatialdata.models import C, X, Y, Z
-
-        assert all(ax in (X, Y, Z, C) for ax in input_axes)
         assert all(ax in (X, Y, Z, C) for ax in output_axes)
-        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
         for output_ax in output_axes:
             for input_ax in input_axes:
                 if output_ax == input_ax:
                     m[output_axes.index(output_ax), input_axes.index(input_ax)] = 1
         m[-1, -1] = 1
+        from spatialdata.models import C, X, Y, Z
+
+        assert all(ax in (X, Y, Z, C) for ax in input_axes)
         return m
 
     @classmethod
