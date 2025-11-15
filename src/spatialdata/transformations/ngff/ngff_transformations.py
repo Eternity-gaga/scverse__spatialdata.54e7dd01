@@ -38,42 +38,82 @@ class NgffBaseTransformation(ABC):
     input_coordinate_system: Optional[NgffCoordinateSystem] = None
     output_coordinate_system: Optional[NgffCoordinateSystem] = None
 
-    def __init__(
-        self,
-        input_coordinate_system: Optional[NgffCoordinateSystem] = None,
-        output_coordinate_system: Optional[NgffCoordinateSystem] = None,
-    ) -> None:
-        self.input_coordinate_system = input_coordinate_system
-        self.output_coordinate_system = output_coordinate_system
+    # order of the composition: self is applied first, then the transformation passed as argument
+    def compose_with(self, transformation: "NgffBaseTransformation") -> "NgffBaseTransformation":
+        """
+        Compose the transfomation object with another transformation
 
-    def _indent(self, indent: int) -> str:
-        return " " * indent * 4
+        Parameters
+        ----------
+        transformation
+            The transformation to compose with.
 
-    def _repr_transformation_signature(self, indent: int = 0) -> str:
-        domain = ", ".join(self.input_coordinate_system.axes_names) if self.input_coordinate_system is not None else ""
-        if self.output_coordinate_system is not None:
-            codomain = ", ".join(self.output_coordinate_system.axes_names)
-        else:
-            codomain = ""
-        return f"{self._indent(indent)}{type(self).__name__} ({domain} -> {codomain})"
+        Returns
+        -------
+        The compoesed transformation.
+
+        Notes
+        -------
+        Self is applied first, then the transformation passed as argument.
+        """
+        return NgffSequence([self, transformation])
+
+    @abstractmethod
+    def to_affine(self) -> "NgffAffine":
+        """Convert the transformation to an affine transformation, whenever the conversion can be made."""
+
+    def __eq__(self, other: Any) -> bool:
+        if not isinstance(other, NgffBaseTransformation):
+            raise NotImplementedError("Cannot compare NgffBaseTransformation with other types")
+        return self.to_dict() == other.to_dict()
+
+    @abstractmethod
+    def transform_points(self, points: ArrayLike) -> ArrayLike:
+        """
+        Transform points (coordinates).
+
+        Notes
+        -------
+        This function will check if the dimensionality of the input and output coordinate systems of the
+        transformation are compatible with the given points.
+        """
 
     @abstractmethod
     def _repr_transformation_description(self, indent: int = 0) -> str:
         """Helper function to compute the __repr__ of the transformation."""
+
+    def _update_dict_with_input_output_cs(self, d: Transformation_t) -> None:
+        """
+        Update a transformation dictionary with the transformation's input and output coordinate systems.
+
+        Parameters
+        ----------
+        d
+            The dictionary to be updated.
+
+        Notes
+        -------
+        Use of this helper function.
+        A transformation is saved to disk as a json string. When loaded this is represented by a dictionary.
+        We allow transformations to be defined even when the input and output coordinate systems are not
+        specified (for instance the transformations inside a Sequence transformation don't necessarily
+        specity the input and output coordinate system). This helper function puts the input and output
+        coordinate system back into the dict.
+        """
+        if self.input_coordinate_system is not None:
+            d["input"] = self.input_coordinate_system
+            if isinstance(d["input"], NgffCoordinateSystem):
+                d["input"] = d["input"].to_dict()
+        if self.output_coordinate_system is not None:
+            d["output"] = self.output_coordinate_system
+            if isinstance(d["output"], NgffCoordinateSystem):
+                d["output"] = d["output"].to_dict()
 
     def _repr_indent(self, indent: int = 0) -> str:
         if isinstance(self, NgffIdentity):
             return f"{self._repr_transformation_signature(indent)}"
         else:
             return f"{self._repr_transformation_signature(indent)}\n{self._repr_transformation_description(indent + 1)}"
-
-    def __repr__(self) -> str:
-        return self._repr_indent(0)
-
-    @classmethod
-    @abstractmethod
-    def _from_dict(cls, d: Transformation_t) -> "NgffBaseTransformation":
-        pass
 
     @classmethod
     def from_dict(cls, d: Transformation_t) -> "NgffBaseTransformation":
@@ -107,36 +147,19 @@ class NgffBaseTransformation(ABC):
         Return the Python dict representation of the transformation.
         """
 
-    def _update_dict_with_input_output_cs(self, d: Transformation_t) -> None:
-        """
-        Update a transformation dictionary with the transformation's input and output coordinate systems.
+    @staticmethod
+    def _parse_list_into_array(array: Union[list[Number], list[list[Number]], ArrayLike]) -> ArrayLike:
+        """Parse a list or numbers, or a list of lists of numbers, into a float numpy array."""
+        if isinstance(array, list):
+            array = np.array(array)
+        if array.dtype != float:
+            array = array.astype(float)
+        return array
 
-        Parameters
-        ----------
-        d
-            The dictionary to be updated.
-
-        Notes
-        -------
-        Use of this helper function.
-        A transformation is saved to disk as a json string. When loaded this is represented by a dictionary.
-        We allow transformations to be defined even when the input and output coordinate systems are not
-        specified (for instance the transformations inside a Sequence transformation don't necessarily
-        specity the input and output coordinate system). This helper function puts the input and output
-        coordinate system back into the dict.
-        """
-        if self.input_coordinate_system is not None:
-            d["input"] = self.input_coordinate_system
-            if isinstance(d["input"], NgffCoordinateSystem):
-                d["input"] = d["input"].to_dict()
-        if self.output_coordinate_system is not None:
-            d["output"] = self.output_coordinate_system
-            if isinstance(d["output"], NgffCoordinateSystem):
-                d["output"] = d["output"].to_dict()
-
+    @classmethod
     @abstractmethod
-    def inverse(self) -> "NgffBaseTransformation":
-        """Return the inverse of the transformation."""
+    def _from_dict(cls, d: Transformation_t) -> "NgffBaseTransformation":
+        pass
 
     @abstractmethod
     def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -145,20 +168,39 @@ class NgffBaseTransformation(ABC):
         compatible with the transformation.
         """
 
-    @abstractmethod
-    def transform_points(self, points: ArrayLike) -> ArrayLike:
-        """
-        Transform points (coordinates).
+    def __repr__(self) -> str:
+        return self._repr_indent(0)
 
-        Notes
-        -------
-        This function will check if the dimensionality of the input and output coordinate systems of the
-        transformation are compatible with the given points.
-        """
+    def _indent(self, indent: int) -> str:
+        return " " * indent * 4
 
-    @abstractmethod
-    def to_affine(self) -> "NgffAffine":
-        """Convert the transformation to an affine transformation, whenever the conversion can be made."""
+    def __init__(
+        self,
+        input_coordinate_system: Optional[NgffCoordinateSystem] = None,
+        output_coordinate_system: Optional[NgffCoordinateSystem] = None,
+    ) -> None:
+        self.input_coordinate_system = input_coordinate_system
+        self.output_coordinate_system = output_coordinate_system
+
+    def _repr_transformation_signature(self, indent: int = 0) -> str:
+        domain = ", ".join(self.input_coordinate_system.axes_names) if self.input_coordinate_system is not None else ""
+        if self.output_coordinate_system is not None:
+            codomain = ", ".join(self.output_coordinate_system.axes_names)
+        else:
+            codomain = ""
+        return f"{self._indent(indent)}{type(self).__name__} ({domain} -> {codomain})"
+
+    def _get_axes_from_coordinate_systems(
+        self,
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """Get the input and output coordinate systems' axes"""
+        if not isinstance(self.input_coordinate_system, NgffCoordinateSystem):
+            raise ValueError("Input coordinate system not specified")
+        if not isinstance(self.output_coordinate_system, NgffCoordinateSystem):
+            raise ValueError("Output coordinate system not specified")
+        input_axes = self.input_coordinate_system.axes_names
+        output_axes = self.output_coordinate_system.axes_names
+        return input_axes, output_axes
 
     def _validate_transform_points_shapes(self, input_size: int, points_shape: tuple[int, ...]) -> None:
         """
@@ -177,51 +219,9 @@ class NgffBaseTransformation(ABC):
                 f"the number of spatial dimensions. Points shape: {points_shape}, input size: {input_size}"
             )
 
-    # order of the composition: self is applied first, then the transformation passed as argument
-    def compose_with(self, transformation: "NgffBaseTransformation") -> "NgffBaseTransformation":
-        """
-        Compose the transfomation object with another transformation
-
-        Parameters
-        ----------
-        transformation
-            The transformation to compose with.
-
-        Returns
-        -------
-        The compoesed transformation.
-
-        Notes
-        -------
-        Self is applied first, then the transformation passed as argument.
-        """
-        return NgffSequence([self, transformation])
-
-    def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, NgffBaseTransformation):
-            raise NotImplementedError("Cannot compare NgffBaseTransformation with other types")
-        return self.to_dict() == other.to_dict()
-
-    def _get_axes_from_coordinate_systems(
-        self,
-    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        """Get the input and output coordinate systems' axes"""
-        if not isinstance(self.input_coordinate_system, NgffCoordinateSystem):
-            raise ValueError("Input coordinate system not specified")
-        if not isinstance(self.output_coordinate_system, NgffCoordinateSystem):
-            raise ValueError("Output coordinate system not specified")
-        input_axes = self.input_coordinate_system.axes_names
-        output_axes = self.output_coordinate_system.axes_names
-        return input_axes, output_axes
-
-    @staticmethod
-    def _parse_list_into_array(array: Union[list[Number], list[list[Number]], ArrayLike]) -> ArrayLike:
-        """Parse a list or numbers, or a list of lists of numbers, into a float numpy array."""
-        if isinstance(array, list):
-            array = np.array(array)
-        if array.dtype != float:
-            array = array.astype(float)
-        return array
+    @abstractmethod
+    def inverse(self) -> "NgffBaseTransformation":
+        """Return the inverse of the transformation."""
 
 
 NGFF_TRANSFORMATIONS: dict[str, type[NgffBaseTransformation]] = {}

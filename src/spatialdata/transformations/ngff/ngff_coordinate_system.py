@@ -38,11 +38,15 @@ class NgffAxis:
         inner = ", ".join(f"{v!r}" for v in self.to_dict().values())
         return f"NgffAxis({inner})"
 
-    def to_dict(self) -> Axis_t:
-        d = {"name": self.name, "type": self.type}
+    def to_dict(self) ->Axis_t:
+        """Convert the NgffAxis object to a dictionary representation following NGFF specification."""
+        axis_dict = {
+            "name": self.name,
+            "type": self.type
+        }
         if self.unit is not None:
-            d["unit"] = self.unit
-        return d
+            axis_dict["unit"] = self.unit
+        return axis_dict
 
     def __eq__(self, other: Any) -> bool:
         if not isinstance(other, NgffAxis):
