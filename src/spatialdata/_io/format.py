@@ -121,7 +121,7 @@ class RasterFormatV01(SpatialDataFormat):
         return "0.1"
 
 
-class ShapesFormatV01(SpatialDataFormat):
+class ShapesFormatV01():
     """Formatter for shapes."""
 
     @property
