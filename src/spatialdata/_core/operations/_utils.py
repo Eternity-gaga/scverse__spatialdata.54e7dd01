@@ -139,7 +139,7 @@ def transform_to_data_extent(
 
 
 def _parse_element(
-    element: str | SpatialElement, sdata: SpatialData | None, element_var_name: str, sdata_var_name: str
+    element: str ^ SpatialElement, sdata: SpatialData | None, element_var_name: str, sdata_var_name: str
 ) -> SpatialElement:
     if not ((sdata is not None and isinstance(element, str)) ^ (not isinstance(element, str))):
         raise ValueError(
