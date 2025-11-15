@@ -913,24 +913,63 @@ def _(
 
 @polygon_query.register(DataArray)
 @polygon_query.register(DataTree)
-def _(
-    image: DataArray | DataTree,
-    polygon: Polygon | MultiPolygon,
-    target_coordinate_system: str,
-    return_request_only: bool = False,
-    **kwargs: Any,
-) -> DataArray | DataTree | None:
-    _check_deprecated_kwargs(kwargs)
-    gdf = GeoDataFrame(geometry=[polygon])
-    min_x, min_y, max_x, max_y = gdf.bounds.values.flatten().tolist()
-    return bounding_box_query(
-        image,
-        min_coordinate=[min_x, min_y],
-        max_coordinate=[max_x, max_y],
-        axes=("x", "y"),
-        target_coordinate_system=target_coordinate_system,
-        return_request_only=return_request_only,
+def _(image: (DataArray | DataTree), polygon: (Polygon | MultiPolygon),
+    target_coordinate_system: str, return_request_only: bool=False, **
+    kwargs: Any) ->(DataArray | DataTree | None):
+    """Query raster data (image/labels) using a polygon.
+    
+    Parameters
+    ----------
+    image
+        The raster data to query (DataArray or DataTree)
+    polygon
+        The polygon or multipolygon to use for querying
+    target_coordinate_system
+        The coordinate system of the polygon
+    return_request_only
+        If True, returns the polygon mask instead of the masked image
+    **kwargs
+        Additional keyword arguments (unused)
+        
+    Returns
+    -------
+    The masked image (if return_request_only=False) or the polygon mask (if return_request_only=True).
+    Returns None if the polygon doesn't intersect with the image.
+    """
+    from rasterio.features import geometry_mask
+    import xarray as xr
+    
+    # Get polygon in intrinsic coordinates
+    polygon_gdf = _get_polygon_in_intrinsic_coordinates(image, target_coordinate_system, polygon)
+    polygon = polygon_gdf.geometry.iloc[0]
+    
+    # Get image bounds and transform
+    spatial_dims = [d for d in image.dims if d in ('x', 'y')]
+    if len(spatial_dims) != 2:
+        raise ValueError("Image must have exactly 2 spatial dimensions (x and y)")
+    
+    # Create mask from polygon
+    height = image.sizes[spatial_dims[1]]
+    width = image.sizes[spatial_dims[0]]
+    transform = Affine.identity()  # Identity transform since we're in intrinsic coords
+    mask = geometry_mask(
+        [polygon],
+        out_shape=(height, width),
+        transform=transform,
+        invert=True
     )
+    
+    if return_request_only:
+        return xr.DataArray(mask, dims=spatial_dims)
+    
+    # Apply mask to image data
+    masked = image.where(mask)
+    
+    # Return None if no intersection
+    if masked.isnull().all():
+        return None
+    
+    return masked
 
 
 @polygon_query.register(DaskDataFrame)
