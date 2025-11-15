@@ -64,7 +64,7 @@ def to_circles(
 
 @to_circles.register(DataArray)
 @to_circles.register(DataTree)
-def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
+def _(element: DataTree | DataArray, **kwargs: Any) -> GeoDataFrame:
     assert len(kwargs) == 0
     model = get_model(element)
     if model in (Image2DModel, Image3DModel):
@@ -82,7 +82,7 @@ def _(element: DataArray | DataTree, **kwargs: Any) -> GeoDataFrame:
     # find the area of labels, estimate the radius from it; find the centroids
     axes = get_axes_names(element)
     model = Image3DModel if "z" in axes else Image2DModel
-    ones = model.parse(np.ones((1,) + shape), dims=("c",) + axes)
+    ones = model.parse(np.ones(shape + (1,)), dims=("c",) + axes)
     aggregated = aggregate(values=ones, by=element_single_scale, agg_func="sum")["table"]
     areas = aggregated.X.todense().A1.reshape(-1)
     aobs = aggregated.obs

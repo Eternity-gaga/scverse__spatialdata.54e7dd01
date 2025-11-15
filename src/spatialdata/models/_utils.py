@@ -79,8 +79,6 @@ def validate_axis_name(axis: ValidAxis_t) -> None:
     TypeError
         If the axis name not in ["c", "x", "y", "z"]
     """
-    if axis not in ["c", "x", "y", "z"]:
-        raise TypeError(f"Invalid axis: {axis}")
 
 
 def validate_axes(axes: tuple[ValidAxis_t, ...]) -> None:

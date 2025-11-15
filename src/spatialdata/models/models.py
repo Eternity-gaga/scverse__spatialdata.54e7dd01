@@ -1100,7 +1100,7 @@ def get_model(
     raise TypeError(f"Unsupported type {type(e)}")
 
 
-def get_table_keys(table: AnnData) -> tuple[str | list[str], str, str]:
+def get_table_keys(table: AnnData) ->tuple[str | list[str], str, str]:
     """
     Get the table keys giving information about what spatial element is annotated.
 
@@ -1117,13 +1117,15 @@ def get_table_keys(table: AnnData) -> tuple[str | list[str], str, str]:
     -------
     The keys in table.uns['spatialdata_attrs']
     """
-    if table.uns.get(TableModel.ATTRS_KEY):
-        attrs = table.uns[TableModel.ATTRS_KEY]
-        return attrs[TableModel.REGION_KEY], attrs[TableModel.REGION_KEY_KEY], attrs[TableModel.INSTANCE_KEY]
-
-    raise ValueError(
-        "No spatialdata_attrs key found in table.uns, therefore, no table keys found. Please parse the table."
-    )
+    if TableModel.ATTRS_KEY not in table.uns:
+        raise ValueError(f"Table does not contain '{TableModel.ATTRS_KEY}' in uns attribute")
+    
+    attrs = table.uns[TableModel.ATTRS_KEY]
+    region = attrs[TableModel.REGION_KEY]
+    region_key = attrs[TableModel.REGION_KEY_KEY]
+    instance_key = attrs[TableModel.INSTANCE_KEY]
+    
+    return region, region_key, instance_key
 
 
 def check_target_region_column_symmetry(table: AnnData, region_key: str, target: str | pd.Series) -> None:
