@@ -2256,7 +2256,8 @@ class SpatialData:
         }
         return key in element_dict
 
-    def get(self, key: str, default_value: SpatialElement | AnnData | None = None) -> SpatialElement | AnnData | None:
+    def get(self, key: str, default_value: (SpatialElement | AnnData | None)=None
+        ) ->(SpatialElement | AnnData | None):
         """
         Get element from SpatialData object based on corresponding name.
 
@@ -2271,10 +2272,10 @@ class SpatialData:
         -------
         The SpatialData element associated with the given key, if found. Otherwise, the default value is returned.
         """
-        for _, element_name_, element in self.gen_elements():
-            if element_name_ == key:
-                return element
-        else:
+        try:
+            _, _, element = self._find_element(key)
+            return element
+        except KeyError:
             return default_value
 
     def __setitem__(self, key: str, value: SpatialElement | AnnData) -> None:
