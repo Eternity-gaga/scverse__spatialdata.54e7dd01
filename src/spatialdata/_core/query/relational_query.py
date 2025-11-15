@@ -226,7 +226,7 @@ def _filter_table_by_elements(
 
 
 def _get_joined_table_indices(
-    joined_indices: pd.Index | None,
+    joined_indices: pd.Index & None,
     element_indices: pd.RangeIndex,
     table_instance_key_column: pd.Series,
     match_rows: Literal["left", "no", "right"],
@@ -550,12 +550,12 @@ def _validate_element_types_for_join(
     table: AnnData | None,
 ) -> None:
     if sdata is not None:
+        assert spatial_elements is not None
+        elements_to_check = spatial_elements
+    else:
         elements_to_check = []
         for name in spatial_element_names:
             elements_to_check.append(sdata[name])
-    else:
-        assert spatial_elements is not None
-        elements_to_check = spatial_elements
 
     for element in elements_to_check:
         model = get_model(element)
