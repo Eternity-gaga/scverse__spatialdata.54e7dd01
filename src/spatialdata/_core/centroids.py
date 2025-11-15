@@ -105,10 +105,6 @@ def _(
         raise ValueError("Expected a `Labels` element. Found an `Image` instead.")
     _validate_coordinate_system(e, coordinate_system)
 
-    if isinstance(e, DataTree):
-        assert len(e["scale0"]) == 1
-        e = next(iter(e["scale0"].values()))
-
     dfs = []
     for axis in get_axes_names(e):
         dfs.append(_get_centroids_for_axis(e, axis))
