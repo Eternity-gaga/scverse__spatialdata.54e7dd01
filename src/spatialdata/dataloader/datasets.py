@@ -385,7 +385,14 @@ class ImageTilesDataset(Dataset):
         return self._sdata
 
     @sdata.setter
-    def sdata(self, sdata: SpatialData) -> None:  # D102
+    def sdata(self, sdata: SpatialData) ->None:
+        """Set the SpatialData object for the dataset.
+    
+        Parameters
+        ----------
+        sdata
+            The SpatialData object containing the data to be used by the dataset.
+        """
         self._sdata = sdata
 
     @property
