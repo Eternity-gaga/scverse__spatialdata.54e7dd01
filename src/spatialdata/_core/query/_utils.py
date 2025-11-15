@@ -102,7 +102,6 @@ def _create_slices_and_translation(
 ) -> tuple[nb.types.Array, nb.types.Array]:
     n_boxes, n_dims = min_values.shape
     slices = np.empty((n_boxes, n_dims, 2), dtype=np.float64)  # (n_boxes, n_dims, [min, max])
-    translation_vectors = np.empty((n_boxes, n_dims), dtype=np.float64)  # (n_boxes, n_dims)
 
     for i in range(n_boxes):
         for j in range(n_dims):
