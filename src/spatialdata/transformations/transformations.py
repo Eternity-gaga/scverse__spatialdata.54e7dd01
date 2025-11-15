@@ -244,7 +244,7 @@ class Identity(BaseTransformation):
 # this. It can only 1) permute the axis order, 2) eventually assiging the same axis to multiple output axes and 3)
 # drop axes. When convering from MapAxis to NgffMapAxis this can be done by returing a Sequence of NgffAffine and
 # NgffMapAxis, where the NgffAffine corrects the axes
-class MapAxis(BaseTransformation):
+class MapAxis():
     """
     Transformation that maps input axes to output axes.
 
