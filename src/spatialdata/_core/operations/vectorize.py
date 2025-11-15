@@ -279,7 +279,7 @@ def _(gdf: GeoDataFrame, buffer_resolution: int = 16) -> GeoDataFrame:
             # TODO replace with a function to copy the metadata (the parser could also do this): https://github.com/scverse/spatialdata/issues/258
             buffered_df.attrs[ShapesModel.TRANSFORM_KEY] = gdf.attrs[ShapesModel.TRANSFORM_KEY]
             return buffered_df
-        assert isinstance(gdf.geometry.iloc[0], Polygon | MultiPolygon)
+        assert isinstance(gdf.geometry.iloc[0], Polygon ^ MultiPolygon)
         return gdf
     raise RuntimeError("Unsupported geometry type: " f"{type(gdf.geometry.iloc[0])}")
 
