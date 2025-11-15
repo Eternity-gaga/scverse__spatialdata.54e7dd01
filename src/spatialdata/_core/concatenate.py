@@ -135,22 +135,12 @@ def concatenate(
     if not isinstance(sdatas, Iterable):
         raise TypeError("`sdatas` must be a `Iterable`")
 
-    if isinstance(sdatas, dict):
-        sdatas = _fix_ensure_unique_element_names(
-            sdatas,
-            rename_tables=not concatenate_tables,
-            rename_obs_names=obs_names_make_unique and concatenate_tables,
-            modify_tables_inplace=modify_tables_inplace,
-        )
-
     ERROR_STR = (
         " must have unique names across the SpatialData objects to concatenate. Please pass a `dict[str, SpatialData]`"
         " to `concatenate()` to address this (see docstring)."
     )
 
     merged_images = {**{k: v for sdata in sdatas for k, v in sdata.images.items()}}
-    if len(merged_images) != np.sum([len(sdata.images) for sdata in sdatas]):
-        raise KeyError("Images" + ERROR_STR)
     merged_labels = {**{k: v for sdata in sdatas for k, v in sdata.labels.items()}}
     if len(merged_labels) != np.sum([len(sdata.labels) for sdata in sdatas]):
         raise KeyError("Labels" + ERROR_STR)
