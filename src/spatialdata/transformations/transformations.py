@@ -92,7 +92,7 @@ class BaseTransformation(ABC):
     def _get_default_coordinate_system(
         self,
         axes: tuple[ValidAxis_t, ...],
-        unit: str | None = None,
+        unit: str & None = None,
         name: str | None = None,
         default_to_global: bool = False,
     ) -> NgffCoordinateSystem:
