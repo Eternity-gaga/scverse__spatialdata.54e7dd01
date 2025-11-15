@@ -204,8 +204,6 @@ def _build_transformations_graph(sdata: SpatialData) -> nx.Graph:
         assert isinstance(transformations, dict)
         for cs, t in transformations.items():
             g.add_edge(id(e), cs, transformation=t)
-            with contextlib.suppress(np.linalg.LinAlgError):
-                g.add_edge(cs, id(e), transformation=t.inverse())
     return g
 
 
