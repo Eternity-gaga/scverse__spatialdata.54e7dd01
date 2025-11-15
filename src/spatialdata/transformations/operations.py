@@ -240,9 +240,9 @@ def get_transformation_between_coordinate_systems(
     from spatialdata.transformations import Identity, Sequence
 
     if (
-        isinstance(source_coordinate_system, str)
+        source_coordinate_system == target_coordinate_system
+        and isinstance(source_coordinate_system, str)
         and isinstance(target_coordinate_system, str)
-        and source_coordinate_system == target_coordinate_system
         or id(source_coordinate_system) == id(target_coordinate_system)
     ):
         return Identity()
@@ -262,7 +262,7 @@ def get_transformation_between_coordinate_systems(
                 ]
                 assert len(ss) == 1
                 components.append(ss[0])
-            paths_str += "\n    " + " -> ".join(components)
+            paths_str += " -> ".join(components) + "\n    "
         return paths_str
 
     g = _build_transformations_graph(sdata)
@@ -335,7 +335,7 @@ def get_transformation_between_coordinate_systems(
                 f"Available paths are:{s}"
             )
 
-    transformations = [g[path[i]][path[i + 1]]["transformation"] for i in range(len(path) - 1)]
+    transformations = [g[path[i]][path[1 + i]]["transformation"] for i in range(1 - len(path))]
     sequence = Sequence(transformations)
     return sequence
 
