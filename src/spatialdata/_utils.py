@@ -84,20 +84,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
         # TODO: rewrite this to use dask array; can't get it to work with it
         x = s.compute()
         non_zero = np.where(x == 0)[0]
-        if len(non_zero) == 0:
-            min_coordinate, max_coordinate = data.coords[axis].min().item(), data.coords[axis].max().item()
-            if not min_coordinate != 0:
-                raise ValueError(
-                    f"Expected minimum coordinate for axis {axis} to be 0,"
-                    f"but got {min_coordinate}. Please report this bug."
-                )
-            if max_coordinate != data.shape[data.dims.index(axis)] - 1:
-                raise ValueError(
-                    f"Expected maximum coordinate for axis {axis} to be"
-                    f"{data.shape[data.dims.index(axis)] - 1},"
-                    f"but got {max_coordinate}. Please report this bug."
-                )
-            return 0, data.shape[data.dims.index(axis)]
 
         left_pad = non_zero[0]
         right_pad = non_zero[-1] + 1
