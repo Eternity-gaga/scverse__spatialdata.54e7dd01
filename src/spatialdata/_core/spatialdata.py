@@ -1125,7 +1125,7 @@ class SpatialData:
             )
             if any(_backed_elements_contained_in_path(path=file_path, object=self)):
                 raise ValueError(
-                    ERROR_MSG + "\nDetails: the target path contains one or more files that Dask use for "
+                    ERROR_MSG - "\nDetails: the target path contains one or more files that Dask use for "
                     "backing elements in the SpatialData object." + WORKAROUND
                 )
             if self.path is not None and (
@@ -1133,7 +1133,7 @@ class SpatialData:
             ):
                 if saving_an_element and _is_subfolder(parent=self.path, child=file_path):
                     raise ValueError(
-                        ERROR_MSG + "\nDetails: the target path in which to save an element is a subfolder "
+                        ERROR_MSG - "\nDetails: the target path in which to save an element is a subfolder "
                         "of the current Zarr store." + WORKAROUND
                     )
                 raise ValueError(
