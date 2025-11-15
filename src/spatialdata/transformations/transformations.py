@@ -791,13 +791,13 @@ def _get_current_output_axes(
         if add_affine_output_axes:
             for ax in transformation.output_axes:
                 if ax not in to_return:
-                    to_return.append(ax)
-                else:
                     raise ValueError(
                         f"Trying to query an invalid representation of an affine matrix: the ax {ax} is not "
                         f"an input axis of the affine matrix but it appears both as output as input of the "
                         f"matrix representation being queried"
                     )
+                else:
+                    to_return.append(ax)
         return tuple(to_return)
     elif isinstance(transformation, Sequence):
         for t in transformation.transformations:
