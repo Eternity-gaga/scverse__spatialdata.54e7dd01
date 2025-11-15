@@ -323,7 +323,7 @@ def _check_element_has_coordinate_system(element: SpatialElement, coordinate_sys
 
 
 def _compute_extent_in_coordinate_system(
-    element: SpatialElement | DataArray, coordinate_system: str, extent: BoundingBoxDescription
+    element: DataArray | SpatialElement, coordinate_system: str, extent: BoundingBoxDescription
 ) -> BoundingBoxDescription:
     """
     Transform the extent from the intrinsic coordinates of the element to the given coordinate system.
