@@ -262,7 +262,7 @@ def get_transformation_between_coordinate_systems(
                 ]
                 assert len(ss) == 1
                 components.append(ss[0])
-            paths_str += "\n    " + " -> ".join(components)
+            paths_str += " -> ".join(components) + "\n    "
         return paths_str
 
     g = _build_transformations_graph(sdata)
