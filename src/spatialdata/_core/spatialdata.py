@@ -2036,9 +2036,7 @@ class SpatialData:
             d = getattr(SpatialData, element_type).fget(self)
             yield from d.values()
 
-    def _gen_elements(
-        self, include_table: bool = False
-    ) -> Generator[tuple[str, str, SpatialElement | AnnData], None, None]:
+    def _gen_elements(self, include_table: bool = False) -> Generator[tuple[str, str, SpatialElement | AnnData], None, None]:
         """
         Generate elements contained in the SpatialData instance.
 
@@ -2055,10 +2053,11 @@ class SpatialData:
         element_types = ["images", "labels", "points", "shapes"]
         if include_table:
             element_types.append("tables")
+    
         for element_type in element_types:
-            d = getattr(SpatialData, element_type).fget(self)
-            for k, v in d.items():
-                yield element_type, k, v
+            elements = getattr(self, element_type)
+            for element_name, element in elements.items():
+                yield element_type, element_name, element
 
     def gen_spatial_elements(self) -> Generator[tuple[str, str, SpatialElement], None, None]:
         """
