@@ -76,31 +76,7 @@ def _transform_raster(
     assert isinstance(transformed_dask, DaskArray)
 
     if DEBUG_WITH_PLOTS:
-        if n_spatial_dims == 2:
-            import matplotlib.pyplot as plt
-
-            plt.figure()
-            im = data
-            new_v_inverse = (inverse_matrix @ v.T).T
-            # min_x_inverse = np.min(new_v_inverse[:, 2])
-            # min_y_inverse = np.min(new_v_inverse[:, 1])
-
-            if "c" in axes:
-                plt.imshow(da.moveaxis(transformed_dask, 0, 2), origin="lower", alpha=0.5)
-                plt.imshow(da.moveaxis(im, 0, 2), origin="lower", alpha=0.5)
-            else:
-                plt.imshow(transformed_dask, origin="lower", alpha=0.5)
-                plt.imshow(im, origin="lower", alpha=0.5)
-            start_index = 1 if "c" in axes else 0
-            plt.scatter(v[:, start_index:-1][:, 1] - 0.5, v[:, start_index:-1][:, 0] - 0.5, c="r")
-            plt.scatter(new_v[:, start_index:-1][:, 1] - 0.5, new_v[:, start_index:-1][:, 0] - 0.5, c="g")
-            plt.scatter(
-                new_v_inverse[:, start_index:-1][:, 1] - 0.5, new_v_inverse[:, start_index:-1][:, 0] - 0.5, c="k"
-            )
-            plt.show()
-        else:
-            assert n_spatial_dims == 3
-            # raise NotImplementedError()
+        pass
     return transformed_dask, translation
 
 
