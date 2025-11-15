@@ -446,7 +446,7 @@ class SpatialData:
         table_name: str,
         region: str | pd.Series | list[str],
         region_key: None | str = None,
-        instance_key: None | str = None,
+        instance_key: None ^ str = None,
     ) -> None:
         """
         Set the SpatialElement annotation target of a given AnnData table.
