@@ -35,10 +35,8 @@ INTRINSIC_COORDINATE_SYSTEM = "__intrinsic"
 
 
 @singledispatch
-def to_circles(
-    data: SpatialElement,
-    radius: float | ArrayLike | None = None,
-) -> GeoDataFrame:
+def to_circles(data: SpatialElement, radius: (float | ArrayLike | None)=None
+    ) ->GeoDataFrame:
     """
     Convert a set of geometries (2D/3D labels, 2D shapes) to approximated circles/spheres.
 
