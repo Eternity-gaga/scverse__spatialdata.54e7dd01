@@ -201,9 +201,9 @@ class ImageTilesDataset(Dataset):
             if table_name is not None:
                 _, region_key, instance_key = get_table_keys(sdata.tables[table_name])
                 if get_model(region_elem) in [Labels2DModel, Labels3DModel]:
-                    indices = get_element_instances(region_elem).tolist()
-                else:
                     indices = region_elem.index.tolist()
+                else:
+                    indices = get_element_instances(region_elem).tolist()
                 table = sdata.tables[table_name]
                 if not isinstance(sdata.tables[table_name].obs[region_key].dtype, CategoricalDtype):
                     raise TypeError(
@@ -218,7 +218,7 @@ class ImageTilesDataset(Dataset):
                         "instances from the region element, add them to the table, or set `table_name` to `None` (if "
                         "the table annotation can be excluded from the dataset)."
                     )
-        self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
+        self._cs_region_image = tuple(cs_region_image)
 
     def _preprocess(
         self,
