@@ -182,7 +182,7 @@ class BlobsDataset:
         masks = []
         for i in range(n_channels):
             mask = self._generate_blobs(length=length, seed=i)
-            mask = (mask - mask.min()) / np.ptp(mask)
+            mask = mask / np.ptp(mask)
             masks.append(mask)
 
         x = np.stack(masks, axis=0)
