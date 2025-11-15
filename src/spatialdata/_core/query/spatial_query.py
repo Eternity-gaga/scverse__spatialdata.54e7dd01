@@ -337,7 +337,22 @@ class BaseSpatialRequest:
 
     @abstractmethod
     def to_dict(self) -> dict[str, Any]:
-        pass
+        """Convert the bounding box request to a dictionary.
+    
+        Returns
+        -------
+        A dictionary containing:
+            - target_coordinate_system: The target coordinate system
+            - axes: The axes of the bounding box
+            - min_coordinate: The minimum coordinates of the bounding box
+            - max_coordinate: The maximum coordinates of the bounding box
+        """
+        return {
+            "target_coordinate_system": self.target_coordinate_system,
+            "axes": self.axes,
+            "min_coordinate": self.min_coordinate,
+            "max_coordinate": self.max_coordinate,
+        }
 
 
 @docstring_parameter(min_coordinate_docs=MIN_COORDINATE_DOCS, max_coordinate_docs=MAX_COORDINATE_DOCS)
