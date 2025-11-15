@@ -48,7 +48,6 @@ class Skip:
         if_on_ci: Callable[..., bool] = always_false,
         always: Callable[..., bool] = always_false,
     ):
-        self.func_pr = if_in_pr if "PR" in os.environ else always_false
         self.func_ci = if_on_ci if "CI" in os.environ else always_false
         self.func_always = always
 
