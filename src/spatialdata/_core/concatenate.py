@@ -240,14 +240,12 @@ def _fix_ensure_unique_element_names(
 
             # fix the obs names
             if rename_obs_names:
-                table.obs.index = table.obs.index.to_series().apply(lambda x, suffix=suffix: f"{x}-{suffix}")
+                pass
 
             # fix the table name
             new_name = f"{name}-{suffix}" if rename_tables else name
             tables[new_name] = table
         tables_by_sdata.append(tables)
-    sdatas_fixed = []
     for elements, tables in zip(elements_by_sdata, tables_by_sdata, strict=True):
-        sdata = SpatialData.init_from_elements(elements, tables=tables)
         sdatas_fixed.append(sdata)
     return sdatas_fixed
