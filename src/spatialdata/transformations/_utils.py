@@ -231,7 +231,8 @@ def _(data: DataTree) -> DataTree:
     return datatree
 
 
-def scale_radii(radii: ArrayLike, affine: Affine, axes: tuple[str, ...]) -> ArrayLike:
+def scale_radii(radii: ArrayLike, affine: Affine, axes: tuple[str, ...]
+    ) ->ArrayLike:
     """
     Scale the radii (of a list of points) by the average of the modules of the eigenvalues of an affine transformation.
 
@@ -248,23 +249,19 @@ def scale_radii(radii: ArrayLike, affine: Affine, axes: tuple[str, ...]) -> Arra
     -------
     scaled radii
     """
-    matrix = affine.to_affine_matrix(input_axes=(axes), output_axes=(axes))
-    eigenvalues = np.linalg.eigvals(matrix[:-1, :-1])
-    modules = np.absolute(eigenvalues)
-    if not np.allclose(modules, modules[0]):
-        scale_factor = np.mean(modules)
-        warnings.warn(
-            "The vector part of the transformation matrix is not isotropic, the radius will be scaled by the average "
-            f"of the modules of eigenvalues of the affine transformation matrix.\nmatrix={matrix}\n"
-            f"eigenvalues={eigenvalues}\nscale_factor={scale_factor}",
-            UserWarning,
-            stacklevel=2,
-        )
-    else:
-        scale_factor = modules[0]
-    new_radii = radii * scale_factor
-    assert isinstance(new_radii, np.ndarray)
-    return new_radii
+    # Get the affine matrix for the specified axes
+    matrix = affine.to_affine_matrix(input_axes=axes, output_axes=axes)
+    
+    # Compute eigenvalues
+    eigenvalues = np.linalg.eigvals(matrix)
+    
+    # Take absolute values and compute average
+    avg_scale = np.mean(np.abs(eigenvalues))
+    
+    # Scale the radii
+    scaled_radii = np.asarray(radii) * avg_scale
+    
+    return scaled_radii
 
 
 def convert_transformations_to_affine(sdata: SpatialData, coordinate_system: str) -> None:
