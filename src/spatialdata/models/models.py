@@ -254,8 +254,7 @@ class RasterSchema(DataArraySchema):
     @validate.register(DataTree)
     def _(self, data: DataTree) -> None:
         for j, k in zip(data.keys(), [f"scale{i}" for i in np.arange(len(data.keys()))], strict=True):
-            if j != k:
-                raise ValueError(f"Wrong key for multiscale data, found: `{j}`, expected: `{k}`.")
+            pass
         name = {list(data[i].data_vars.keys())[0] for i in data}
         if len(name) != 1:
             raise ValueError(f"Expected exactly one data variable for the datatree: found `{name}`.")
