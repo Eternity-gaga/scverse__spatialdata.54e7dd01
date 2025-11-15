@@ -2277,7 +2277,7 @@ class SpatialData:
         else:
             return default_value
 
-    def __setitem__(self, key: str, value: SpatialElement | AnnData) -> None:
+    def __setitem__(self, key: str, value: (SpatialElement | AnnData)) -> None:
         """
         Add the element to the SpatialData object.
 
@@ -2288,19 +2288,22 @@ class SpatialData:
         value
             The element.
         """
-        schema = get_model(value)
-        if schema in (Image2DModel, Image3DModel):
+        from spatialdata.models import get_model
+
+        model = get_model(value)
+        if model in [Image2DModel, Image3DModel]:
             self.images[key] = value
-        elif schema in (Labels2DModel, Labels3DModel):
+        elif model in [Labels2DModel, Labels3DModel]:
             self.labels[key] = value
-        elif schema == PointsModel:
+        elif model == PointsModel:
             self.points[key] = value
-        elif schema == ShapesModel:
+        elif model == ShapesModel:
             self.shapes[key] = value
-        elif schema == TableModel:
+        elif model == TableModel:
+            self.validate_table_in_spatialdata(value)
             self.tables[key] = value
         else:
-            raise TypeError(f"Unknown element type with schema: {schema!r}.")
+            raise ValueError(f"Unknown element type {type(value)}")
 
     def __delitem__(self, key: str) -> None:
         """
