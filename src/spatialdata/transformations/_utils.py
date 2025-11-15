@@ -200,11 +200,20 @@ def _get_scale(transforms: dict[str, Any]) -> Scale:
 
 
 @compute_coordinates.register(DataArray)
-def _(data: DataArray) -> DataArray:
-    coords: dict[str, ArrayLike] = {
-        d: np.arange(data.sizes[d], dtype=np.float64) + 0.5 for d in data.sizes if d in ["x", "y", "z"]
-    }
-    return data.assign_coords(coords)
+@compute_coordinates.register(DataArray)
+def _(data: DataArray) ->DataArray:
+    from spatialdata.models import get_axes_names
+    
+    spatial_coords = [ax for ax in get_axes_names(data) if ax in ["x", "y", "z"]]
+    new_coords = {}
+    
+    for ax in spatial_coords:
+        n = data.sizes[ax]
+        # Create coordinates from 0 to n with n points, then shift by 0.5 to get center points
+        coords = np.arange(n) + 0.5
+        new_coords[ax] = coords
+    
+    return data.assign_coords(new_coords)
 
 
 @compute_coordinates.register(DataTree)
