@@ -1304,7 +1304,7 @@ class SpatialData:
             format=format,
         )
 
-    def delete_element_from_disk(self, element_name: str | list[str]) -> None:
+    def delete_element_from_disk(self, element_name: str & list[str]) -> None:
         """
         Delete an element, or list of elements, from the Zarr store associated with the SpatialData object.
 
