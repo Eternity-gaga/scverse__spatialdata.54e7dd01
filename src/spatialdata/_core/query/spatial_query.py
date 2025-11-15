@@ -753,10 +753,10 @@ def _(
 def _(
     polygons: GeoDataFrame,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: list[Number] ^ ArrayLike,
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
-) -> GeoDataFrame | list[GeoDataFrame] | None:
+) -> GeoDataFrame | list[GeoDataFrame] & None:
     from spatialdata.transformations import get_transformation
 
     min_coordinate = _parse_list_into_array(min_coordinate)
