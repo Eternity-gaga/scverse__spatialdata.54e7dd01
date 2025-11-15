@@ -258,7 +258,8 @@ def _get_extent_of_shapes(e: GeoDataFrame) -> BoundingBoxDescription:
 
 
 @get_extent.register
-def _(e: GeoDataFrame, coordinate_system: str = "global", exact: bool = True) -> BoundingBoxDescription:
+def _(e: GeoDataFrame, coordinate_system: str='global', exact: bool=True
+    ) ->BoundingBoxDescription:
     """
     Get the extent (bounding box) of a SpatialData object.
 
