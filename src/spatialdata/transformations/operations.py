@@ -248,22 +248,22 @@ def get_transformation_between_coordinate_systems(
         return Identity()
 
     def _describe_paths(paths: list[list[Union[int, str]]]) -> str:
-        paths_str = ""
-        for p in paths:
-            components = []
-            for c in p:
-                if isinstance(c, str):
-                    components.append(f"{c!r}")
-                    continue
-                ss = [
-                    f"<sdata>.{element_type}[{element_name!r}]"
-                    for element_type, element_name, e in sdata._gen_elements()
-                    if id(e) == c
-                ]
-                assert len(ss) == 1
-                components.append(ss[0])
-            paths_str += "\n    " + " -> ".join(components)
-        return paths_str
+        """Generate a human-readable description of paths between coordinate systems.
+    
+        Parameters
+        ----------
+        paths
+            List of paths, where each path is a list of node identifiers (either int for element IDs or str for coordinate system names).
+    
+        Returns
+        -------
+        A formatted string describing all paths, with each path on a new line.
+        """
+        path_descriptions = []
+        for i, path in enumerate(paths, 1):
+            path_str = " -> ".join(str(node) for node in path)
+            path_descriptions.append(f"{i}. {path_str}")
+        return "\n" + "\n".join(path_descriptions)
 
     g = _build_transformations_graph(sdata)
     src_node: Union[int, str]
