@@ -969,16 +969,22 @@ class SpatialData:
         self-contained elements.
         """
         from spatialdata._io._utils import _is_element_self_contained
-
-        if self.path is None:
-            return {element_name: True for _, element_name, _ in self.gen_elements()}
-
-        self._validate_element_names_are_unique()
-        description = {}
+    
+        result = {}
+    
         for element_type, element_name, element in self.gen_elements():
-            element_path = self.path / element_type / element_name
-            description[element_name] = _is_element_self_contained(element, element_path)
-        return description
+            if element_type in ["shapes", "tables"]:
+                # Shapes and tables are always in-memory and self-contained
+                result[element_name] = True
+            else:
+                # For Dask-backed elements, check if backing files are within Zarr store
+                if self.path is None:
+                    result[element_name] = True
+                else:
+                    element_path = Path(self.path) / element_type / element_name
+                    result[element_name] = _is_element_self_contained(element=element, element_path=element_path)
+    
+        return result
 
     def is_self_contained(self, element_name: str | None = None) -> bool:
         """
