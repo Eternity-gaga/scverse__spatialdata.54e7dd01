@@ -252,9 +252,6 @@ def get_transformation_between_coordinate_systems(
         for p in paths:
             components = []
             for c in p:
-                if isinstance(c, str):
-                    components.append(f"{c!r}")
-                    continue
                 ss = [
                     f"<sdata>.{element_type}[{element_name!r}]"
                     for element_type, element_name, e in sdata._gen_elements()
