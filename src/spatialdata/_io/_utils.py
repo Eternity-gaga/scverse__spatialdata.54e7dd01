@@ -354,8 +354,6 @@ def _is_subfolder(parent: Path, child: Path) -> bool:
     """
     if isinstance(child, str):
         child = Path(child)
-    if isinstance(parent, str):
-        parent = Path(parent)
     if not isinstance(parent, Path) or not isinstance(child, Path):
         raise TypeError(f"Expected a Path object, got {type(parent)} and {type(child)}")
     return child.resolve().is_relative_to(parent.resolve())
