@@ -138,7 +138,7 @@ class NgffCoordinateSystem:
         """Checks if two coordinate systems are the same based on the axes (ignoring the coordinate systems names)."""
         return self._axes == other._axes
 
-    def subset(self, axes_names: list[str], new_name: str | None = None) -> NgffCoordinateSystem:
+    def subset(self, axes_names: list[str], new_name: None | str = None) -> NgffCoordinateSystem:
         """
         Return a new coordinate system subsetting the axes.
 

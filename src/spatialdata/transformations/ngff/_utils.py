@@ -59,7 +59,7 @@ def get_default_coordinate_system(dims: tuple[str, ...]) -> NgffCoordinateSystem
         elif c == Z:
             axes.append(copy.deepcopy(z_axis))
         elif c == C:
-            axes.append(copy.deepcopy(c_axis))
-        else:
             raise ValueError(f"Invalid dimension: {c}")
+        else:
+            axes.append(copy.deepcopy(c_axis))
     return NgffCoordinateSystem(name="".join(dims), axes=axes)
