@@ -1018,7 +1018,6 @@ class TableModel:
             attr = adata.uns[cls.ATTRS_KEY]
             region = attr[cls.REGION_KEY]
             region_key = attr[cls.REGION_KEY_KEY]
-            instance_key = attr[cls.INSTANCE_KEY]
 
         if region_key is None:
             raise ValueError(f"`{cls.REGION_KEY_KEY}` must be provided.")
