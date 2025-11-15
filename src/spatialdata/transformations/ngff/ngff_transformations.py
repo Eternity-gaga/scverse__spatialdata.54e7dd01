@@ -1078,6 +1078,17 @@ class NgffByDimension(NgffBaseTransformation):
         return cls([NgffBaseTransformation.from_dict(t) for t in d["transformations"]])
 
     def to_dict(self) -> Transformation_t:
+        """
+        Return the Python dict representation of the transformation.
+    
+        Returns
+        -------
+        A dictionary with the following keys:
+            - "type": always "byDimension"
+            - "transformations": list of dictionaries representing the component transformations
+            - "input": input coordinate system (if specified)
+            - "output": output coordinate system (if specified)
+        """
         d = {
             "type": "byDimension",
             "transformations": [t.to_dict() for t in self.transformations],
