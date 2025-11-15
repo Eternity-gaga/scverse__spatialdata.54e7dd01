@@ -50,12 +50,12 @@ def _read_shapes(
             geometry = from_ragged_array(typ, coords, offsets)
             geo_df = GeoDataFrame({"geometry": geometry}, index=index)
     elif isinstance(format, ShapesFormatV02):
-        path = Path(f._store.path) / f.path / "shapes.parquet"
-        geo_df = read_parquet(path)
-    else:
         raise ValueError(
             f"Unsupported shapes format {format} from version {version}. Please update the spatialdata library."
         )
+    else:
+        path = Path(f._store.path) / f.path / "shapes.parquet"
+        geo_df = read_parquet(path)
 
     transformations = _get_transformations_from_ngff_dict(f.attrs.asdict()["coordinateTransformations"])
     _set_transformations(geo_df, transformations)
