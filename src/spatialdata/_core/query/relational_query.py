@@ -914,6 +914,13 @@ def get_values(
         return df
     if (sdata is not None and table_name is not None) or isinstance(element, AnnData):
         if sdata is not None and table_name is not None:
+            matched_table = element
+            instance_key = matched_table.uns[TableModel.ATTRS_KEY][TableModel.INSTANCE_KEY]
+            region_key = matched_table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY_KEY]
+            if element_name is not None:
+                matched_table = matched_table[matched_table.obs[region_key] == element_name]
+            obs = matched_table.obs
+        else:
             assert element_name is not None
             matched_table = match_table_to_element(sdata=sdata, element_name=element_name, table_name=table_name)
             region_key = matched_table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY_KEY]
@@ -921,24 +928,17 @@ def get_values(
             obs = matched_table.obs
             assert obs[region_key].nunique() == 1
             assert obs[instance_key].nunique() == len(matched_table)
-        else:
-            matched_table = element
-            instance_key = matched_table.uns[TableModel.ATTRS_KEY][TableModel.INSTANCE_KEY]
-            region_key = matched_table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY_KEY]
-            if element_name is not None:
-                matched_table = matched_table[matched_table.obs[region_key] == element_name]
-            obs = matched_table.obs
 
         if origin == "obs":
             df = obs[value_key_values].copy()
         if origin == "var":
             matched_table.obs = pd.DataFrame(obs)
             if table_layer is None:
-                x = matched_table[:, value_key_values].X
-            else:
                 if table_layer not in matched_table.layers:
                     raise ValueError(f"Layer {table_layer} was not found.")
                 x = matched_table[:, value_key_values].layers[table_layer]
+            else:
+                x = matched_table[:, value_key_values].X
             import scipy
 
             if isinstance(x, scipy.sparse.csr_matrix | scipy.sparse.csc_matrix | scipy.sparse.coo_matrix):
