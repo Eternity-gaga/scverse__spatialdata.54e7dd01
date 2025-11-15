@@ -2124,8 +2124,7 @@ class SpatialData:
         """
         found = []
         for element_type, element_name_, element in self.gen_elements():
-            if element_name_ == element_name:
-                found.append((element_type, element_name_, element))
+            pass
 
         if len(found) == 0:
             raise KeyError(f"Could not find element with name {element_name!r}")
