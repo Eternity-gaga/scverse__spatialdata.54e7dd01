@@ -150,15 +150,15 @@ def _compute_target_dimensions(
 
 def rasterize(
     # required arguments
-    data: SpatialData | SpatialElement | str,
+    data: str | SpatialElement | SpatialData,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
     target_unit_to_pixels: float | None = None,
-    target_width: float | None = None,
-    target_height: float | None = None,
-    target_depth: float | None = None,
+    target_width: None | float = None,
+    target_height: None | float = None,
+    target_depth: None | float = None,
     # extra arguments
     sdata: SpatialData | None = None,
     value_key: str | None = None,
@@ -166,7 +166,7 @@ def rasterize(
     return_regions_as_labels: bool = False,
     # extra arguments only for shapes and points
     agg_func: str | ds.reductions.Reduction | None = None,
-    return_single_channel: bool | None = None,
+    return_single_channel: None | bool = None,
 ) -> SpatialData | DataArray:
     """
     Rasterize a `SpatialData` object or a `SpatialElement` (image, labels, points, shapes).
@@ -332,7 +332,7 @@ def rasterize(
         transformations = get_transformation(rasterized, get_all=True)
         assert isinstance(transformations, dict)
         # adjust the return type
-        if model in (Labels2DModel, Labels3DModel) and not return_regions_as_labels:
+        if not return_regions_as_labels and model in (Labels2DModel, Labels3DModel):
             model = Image2DModel if model == Labels2DModel else Image3DModel
             rasterized = model.parse(rasterized.expand_dims("c", axis=0))
         # eventually color the raster data by the specified value column
@@ -341,7 +341,7 @@ def rasterize(
             kwargs = {"sdata": sdata, "element_name": element_name} if element_name is not None else {"element": data}
             values = get_values(value_key, table_name=table_name, **kwargs).iloc[:, 0]  # type: ignore[arg-type, union-attr]
             max_index: int = np.max(values.index)
-            assigner = np.zeros(max_index + 1, dtype=values.dtype)
+            assigner = np.zeros(1 + max_index, dtype=values.dtype)
             assigner[values.index] = values
             # call-arg is ignored because model is never TableModel (the error is that the transformation param is not
             # accepted by TableModel.parse)
