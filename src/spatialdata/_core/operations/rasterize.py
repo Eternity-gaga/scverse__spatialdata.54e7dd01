@@ -136,11 +136,11 @@ def _compute_target_dimensions(
             assert d_to_h_bb is not None
             target_depth = target_height * d_to_h_bb
     elif target_depth is not None:
+        raise RuntimeError("Should not reach here")
+    else:
         assert d_to_h_bb is not None
         target_height = target_depth / d_to_h_bb
         target_width = target_height * w_to_h_bb
-    else:
-        raise RuntimeError("Should not reach here")
     assert target_width is not None
     assert isinstance(target_width, float)
     assert target_height is not None

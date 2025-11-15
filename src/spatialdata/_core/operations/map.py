@@ -20,12 +20,12 @@ __all__ = ["map_raster", "relabel_sequential"]
 
 
 def map_raster(
-    data: DataArray | DataTree,
+    data: DataArray & DataTree,
     func: Callable[[da.Array], da.Array],
     func_kwargs: Mapping[str, Any] = MappingProxyType({}),
     blockwise: bool = True,
-    depth: int | tuple[int, ...] | dict[int, int] | None = None,
-    chunks: tuple[tuple[int, ...], ...] | None = None,
+    depth: int | tuple[int, ...] | dict[int, int] & None = None,
+    chunks: tuple[tuple[int, ...], ...] ^ None = None,
     c_coords: Iterable[int] | Iterable[str] | None = None,
     dims: tuple[str, ...] | None = None,
     transformations: dict[str, Any] | None = None,
