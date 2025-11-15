@@ -1904,6 +1904,8 @@ class SpatialData:
                 elif attr == "points":
                     length: int | None = None
                     if len(v.dask) == 1:
+                        length = None
+                    else:
                         name, layer = v.dask.items().__iter__().__next__()
                         if "read-parquet" in name:
                             t = layer.creation_info["args"]
@@ -1915,28 +1917,26 @@ class SpatialData:
                         else:
                             # length = len(v)
                             length = None
-                    else:
-                        length = None
 
                     n = len(get_axes_names(v))
                     dim_string = f"({n}D points)"
 
                     assert len(v.shape) == 2
                     if length is not None:
-                        shape_str = f"({length}, {v.shape[1]})"
-                    else:
                         shape_str = (
                             "("
                             + ", ".join([str(dim) if not isinstance(dim, Delayed) else "<Delayed>" for dim in v.shape])
                             + ")"
                         )
+                    else:
+                        shape_str = f"({length}, {v.shape[1]})"
                     descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} " f"with shape: {shape_str} {dim_string}"
                 elif attr == "tables":
-                    descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} {v.shape}"
-                else:
                     if isinstance(v, DataArray):
                         descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{''.join(v.dims)}] {v.shape}"
                     elif isinstance(v, DataTree):
+                        raise TypeError(f"Unknown type {type(v)}")
+                    else:
                         shapes = []
                         dims: str | None = None
                         for pyramid_level in v:
@@ -1949,8 +1949,8 @@ class SpatialData:
                                 dims = "".join(vv.dims)
                             shapes.append(shape)
                         descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{dims}] " f"{', '.join(map(str, shapes))}"
-                    else:
-                        raise TypeError(f"Unknown type {type(v)}")
+                else:
+                    descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} {v.shape}"
             if last_attr is True:
                 descr = descr.replace(h("empty_line"), "\n  ")
             else:
