@@ -55,7 +55,9 @@ class TimeQueries:
         self.polygon = shapely.box(0, 0, length // 2, length // 2)
 
     def teardown(self, length, filter_table, n_transcripts_per_cell):
+        """TODO: Implement this function"""
         del self.sdata
+        del self.polygon
 
     def time_query_bounding_box(self, length, filter_table, n_transcripts_per_cell):
         self.sdata.query.bounding_box(
