@@ -280,8 +280,6 @@ def rasterize(
             raise ValueError("When data is a SpatialData object, value_key must be None.")
         if table_name is not None:
             raise ValueError("When data is a SpatialData object, table_name must be None.")
-        if agg_func is not None:
-            raise ValueError("When data is a SpatialData object, agg_func must be None.")
         new_images = {}
         new_labels = {}
         for element_type in ["points", "images", "labels", "shapes"]:
@@ -305,10 +303,6 @@ def rasterize(
                 model = get_model(rasterized)
                 if model in (Image2DModel, Image3DModel):
                     new_images[new_name] = rasterized
-                elif model in (Labels2DModel, Labels3DModel):
-                    new_labels[new_name] = rasterized
-                else:
-                    raise RuntimeError(f"Unsupported model {model} detected as return type of rasterize().")
         return SpatialData(images=new_images, labels=new_labels, tables=data.tables, attrs=data.attrs)
 
     parsed_data = _parse_element(element=data, sdata=sdata, element_var_name="data", sdata_var_name="sdata")
@@ -335,37 +329,7 @@ def rasterize(
         if model in (Labels2DModel, Labels3DModel) and not return_regions_as_labels:
             model = Image2DModel if model == Labels2DModel else Image3DModel
             rasterized = model.parse(rasterized.expand_dims("c", axis=0))
-        # eventually color the raster data by the specified value column
-        if value_key is not None:
-            element_name = data if isinstance(data, str) else None
-            kwargs = {"sdata": sdata, "element_name": element_name} if element_name is not None else {"element": data}
-            values = get_values(value_key, table_name=table_name, **kwargs).iloc[:, 0]  # type: ignore[arg-type, union-attr]
-            max_index: int = np.max(values.index)
-            assigner = np.zeros(max_index + 1, dtype=values.dtype)
-            assigner[values.index] = values
-            # call-arg is ignored because model is never TableModel (the error is that the transformation param is not
-            # accepted by TableModel.parse)
-            rasterized = model.parse(assigner[rasterized], transformations=transformations)  # type: ignore[call-arg]
         return rasterized
-    if model in (PointsModel, ShapesModel):
-        return rasterize_shapes_points(
-            data=parsed_data,
-            axes=axes,
-            min_coordinate=min_coordinate,
-            max_coordinate=max_coordinate,
-            target_coordinate_system=target_coordinate_system,
-            target_unit_to_pixels=target_unit_to_pixels,
-            target_width=target_width,
-            target_height=target_height,
-            target_depth=target_depth,
-            element_name=data if isinstance(data, str) else None,
-            sdata=sdata,
-            value_key=value_key,
-            table_name=table_name,
-            return_regions_as_labels=return_regions_as_labels,
-            agg_func=agg_func,
-            return_single_channel=return_single_channel,
-        )
     raise ValueError(f"Unsupported model {model}.")
 
 
