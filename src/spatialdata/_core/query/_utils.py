@@ -171,11 +171,6 @@ def _process_query_result(
         assert isinstance(transformations, dict)
 
         new_transformations = {}
-        for coordinate_system, initial_transform in transformations.items():
-            new_transformation: BaseTransformation = Sequence(
-                [translation_transform, initial_transform],
-            )
-            new_transformations[coordinate_system] = new_transformation
         set_transformation(result, new_transformations, set_all=True)
 
     # let's make a copy of the transformations so that we don't modify the original object
