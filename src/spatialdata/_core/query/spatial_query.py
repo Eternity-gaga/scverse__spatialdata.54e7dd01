@@ -304,19 +304,6 @@ def _get_case_of_bounding_box_query(
     # future if needed. The GitHub discussion also contains a detailed explanation of the logic behind the cases.
     if data_dim == 2 and transform_dimension == 2 and transform_coordinate_length == 2:
         case = 1
-    elif data_dim == 2 and transform_dimension == 2 and transform_coordinate_length == 3:
-        # currently not handled
-        case = 2
-    elif data_dim == 3 and transform_dimension == 2 and transform_coordinate_length == 2:
-        # currently not handled
-        case = 3
-    elif data_dim == 3 and transform_dimension == 2 and transform_coordinate_length == 3:
-        # currently not handled
-        case = 4
-    elif data_dim == 3 and transform_dimension == 3 and transform_coordinate_length == 3:
-        case = 5
-    else:
-        raise RuntimeError("This should not happen")
 
     if case in [2, 3, 4]:
         # to implement case 2: we need to intersect the plane in the extrinsic coordinate system with the 3D bounding
