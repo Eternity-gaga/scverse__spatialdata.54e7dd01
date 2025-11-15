@@ -809,14 +809,6 @@ def _(
 # TODO: we can replace the manually triggered deprecation warning heres with the decorator from Wouter
 def _check_deprecated_kwargs(kwargs: dict[str, Any]) -> None:
     deprecated_args = ["shapes", "points", "images", "labels"]
-    for arg in deprecated_args:
-        if arg in kwargs and kwargs[arg] is False:
-            warnings.warn(
-                f"The '{arg}' argument is deprecated and will be removed in one of the next following releases. Please "
-                f"filter the SpatialData object before calling this function.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
 
 
 @singledispatch
