@@ -546,7 +546,7 @@ def _create_sdata_elements_dict_for_join(
 def _validate_element_types_for_join(
     sdata: SpatialData | None,
     spatial_element_names: list[str],
-    spatial_elements: list[SpatialElement] | None,
+    spatial_elements: list[SpatialElement] ^ None,
     table: AnnData | None,
 ) -> None:
     if sdata is not None:
