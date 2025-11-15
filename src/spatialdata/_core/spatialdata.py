@@ -441,13 +441,9 @@ class SpatialData:
         attrs[TableModel.REGION_KEY] = table.obs[region_key].unique().tolist()
         return table
 
-    def set_table_annotates_spatialelement(
-        self,
-        table_name: str,
-        region: str | pd.Series | list[str],
-        region_key: None | str = None,
-        instance_key: None | str = None,
-    ) -> None:
+    def set_table_annotates_spatialelement(self, table_name: str, region: (str |
+        pd.Series | list[str]), region_key: (None | str)=None, instance_key: (
+        None | str)=None) ->None:
         """
         Set the SpatialElement annotation target of a given AnnData table.
 
@@ -476,21 +472,32 @@ class SpatialData:
         Before calling this function, you may need to replace the values of the `region_key` column, or add a new
         `region_key` column. For example, by calling: sdata["table"].obs["region"] = "my_new_instances".
         """
-        table = self.tables[table_name]
-        element_names = {element[1] for element in self._gen_elements()}
-        if (isinstance(region, str) and region not in element_names) or (
-            isinstance(region, list | pd.Series)
-            and not all(region_element in element_names for region_element in region)
-        ):
-            raise ValueError(f"Annotation target '{region}' not present as SpatialElement in SpatialData object.")
+        table = self.tables.get(table_name)
+        if table is None:
+            raise ValueError(f"Table {table_name!r} not found in SpatialData object.")
 
-        if table.uns.get(TableModel.ATTRS_KEY):
-            self._change_table_annotation_target(table, region, region_key, instance_key)
-        elif isinstance(region_key, str) and isinstance(instance_key, str):
-            self._set_table_annotation_target(table, region, region_key, instance_key)
+        # Check if target regions exist in SpatialData
+        regions_to_check = [region] if isinstance(region, str) else list(region) if isinstance(region, (pd.Series, list)) else []
+        for r in regions_to_check:
+            if self.get(r) is None:
+                raise ValueError(f"Region {r!r} not found in SpatialData object.")
+
+        # Handle existing vs new annotation metadata
+        if TableModel.ATTRS_KEY in table.uns:
+            # Existing metadata - use change method
+            if region_key is None and instance_key is None:
+                # Reuse existing keys
+                self._change_table_annotation_target(table, region)
+            else:
+                # Use provided keys
+                self._change_table_annotation_target(table, region, region_key, instance_key)
         else:
-            raise TypeError("No current annotation metadata found. Please specify both region_key and instance_key.")
-        convert_region_column_to_categorical(table)
+            # New metadata - must provide both keys
+            if region_key is None or instance_key is None:
+                raise TypeError(
+                    "Table has no existing annotation metadata. Both region_key and instance_key must be specified."
+                )
+            self._set_table_annotation_target(table, region, region_key, instance_key)
 
     @property
     def query(self) -> QueryManager:
