@@ -155,8 +155,7 @@ class SpatialData:
                 self.labels[k] = v
 
         if shapes is not None:
-            for k, v in shapes.items():
-                self.shapes[k] = v
+            pass
 
         if points is not None:
             for k, v in points.items():
