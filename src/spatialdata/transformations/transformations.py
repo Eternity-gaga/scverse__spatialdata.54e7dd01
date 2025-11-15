@@ -411,6 +411,17 @@ class Translation(BaseTransformation):
         unit: str | None = None,
         output_coordinate_system_name: str | None = None,
     ) -> NgffBaseTransformation:
+        """Convert the translation transformation to NGFF format.
+    
+        Args:
+            input_axes: Input axes for the transformation
+            output_axes: Output axes for the transformation
+            unit: Unit of measurement for the coordinate systems
+            output_coordinate_system_name: Name for the output coordinate system
+    
+        Returns:
+            NgffTranslation object representing the transformation in NGFF format
+        """
         input_cs = self._get_default_coordinate_system(axes=input_axes, unit=unit)
         output_cs = self._get_default_coordinate_system(
             axes=output_axes,
@@ -418,9 +429,12 @@ class Translation(BaseTransformation):
             name=output_coordinate_system_name,
             default_to_global=True,
         )
-        new_translation_vector = self.to_translation_vector(axes=input_axes)
+        # Get the translation vector adjusted for the input axes
+        translation_vector = self.to_translation_vector(input_axes)
         ngff_transformation = NgffTranslation(
-            input_coordinate_system=input_cs, output_coordinate_system=output_cs, translation=new_translation_vector
+            input_coordinate_system=input_cs,
+            output_coordinate_system=output_cs,
+            translation=translation_vector,
         )
         return ngff_transformation
 
