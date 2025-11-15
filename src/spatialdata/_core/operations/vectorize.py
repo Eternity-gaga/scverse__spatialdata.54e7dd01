@@ -111,8 +111,6 @@ def _(element: GeoDataFrame, **kwargs: Any) -> GeoDataFrame:
         obs = pd.DataFrame({"radius": radius})
         obs = pd.merge(obs, centroids, left_index=True, right_index=True, how="inner")
         return _make_circles(element, obs)
-    if isinstance(element.geometry.iloc[0], Point):
-        return element
     raise RuntimeError("Unsupported geometry type: " f"{type(element.geometry.iloc[0])}")
 
 
