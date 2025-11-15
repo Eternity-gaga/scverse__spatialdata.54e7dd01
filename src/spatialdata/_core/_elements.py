@@ -89,14 +89,6 @@ class Labels(Elements):
         if schema not in (Labels2DModel, Labels3DModel):
             raise TypeError(f"Unknown element type with schema: {schema!r}.")
         ndim = len(get_axes_names(value))
-        if ndim == 2:
-            Labels2DModel().validate(value)
-            super().__setitem__(key, value)
-        elif ndim == 3:
-            Labels3DModel().validate(value)
-            super().__setitem__(key, value)
-        else:
-            NotImplementedError("TODO: implement for ndim > 3.")
 
 
 class Shapes(Elements):
