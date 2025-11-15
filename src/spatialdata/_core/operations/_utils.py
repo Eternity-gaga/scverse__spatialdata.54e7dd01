@@ -19,6 +19,67 @@ def transform_to_data_extent(
     target_height: float | None = None,
     target_depth: float | None = None,
 ) -> SpatialData:
+    sdata_vector_transformed_inplace = sdata_vector_transformed.transform_to_coordinate_system(
+        coordinate_system, maintain_positioning=True
+    )
+
+    for el in sdata_vector_transformed._gen_spatial_element_values():
+        t = get_transformation(el, to_coordinate_system=coordinate_system)
+        assert isinstance(t, BaseTransformation)
+        sequence = Sequence([t, translation_to_origin, scale_to_target])
+        set_transformation(el, transformation=sequence, to_coordinate_system=coordinate_system)
+    scale_to_target_d = {
+        "x": target_width / sizes[data_extent_axes.index("x")],
+        "y": target_height / sizes[data_extent_axes.index("y")],
+    }
+
+    sdata_to_return_elements = {
+        **sdata_vector_transformed_inplace.shapes,
+        **sdata_vector_transformed_inplace.points,
+    }
+
+    sdata = sdata.filter_by_coordinate_system(coordinate_system=coordinate_system)
+    sdata_vector_transformed = sdata_vector.transform_to_coordinate_system(coordinate_system)
+    scale_to_target = Scale([scale_to_target_d[ax] for ax in data_extent_axes], axes=data_extent_axes)
+    from spatialdata.transformations.operations import get_transformation, set_transformation
+    data_extent_axes = tuple(data_extent.keys())
+    if not maintain_positioning:
+        for el in sdata_to_return_elements.values():
+            set_transformation(el, transformation={coordinate_system: Identity()}, set_all=True)
+
+    for _, element_name, element in sdata_raster.gen_spatial_elements():
+        if isinstance(element, DataArray | DataTree):
+            rasterized = rasterize(
+                element,
+                axes=data_extent_axes,
+                min_coordinate=[data_extent[ax][0] for ax in data_extent_axes],
+                max_coordinate=[data_extent[ax][1] for ax in data_extent_axes],
+                target_coordinate_system=coordinate_system,
+                target_unit_to_pixels=None,
+                target_width=target_width,
+                target_height=None,
+                target_depth=None,
+                return_regions_as_labels=True,
+            )
+            sdata_to_return_elements[element_name] = rasterized
+        else:
+            sdata_to_return_elements[element_name] = element
+
+    data_extent = get_extent(sdata, coordinate_system=coordinate_system)
+    from spatialdata._core.data_extent import get_extent
+    return SpatialData.from_elements_dict(sdata_to_return_elements, attrs=sdata.attrs)
+    target_width, target_height, target_depth = _compute_target_dimensions(
+        spatial_axes=data_extent_axes,
+        min_coordinate=[0 for _ in data_extent_axes],
+        max_coordinate=sizes,
+        target_unit_to_pixels=target_unit_to_pixels,
+        target_width=target_width,
+        target_height=target_height,
+        target_depth=target_depth,
+    )
+    if target_depth is not None:
+        scale_to_target_d["z"] = target_depth / sizes[data_extent_axes.index("z")]
+    sdata_raster = SpatialData(images=dict(sdata.images), labels=dict(sdata.labels))
     """
     Transform the spatial data to match the data extent, so that pixels and vector coordinates correspond.
 
@@ -65,77 +126,16 @@ def transform_to_data_extent(
         - This helper function will be deprecated when https://github.com/scverse/spatialdata/issues/308 is closed,
           as this function will be easily recovered by `transform_to_coordinate_system()`
     """
-    from spatialdata._core.data_extent import get_extent
-    from spatialdata._core.operations.rasterize import _compute_target_dimensions, rasterize
-    from spatialdata._core.spatialdata import SpatialData
-    from spatialdata.transformations.operations import get_transformation, set_transformation
-    from spatialdata.transformations.transformations import BaseTransformation, Identity, Scale, Sequence, Translation
-
-    sdata = sdata.filter_by_coordinate_system(coordinate_system=coordinate_system)
     # calling transform_to_coordinate_system will likely decrease the resolution, let's use rasterize() instead
     sdata_vector = SpatialData(shapes=dict(sdata.shapes), points=dict(sdata.points))
-    sdata_raster = SpatialData(images=dict(sdata.images), labels=dict(sdata.labels))
-    sdata_vector_transformed = sdata_vector.transform_to_coordinate_system(coordinate_system)
-
-    data_extent = get_extent(sdata, coordinate_system=coordinate_system)
-    data_extent_axes = tuple(data_extent.keys())
-    translation_to_origin = Translation([-data_extent[ax][0] for ax in data_extent_axes], axes=data_extent_axes)
+    from spatialdata.transformations.transformations import BaseTransformation, Identity, Scale, Sequence, Translation
+    from spatialdata._core.spatialdata import SpatialData
 
     sizes = [data_extent[ax][1] - data_extent[ax][0] for ax in data_extent_axes]
-    target_width, target_height, target_depth = _compute_target_dimensions(
-        spatial_axes=data_extent_axes,
-        min_coordinate=[0 for _ in data_extent_axes],
-        max_coordinate=sizes,
-        target_unit_to_pixels=target_unit_to_pixels,
-        target_width=target_width,
-        target_height=target_height,
-        target_depth=target_depth,
-    )
-    scale_to_target_d = {
-        "x": target_width / sizes[data_extent_axes.index("x")],
-        "y": target_height / sizes[data_extent_axes.index("y")],
-    }
-    if target_depth is not None:
-        scale_to_target_d["z"] = target_depth / sizes[data_extent_axes.index("z")]
-    scale_to_target = Scale([scale_to_target_d[ax] for ax in data_extent_axes], axes=data_extent_axes)
-
-    for el in sdata_vector_transformed._gen_spatial_element_values():
-        t = get_transformation(el, to_coordinate_system=coordinate_system)
-        assert isinstance(t, BaseTransformation)
-        sequence = Sequence([t, translation_to_origin, scale_to_target])
-        set_transformation(el, transformation=sequence, to_coordinate_system=coordinate_system)
-    sdata_vector_transformed_inplace = sdata_vector_transformed.transform_to_coordinate_system(
-        coordinate_system, maintain_positioning=True
-    )
-
-    sdata_to_return_elements = {
-        **sdata_vector_transformed_inplace.shapes,
-        **sdata_vector_transformed_inplace.points,
-    }
-
-    for _, element_name, element in sdata_raster.gen_spatial_elements():
-        if isinstance(element, DataArray | DataTree):
-            rasterized = rasterize(
-                element,
-                axes=data_extent_axes,
-                min_coordinate=[data_extent[ax][0] for ax in data_extent_axes],
-                max_coordinate=[data_extent[ax][1] for ax in data_extent_axes],
-                target_coordinate_system=coordinate_system,
-                target_unit_to_pixels=None,
-                target_width=target_width,
-                target_height=None,
-                target_depth=None,
-                return_regions_as_labels=True,
-            )
-            sdata_to_return_elements[element_name] = rasterized
-        else:
-            sdata_to_return_elements[element_name] = element
-    if not maintain_positioning:
-        for el in sdata_to_return_elements.values():
-            set_transformation(el, transformation={coordinate_system: Identity()}, set_all=True)
     for k, v in sdata.tables.items():
         sdata_to_return_elements[k] = v.copy()
-    return SpatialData.from_elements_dict(sdata_to_return_elements, attrs=sdata.attrs)
+    translation_to_origin = Translation([-data_extent[ax][0] for ax in data_extent_axes], axes=data_extent_axes)
+    from spatialdata._core.operations.rasterize import _compute_target_dimensions, rasterize
 
 
 def _parse_element(
