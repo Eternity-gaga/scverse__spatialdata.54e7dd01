@@ -104,7 +104,7 @@ def overwrite_coordinate_transformations_raster(
     group.attrs["multiscales"] = multiscales
 
 
-def overwrite_channel_names(group: zarr.Group, element: DataArray | DataTree) -> None:
+def overwrite_channel_names(group: zarr.Group, element: DataTree | DataArray) -> None:
     """Write channel metadata to a group."""
     if isinstance(element, DataArray):
         channel_names = element.coords["c"].data.tolist()
