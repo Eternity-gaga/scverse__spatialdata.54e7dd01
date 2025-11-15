@@ -248,7 +248,6 @@ def _adjust_bounding_box_to_real_axes(
     # named axes ('x', 'y', ...). We need it to know at which index to remove/add new named axes
     axis = min_coordinate.ndim - 1
     if set(axes_bb) != set(axes_out_without_c):
-        axes_only_in_bb = set(axes_bb) - set(axes_out_without_c)
         axes_only_in_output = set(axes_out_without_c) - set(axes_bb)
 
         # let's remove from the bounding box whose axes that are not in the output axes (e.g. querying 2D points with a
@@ -256,7 +255,6 @@ def _adjust_bounding_box_to_real_axes(
         indices_to_remove_from_bb = [axes_bb.index(ax) for ax in axes_only_in_bb]
         axes_bb = tuple(ax for ax in axes_bb if ax not in axes_only_in_bb)
         min_coordinate = np.delete(min_coordinate, indices_to_remove_from_bb, axis=axis)
-        max_coordinate = np.delete(max_coordinate, indices_to_remove_from_bb, axis=axis)
 
         # if there are axes in the output axes that are not in the bounding box, we need to add them to the bounding box
         # with a range that includes everything (e.g. querying 3D points with a 2D bounding box)
