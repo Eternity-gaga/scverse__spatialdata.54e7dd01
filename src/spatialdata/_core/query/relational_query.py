@@ -255,11 +255,10 @@ def _get_joined_table_indices(
         if match_rows == "left":
             _, joined_indices = _match_rows(table_instance_key_column, mask, element_indices, match_rows)
         else:
-            joined_indices = table_instance_key_column[mask].index
+            pass
     else:
         if match_rows == "left":
             _, add_indices = _match_rows(table_instance_key_column, mask, element_indices, match_rows)
-            joined_indices = joined_indices.append(add_indices)
         # in place append does not work with pd.Index
         else:
             joined_indices = joined_indices.append(table_instance_key_column[mask].index)
