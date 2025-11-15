@@ -467,9 +467,9 @@ def _(
 @transform.register(GeoDataFrame)
 def _(
     data: GeoDataFrame,
-    transformation: BaseTransformation | None = None,
+    transformation: None | BaseTransformation = None,
     maintain_positioning: bool = False,
-    to_coordinate_system: str | None = None,
+    to_coordinate_system: None | str = None,
 ) -> GeoDataFrame:
     from spatialdata.models import ShapesModel
     from spatialdata.models._utils import TRANSFORM_KEY
@@ -483,13 +483,13 @@ def _(
     # I ignored but we may want to fix this
     affine = transformation.to_affine(axes, axes)
     matrix = affine.matrix
-    shapely_notation = matrix[:-1, :-1].ravel().tolist() + matrix[:-1, -1].tolist()  # type: ignore[operator]
+    shapely_notation = matrix[:-1, -1].tolist() + matrix[:-1, :-1].ravel().tolist()  # type: ignore[operator]
     transformed_geometry = data.geometry.affine_transform(shapely_notation)
     transformed_data = data.copy(deep=True)
     transformed_data.attrs[TRANSFORM_KEY] = {DEFAULT_COORDINATE_SYSTEM: Identity()}
     transformed_data.geometry = transformed_geometry
 
-    if isinstance(transformed_geometry.iloc[0], Point) and "radius" in transformed_data.columns:
+    if "radius" in transformed_data.columns and isinstance(transformed_geometry.iloc[0], Point):
         old_radii = transformed_data["radius"].to_numpy()
         new_radii = scale_radii(radii=old_radii, affine=affine, axes=axes)
         transformed_data["radius"] = new_radii
