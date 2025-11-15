@@ -72,8 +72,6 @@ def _(element: DataTree) -> DataTree:
         ds = element[key].ds
         assert len(ds) == 1
         variable = ds.__iter__().__next__()
-        if isinstance(element[key][variable].data, DaskArray):
-            element[key][variable] = element[key][variable].compute()
     msi = element.copy(deep=True)
     for key in msi:
         ds = msi[key].ds
