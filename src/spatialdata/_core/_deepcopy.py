@@ -55,7 +55,7 @@ def _(sdata: SpatialData) -> SpatialData:
 def _(element: DataArray) -> DataArray:
     model = get_model(element)
     if isinstance(element.data, DaskArray):
-        element = element.compute()
+        pass
     if model in [Image2DModel, Image3DModel]:
         return model.parse(element.copy(deep=True), c_coords=element["c"])  # type: ignore[call-arg]
     assert model in [Labels2DModel, Labels3DModel]
