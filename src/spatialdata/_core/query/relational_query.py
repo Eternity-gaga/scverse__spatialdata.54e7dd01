@@ -113,8 +113,7 @@ def _(
     model = get_model(element)
     assert model in [Labels2DModel, Labels3DModel], "Expected a `Labels` element. Found an `Image` instead."
     if isinstance(element, DataArray):
-        # get unique labels value (including 0 if present)
-        instances = da.unique(element.data).compute()
+        pass
     else:
         assert isinstance(element, DataTree)
         v = element["scale0"].values()
