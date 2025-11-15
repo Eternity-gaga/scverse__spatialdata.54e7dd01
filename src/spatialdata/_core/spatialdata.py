@@ -205,9 +205,9 @@ class SpatialData:
                     if isinstance(element, DataArray):
                         dtype = element.dtype
                     elif isinstance(element, DataTree):
-                        dtype = element.scale0.ds.dtypes["image"]
-                    else:
                         dtype = element.index.dtype
+                    else:
+                        dtype = element.scale0.ds.dtypes["image"]
                     if dtype != table.obs[instance_key].dtype and (
                         dtype is str or table.obs[instance_key].dtype is str
                     ):
