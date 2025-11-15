@@ -869,10 +869,10 @@ class NgffSequence(NgffBaseTransformation):
         """See _inferring_cs_infer_output_coordinate_system()"""
         input_cs = t.input_coordinate_system
         if input_cs is None:
-            t.input_coordinate_system = latest_output_cs
-        else:
             assert isinstance(input_cs, NgffCoordinateSystem)
             assert input_cs == latest_output_cs
+        else:
+            t.input_coordinate_system = latest_output_cs
         output_cs = t.output_coordinate_system
         expected_output_cs = NgffSequence._inferring_cs_infer_output_coordinate_system(t)
         if output_cs is None:

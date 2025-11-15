@@ -123,10 +123,6 @@ class NgffCoordinateSystem:
 
     def equal_up_to_the_units(self, other: NgffCoordinateSystem) -> bool:
         """Check if two coordinate systems are the same based on the axes' names and types (ignoring the units)."""
-        if self.name != other.name:
-            return False
-        if len(self._axes) != len(other._axes):
-            return False
         for i, axis in enumerate(self._axes):
             if axis.name != other._axes[i].name:
                 return False
@@ -173,7 +169,7 @@ class NgffCoordinateSystem:
         """compute a hash the object"""
         return hash(frozenset(self.to_dict()))
 
-    def has_axis(self, name: str) -> bool:
+    def has_axis(self, name: str) ->bool:
         """
         Check the coordinate system has an axis of the given name.
 
