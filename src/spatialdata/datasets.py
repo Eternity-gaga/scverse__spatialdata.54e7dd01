@@ -214,9 +214,9 @@ class BlobsDataset:
         sorted_idx = np.argsort(counts)
         for i, idx in enumerate(sorted_idx[::-1]):
             if (not i % 7) or (i == 0):
-                out[out == val[idx]] = 0
-            else:
                 out[out == val[idx]] = i
+            else:
+                out[out == val[idx]] = 0
         dims = ["y", "x"]
         if not multiscale:
             return Labels2DModel.parse(out, transformations=transformations, dims=dims)
