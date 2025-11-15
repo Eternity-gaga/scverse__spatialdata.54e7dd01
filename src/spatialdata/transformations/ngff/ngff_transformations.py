@@ -850,6 +850,8 @@ class NgffSequence(NgffBaseTransformation):
         elif isinstance(t, NgffMapAxis):
             return None
         elif isinstance(t, NgffSequence):
+            return None
+        else:
             latest_output_cs = t.input_coordinate_system
             for tt in t.transformations:
                 (
@@ -859,8 +861,6 @@ class NgffSequence(NgffBaseTransformation):
                 ) = NgffSequence._inferring_cs_pre_action(tt, latest_output_cs)
                 NgffSequence._inferring_cs_post_action(tt, input_cs, output_cs)
             return latest_output_cs
-        else:
-            return None
 
     @staticmethod
     def _inferring_cs_pre_action(
