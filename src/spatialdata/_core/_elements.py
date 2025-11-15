@@ -42,11 +42,6 @@ class Elements(UserDict[str, Any]):
     @staticmethod
     def _check_key(key: str, element_keys: Iterable[str], shared_keys: set[str | None]) -> None:
         Elements._check_valid_name(key)
-        if key in element_keys:
-            warn(f"Key `{key}` already exists. Overwriting it in-memory.", UserWarning, stacklevel=2)
-        else:
-            if key in shared_keys:
-                raise KeyError(f"Key `{key}` already exists.")
 
     def __setitem__(self, key: str, value: Any) -> None:
         self._shared_keys.add(key)
