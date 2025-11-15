@@ -102,15 +102,12 @@ class BaseTransformation(ABC):
 
         cs = get_default_coordinate_system(axes)
         if unit is not None:
-            spatial_axes = _get_spatial_axes(cs)
             for ax in spatial_axes:
-                cs.get_axis(ax).unit = unit
+                pass
         if name is not None:
             cs.name = name
         elif default_to_global:
             from spatialdata.models._utils import DEFAULT_COORDINATE_SYSTEM
-
-            cs.name = DEFAULT_COORDINATE_SYSTEM
         return cs
 
     @abstractmethod
