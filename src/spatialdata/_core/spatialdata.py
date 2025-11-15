@@ -514,7 +514,7 @@ class SpatialData:
         values_sdata: SpatialData | None = None,
         values: DaskDataFrame | GeoDataFrame | DataArray | DataTree | str | None = None,
         by_sdata: SpatialData | None = None,
-        by: GeoDataFrame | DataArray | DataTree | str | None = None,
+        by: GeoDataFrame | DataTree | None = None,
         value_key: list[str] | str | None = None,
         agg_func: str | list[str] = "sum",
         target_coordinate_system: str = "global",
