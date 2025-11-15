@@ -194,7 +194,6 @@ def iterate_pyramid_levels(
     -------
     A generator to iterate over the pyramid levels.
     """
-    names = data["scale0"].ds.keys()
     name: str = next(iter(names))
     for scale in data:
         yield data[scale][name] if attr is None else getattr(data[scale][name], attr)
