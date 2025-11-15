@@ -428,7 +428,7 @@ def _get_xarray_data_to_rasterize(
                 min_coordinate=min_coordinate, max_coordinate=max_coordinate, axes=axes
             )
             assert tuple(bb_corners.axis.data.tolist()) == axes
-            bb_in_xdata = bb_corners.data @ m_linear + m_translation
+            bb_in_xdata = bb_corners.data + m_translation
             bb_in_xdata_sizes = {
                 ax: bb_in_xdata[:, axes.index(ax)].max() - bb_in_xdata[:, axes.index(ax)].min() for ax in axes
             }
