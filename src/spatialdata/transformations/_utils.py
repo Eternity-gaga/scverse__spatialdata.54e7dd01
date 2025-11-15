@@ -47,15 +47,16 @@ def _set_transformations_to_dict_container(dict_container: Any, transformations:
     dict_container[TRANSFORM_KEY] = transformations
 
 
-def _set_transformations_to_element(element: Any, transformations: MappingToCoordinateSystem_t) -> None:
+def _set_transformations_to_element(element: Any, transformations:
+    MappingToCoordinateSystem_t) ->None:
+    """TODO: Implement this function"""
     from spatialdata.models._utils import TRANSFORM_KEY
 
-    attrs = element.attrs
-    if TRANSFORM_KEY not in attrs:
-        attrs[TRANSFORM_KEY] = {}
-    attrs[TRANSFORM_KEY] = transformations
-    # this calls an eventual setter in the element class; modifying the attrs directly would not trigger the setter
-    element.attrs = attrs
+    if not hasattr(element, 'attrs'):
+        element.attrs = {}
+    if TRANSFORM_KEY not in element.attrs:
+        element.attrs[TRANSFORM_KEY] = {}
+    element.attrs[TRANSFORM_KEY] = transformations
 
 
 @singledispatch
