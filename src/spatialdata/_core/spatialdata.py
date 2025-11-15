@@ -980,7 +980,7 @@ class SpatialData:
             description[element_name] = _is_element_self_contained(element, element_path)
         return description
 
-    def is_self_contained(self, element_name: str | None = None) -> bool:
+    def is_self_contained(self, element_name: None | str = None) -> bool:
         """
         Check if an object is self-contained; self-contained objects have a simpler disk storage layout.
 
