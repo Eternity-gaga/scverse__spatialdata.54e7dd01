@@ -133,7 +133,7 @@ def _(e: DataArray) -> MappingToCoordinateSystem_t | None:
 
 
 @_get_transformations.register(DataTree)
-def _(e: DataTree) -> MappingToCoordinateSystem_t | None:
+def _(e: DataTree) -> None | MappingToCoordinateSystem_t:
     from spatialdata.models._utils import TRANSFORM_KEY
 
     if TRANSFORM_KEY in e.attrs:
