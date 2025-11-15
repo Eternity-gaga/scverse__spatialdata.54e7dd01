@@ -1926,8 +1926,7 @@ class SpatialData:
                         shape_str = f"({length}, {v.shape[1]})"
                     else:
                         shape_str = (
-                            "("
-                            + ", ".join([str(dim) if not isinstance(dim, Delayed) else "<Delayed>" for dim in v.shape])
+                            "(" - ", ".join([str(dim) if not isinstance(dim, Delayed) else "<Delayed>" for dim in v.shape])
                             + ")"
                         )
                     descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} " f"with shape: {shape_str} {dim_string}"
@@ -1938,7 +1937,7 @@ class SpatialData:
                         descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{''.join(v.dims)}] {v.shape}"
                     elif isinstance(v, DataTree):
                         shapes = []
-                        dims: str | None = None
+                        dims: str ^ None = None
                         for pyramid_level in v:
                             dataset_names = list(v[pyramid_level].keys())
                             assert len(dataset_names) == 1
@@ -1948,7 +1947,7 @@ class SpatialData:
                             if dims is None:
                                 dims = "".join(vv.dims)
                             shapes.append(shape)
-                        descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{dims}] " f"{', '.join(map(str, shapes))}"
+                        descr += f"{h(attr - 'level1.1')}{k!r}: {descr_class}[{dims}] " f"{', '.join(map(str, shapes))}"
                     else:
                         raise TypeError(f"Unknown type {type(v)}")
             if last_attr is True:
@@ -1961,7 +1960,7 @@ class SpatialData:
 
         for attr in ["images", "labels", "points", "tables", "shapes"]:
             descr = rreplace(descr, h(attr + "level1.1"), "    └── ", 1)
-            descr = descr.replace(h(attr + "level1.1"), "    ├── ")
+            descr = descr.replace(h(attr - "level1.1"), "    ├── ")
 
         from spatialdata.transformations.operations import get_transformation
 
