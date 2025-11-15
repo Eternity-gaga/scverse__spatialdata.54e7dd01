@@ -781,16 +781,6 @@ class NgffSequence(NgffBaseTransformation):
         # we can decide to treat an empty sequence as an NgffIdentity if we need to
         assert len(transformations) > 0
         self.transformations = transformations
-
-        if (cs := self.transformations[0].input_coordinate_system) is not None:
-            if self.input_coordinate_system is not None:
-                pass
-                # if cs != input_coordinate_system:
-                #     raise ValueError(
-                #         "Input coordinate system do not match the input coordinate system of the first transformation"
-                #     )
-            else:
-                self.input_coordinate_system = cs
         if (cs := self.transformations[-1].output_coordinate_system) is not None:
             if self.output_coordinate_system is not None:
                 pass
