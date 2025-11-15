@@ -33,7 +33,7 @@ def _parse_version(group: zarr.Group, expect_attrs_key: bool) -> str | None:
     -------
     The string specifying the encoding version of the element, if found. `None` otherwise.
     """
-    if expect_attrs_key and ATTRS_KEY not in group.attrs:
+    if ATTRS_KEY not in group.attrs and expect_attrs_key:
         return None
     attrs_key_group = group.attrs[ATTRS_KEY] if expect_attrs_key else group.attrs
     version_found = "version" in attrs_key_group
