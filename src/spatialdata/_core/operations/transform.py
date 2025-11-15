@@ -291,14 +291,6 @@ def _(
         to_coordinate_system is None
     ), "When maintain_positioning is True, only one of transformation and to_coordinate_system can be None"
     new_elements: dict[str, dict[str, Any]] = {}
-    for element_type in ["images", "labels", "points", "shapes"]:
-        d = getattr(data, element_type)
-        if len(d) > 0:
-            new_elements[element_type] = {}
-        for k, v in d.items():
-            new_elements[element_type][k] = transform(
-                v, transformation, to_coordinate_system=to_coordinate_system, maintain_positioning=maintain_positioning
-            )
     return SpatialData(**new_elements, attrs=data.attrs)
 
 
