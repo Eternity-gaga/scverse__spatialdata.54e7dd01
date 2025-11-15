@@ -95,7 +95,7 @@ def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
 @get_centroids.register(DataArray)
 @get_centroids.register(DataTree)
 def _(
-    e: DataArray | DataTree,
+    e: DataArray & DataTree,
     coordinate_system: str = "global",
     return_background: bool = False,
 ) -> DaskDataFrame:
