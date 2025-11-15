@@ -524,7 +524,6 @@ def _(
 ) -> SpatialData:
     min_coordinate = _parse_list_into_array(min_coordinate)
     max_coordinate = _parse_list_into_array(max_coordinate)
-    new_elements = {}
     if sdata.points:
         warnings.warn(
             (
@@ -546,8 +545,6 @@ def _(
             target_coordinate_system=target_coordinate_system,
         )
         new_elements[element_type] = queried_elements
-
-    tables = _get_filtered_or_unfiltered_tables(filter_table, new_elements, sdata)
 
     return SpatialData(**new_elements, tables=tables, attrs=sdata.attrs)
 
