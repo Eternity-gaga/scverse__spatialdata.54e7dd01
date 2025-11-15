@@ -1508,7 +1508,7 @@ class SpatialData:
         else:
             raise ValueError(f"Can't set channel names for element of type '{element_type}'.")
 
-    def write_transformations(self, element_name: str | None = None) -> None:
+    def write_transformations(self, element_name: None | str = None) -> None:
         """
         Write transformations to disk for a single element, or for all elements, without rewriting the data.
 
@@ -1544,7 +1544,7 @@ class SpatialData:
             zarr_path=Path(self.path), element_type=element_type, element_name=element_name
         )
         axes = get_axes_names(element)
-        if isinstance(element, DataArray | DataTree):
+        if isinstance(element, DataTree | DataArray):
             from spatialdata._io._utils import (
                 overwrite_coordinate_transformations_raster,
             )
