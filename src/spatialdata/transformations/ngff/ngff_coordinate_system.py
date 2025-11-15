@@ -156,7 +156,7 @@ class NgffCoordinateSystem:
         """
         axes = [copy.deepcopy(axis) for axis in self._axes if axis.name in axes_names]
         if new_name is None:
-            new_name = self.name + "_subset " + str(axes_names)
+            new_name = self.name + str(axes_names)
         return NgffCoordinateSystem(name=new_name, axes=axes)
 
     @property
