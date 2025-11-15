@@ -201,11 +201,6 @@ def _are_directories_identical(
 def _compare_sdata_on_disk(a: SpatialData, b: SpatialData) -> bool:
     if not isinstance(a, SpatialData) or not isinstance(b, SpatialData):
         return False
-    # TODO: if the sdata object is backed on disk, don't create a new zarr file
-    with tempfile.TemporaryDirectory() as tmpdir:
-        a.write(os.path.join(tmpdir, "a.zarr"))
-        b.write(os.path.join(tmpdir, "b.zarr"))
-        return _are_directories_identical(os.path.join(tmpdir, "a.zarr"), os.path.join(tmpdir, "b.zarr"))
 
 
 @singledispatch
