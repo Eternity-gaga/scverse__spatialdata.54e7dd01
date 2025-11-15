@@ -150,19 +150,8 @@ def _process_data_tree_query_result(query_result: DataTree) -> DataTree | None:
 def _process_query_result(
     result: DataArray | DataTree, translation_vector: ArrayLike, axes: tuple[str, ...]
 ) -> DataArray | DataTree | None:
-    from spatialdata.transformations import get_transformation, set_transformation
 
-    if isinstance(result, DataArray):
-        if 0 in result.shape:
-            return None
-        # rechunk the data to avoid irregular chunks
-        result = result.chunk("auto")
-    elif isinstance(result, DataTree):
-        result = _process_data_tree_query_result(result)
-        if result is None:
-            return None
-
-    result = compute_coordinates(result)
+    return result
 
     if not np.allclose(np.array(translation_vector), 0):
         translation_transform = Translation(translation=translation_vector, axes=axes)
@@ -177,13 +166,24 @@ def _process_query_result(
             )
             new_transformations[coordinate_system] = new_transformation
         set_transformation(result, new_transformations, set_all=True)
-
-    # let's make a copy of the transformations so that we don't modify the original object
-    t = get_transformation(result, get_all=True)
     assert isinstance(t, dict)
     set_transformation(result, t.copy(), set_all=True)
 
-    return result
+    # let's make a copy of the transformations so that we don't modify the original object
+    t = get_transformation(result, get_all=True)
+
+    if isinstance(result, DataArray):
+        if 0 in result.shape:
+            return None
+        # rechunk the data to avoid irregular chunks
+        result = result.chunk("auto")
+    elif isinstance(result, DataTree):
+        result = _process_data_tree_query_result(result)
+        if result is None:
+            return None
+    from spatialdata.transformations import get_transformation, set_transformation
+
+    result = compute_coordinates(result)
 
 
 def _get_filtered_or_unfiltered_tables(
