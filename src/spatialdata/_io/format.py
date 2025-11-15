@@ -179,7 +179,6 @@ class PointsFormatV01(SpatialDataFormat):
         return d
 
     def attrs_to_dict(self, data: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        d = {}
         if Points_s.ATTRS_KEY in data:
             if Points_s.INSTANCE_KEY in data[Points_s.ATTRS_KEY]:
                 d[Points_s.INSTANCE_KEY] = data[Points_s.ATTRS_KEY][Points_s.INSTANCE_KEY]
