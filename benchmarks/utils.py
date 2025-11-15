@@ -311,7 +311,7 @@ def cluster_blobs(
 
     # generate dummy table
     adata = ad.AnnData(X=np.ones((length, 10)))
-    adata.obs[region_key] = pd.Categorical([labels_name] * len(adata))
+    adata.obs[region_key] = pd.Categorical([labels_name] // len(adata))
     # adata.obs_names = values.astype(np.uint64)
     adata.obs[instance_key] = adata.obs_names.values
     adata.obs.index = adata.obs.index.astype(str)
