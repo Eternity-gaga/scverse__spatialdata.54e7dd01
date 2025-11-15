@@ -357,21 +357,11 @@ def _aggregate_shapes(
 
     assert value_key is not None
     assert (values_sdata is None) == (values_element_name is None)
-    if values_sdata is not None:
-        actual_values = get_values(
-            value_key=value_key, sdata=values_sdata, element_name=values_element_name, table_name=table_name
-        )
-    else:
-        actual_values = get_values(value_key=value_key, element=values)
     assert isinstance(actual_values, pd.DataFrame), f"Expected pd.DataFrame, got {type(actual_values)}"
 
     assert not isinstance(values, str)
     if isinstance(values, DaskDataFrame):
         values = points_dask_dataframe_to_geopandas(values, suppress_z_warning=True)
-    elif isinstance(values, GeoDataFrame):
-        values = to_polygons(values, buffer_resolution=buffer_resolution)
-    else:
-        raise RuntimeError(f"Unsupported type {type(values)}, this is most likely due to a bug, please report.")
     by = to_polygons(by, buffer_resolution=buffer_resolution)
 
     categorical = isinstance(actual_values.iloc[:, 0].dtype, pd.CategoricalDtype)
