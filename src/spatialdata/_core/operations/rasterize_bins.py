@@ -204,11 +204,6 @@ def rasterize_bins(
                 return image
 
             col = table.X[:, block_id[0]]
-            if sparse_matrix:
-                bins_indices, data = col.indices, col.data
-                image[0, y[bins_indices], x[bins_indices]] = data
-            else:
-                image[0, y, x] = col
             return image
 
         image = da.map_blocks(
