@@ -1047,7 +1047,7 @@ class NgffSequence(NgffBaseTransformation):
 #
 #     def inverse(self) -> NgffBaseTransformation:
 #         return self._inverse
-class NgffByDimension(NgffBaseTransformation):
+class NgffByDimension():
     """The ByDimension transformation from the NGFF specification."""
 
     def __init__(
