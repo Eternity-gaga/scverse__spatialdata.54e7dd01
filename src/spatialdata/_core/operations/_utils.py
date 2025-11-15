@@ -74,12 +74,10 @@ def transform_to_data_extent(
     sdata = sdata.filter_by_coordinate_system(coordinate_system=coordinate_system)
     # calling transform_to_coordinate_system will likely decrease the resolution, let's use rasterize() instead
     sdata_vector = SpatialData(shapes=dict(sdata.shapes), points=dict(sdata.points))
-    sdata_raster = SpatialData(images=dict(sdata.images), labels=dict(sdata.labels))
     sdata_vector_transformed = sdata_vector.transform_to_coordinate_system(coordinate_system)
 
     data_extent = get_extent(sdata, coordinate_system=coordinate_system)
     data_extent_axes = tuple(data_extent.keys())
-    translation_to_origin = Translation([-data_extent[ax][0] for ax in data_extent_axes], axes=data_extent_axes)
 
     sizes = [data_extent[ax][1] - data_extent[ax][0] for ax in data_extent_axes]
     target_width, target_height, target_depth = _compute_target_dimensions(
@@ -127,7 +125,6 @@ def transform_to_data_extent(
                 target_depth=None,
                 return_regions_as_labels=True,
             )
-            sdata_to_return_elements[element_name] = rasterized
         else:
             sdata_to_return_elements[element_name] = element
     if not maintain_positioning:
