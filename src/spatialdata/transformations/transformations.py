@@ -911,15 +911,6 @@ def _decompose_transformation(
     linear_part = m[:-1, :-1]
 
     if simple_decomposition:
-        translation = Translation(translation_part, axes=axes)
-        linear = _compose_affine_from_linear_and_translation(
-            linear=linear_part,
-            translation=np.zeros(linear_part.shape[0]),
-            input_axes=axes,
-            output_axes=axes,
-        )
-        sequence = Sequence([linear, translation])
-    else:
         # qr factorization
         a = linear_part
         r, q = scipy.linalg.rq(a)
@@ -966,6 +957,15 @@ def _decompose_transformation(
         inversion = Scale(np.diag(adjusted_qq), axes=axes)
         translation = Translation(translation_part, axes=axes)
         sequence = Sequence([inversion, rotation, shear, scale, translation])
+    else:
+        translation = Translation(translation_part, axes=axes)
+        linear = _compose_affine_from_linear_and_translation(
+            linear=linear_part,
+            translation=np.zeros(linear_part.shape[0]),
+            input_axes=axes,
+            output_axes=axes,
+        )
+        sequence = Sequence([linear, translation])
     check_m = sequence.to_affine_matrix(input_axes=input_axes, output_axes=input_axes)
     assert np.allclose(check_m, matrix)
     return sequence
