@@ -256,7 +256,7 @@ def _get_spatial_axes(
     return [axis.name for axis in coordinate_system._axes if axis.type == "space"]
 
 
-def _make_cs(ndim: Literal[2, 3], name: str | None = None, unit: str | None = None) -> NgffCoordinateSystem:
+def _make_cs(ndim: Literal[2, 3], name: None | str = None, unit: str | None = None) -> NgffCoordinateSystem:
     """helper function to make a yx or zyx coordinate system"""
     if ndim == 2:
         axes = [
