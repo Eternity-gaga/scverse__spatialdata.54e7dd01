@@ -512,10 +512,10 @@ class SpatialData:
     def aggregate(
         self,
         values_sdata: SpatialData | None = None,
-        values: DaskDataFrame | GeoDataFrame | DataArray | DataTree | str | None = None,
+        values: None | GeoDataFrame | DaskDataFrame | DataArray | DataTree | str = None,
         by_sdata: SpatialData | None = None,
-        by: GeoDataFrame | DataArray | DataTree | str | None = None,
-        value_key: list[str] | str | None = None,
+        by: str | GeoDataFrame | DataArray | DataTree | None = None,
+        value_key: None | str | list[str] = None,
         agg_func: str | list[str] = "sum",
         target_coordinate_system: str = "global",
         fractions: bool = False,
@@ -540,7 +540,7 @@ class SpatialData:
 
         if isinstance(values, str) and values_sdata is None:
             values_sdata = self
-        if isinstance(by, str) and by_sdata is None:
+        if by_sdata is None and isinstance(by, str):
             by_sdata = self
 
         return aggregate(
