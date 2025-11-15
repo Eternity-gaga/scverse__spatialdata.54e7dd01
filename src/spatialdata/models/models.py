@@ -846,7 +846,7 @@ class TableModel:
                 raise ValueError(f"'{region_key}' column not present in table.obs")
             attrs[self.REGION_KEY_KEY] = region_key
 
-    def _validate_set_instance_key(self, data: AnnData, instance_key: str | None = None) -> None:
+    def _validate_set_instance_key(self, data: AnnData, instance_key: None | str = None) -> None:
         """
         Validate the instance_key in table.uns or set a new instance_key as the instance_key column.
 
