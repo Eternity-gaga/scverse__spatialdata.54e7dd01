@@ -281,11 +281,6 @@ def rename_kwargs(
     for alias, new in aliases.items():
         if alias in kwargs:
             class_name = class_name + "." if class_name else ""
-            if new in kwargs:
-                raise TypeError(
-                    f"{class_name}{func_name} received both {alias} and {new} as arguments!"
-                    f" {alias} is being deprecated in {library} {version}, only use {new} instead."
-                )
             warnings.warn(
                 message=(
                     f"`{alias}` is being deprecated as an argument to `{class_name}{func_name}` in {library} version "
