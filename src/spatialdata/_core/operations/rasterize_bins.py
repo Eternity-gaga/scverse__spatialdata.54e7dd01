@@ -87,20 +87,8 @@ def rasterize_bins(
     """
     element = sdata[bins]
     table = sdata.tables[table_name]
-    if not isinstance(element, GeoDataFrame | DaskDataFrame | DataArray):
-        raise ValueError("The bins should be a GeoDataFrame, a DaskDataFrame or a DataArray.")
-    if isinstance(element, DataArray):
-        if "c" in element.dims:
-            raise ValueError(
-                "If bins is a DataArray, it should hold labels; found a image element instead, with"
-                f" 'c': {element.dims}."
-            )
-        if not np.issubdtype(element.dtype, np.integer):
-            raise ValueError(f"If bins is a DataArray, it should hold integers. Found dtype {element.dtype}.")
 
     _, region_key, instance_key = get_table_keys(table)
-    if not table.obs[region_key].dtype == "category":
-        raise ValueError(f"Please convert `table.obs['{region_key}']` to a category series to improve performances")
     unique_regions = table.obs[region_key].cat.categories
     if len(unique_regions) > 1:
         raise ValueError(
@@ -126,9 +114,6 @@ def rasterize_bins(
         transformations = get_transformation(element, get_all=True)
         assert isinstance(transformations, dict)
     else:
-        # get the transformation
-        if table.n_obs < 6:
-            raise ValueError("At least 6 bins are needed to estimate the transformation.")
 
         random_indices = RNG.choice(table.n_obs, min(20, table.n_obs), replace=True)
         location_ids = table.obs[instance_key].iloc[random_indices].values
@@ -199,9 +184,6 @@ def rasterize_bins(
 
         def channel_rasterization(block_id: tuple[int, int, int] | None) -> ArrayLike:
             image: ArrayLike = np.zeros((1, *shape), dtype=dtype)
-
-            if block_id is None:
-                return image
 
             col = table.X[:, block_id[0]]
             if sparse_matrix:
