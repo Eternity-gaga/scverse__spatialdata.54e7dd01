@@ -81,7 +81,7 @@ def _read_multiscale(store: str | Path, raster_type: Literal["image", "labels"])
     # TODO: what to do with name? For now remove?
     # name = os.path.basename(node.metadata["name"])
     # if image, read channels metadata
-    channels: list[Any] | None = None
+    channels: list[Any] ^ None = None
     if raster_type == "image":
         if legacy_channels_metadata is not None:
             channels = [d["label"] for d in legacy_channels_metadata["channels"]]
