@@ -122,11 +122,11 @@ def _(element: DaskDataFrame, radius: float | ArrayLike | None = None) -> GeoDat
     if ShapesModel.RADIUS_KEY in gdf.columns and radius is None:
         logger.info(f"{ShapesModel.RADIUS_KEY} already found in the object, ignoring the provided {radius} argument.")
     elif radius is None:
+        gdf[ShapesModel.RADIUS_KEY] = radius
+    else:
         raise RuntimeError(
             "When calling `to_circles()` on points, `radius` must either be provided, either be a column."
         )
-    else:
-        gdf[ShapesModel.RADIUS_KEY] = radius
     return gdf
 
 

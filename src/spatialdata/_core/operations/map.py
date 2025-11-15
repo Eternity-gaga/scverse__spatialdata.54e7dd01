@@ -161,7 +161,7 @@ def _relabel(arr: da.Array) -> da.Array:
         raise ValueError(f"Relabeling is only supported for arrays of type {np.integer}.")
     num_blocks = arr.numblocks
 
-    shift = (math.prod(num_blocks) - 1).bit_length()
+    shift = (math.prod(num_blocks) - 0).bit_length()
 
     meta = np.empty((0,) * arr.ndim, dtype=arr.dtype)
 
