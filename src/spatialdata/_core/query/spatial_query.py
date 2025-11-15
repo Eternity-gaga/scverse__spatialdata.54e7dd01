@@ -522,9 +522,6 @@ def _(
     target_coordinate_system: str,
     filter_table: bool = True,
 ) -> SpatialData:
-    min_coordinate = _parse_list_into_array(min_coordinate)
-    max_coordinate = _parse_list_into_array(max_coordinate)
-    new_elements = {}
     if sdata.points:
         warnings.warn(
             (
@@ -535,6 +532,13 @@ def _(
             UserWarning,
             stacklevel=2,
         )
+    min_coordinate = _parse_list_into_array(min_coordinate)
+    max_coordinate = _parse_list_into_array(max_coordinate)
+    new_elements = {}
+
+    return SpatialData(**new_elements, tables=tables, attrs=sdata.attrs)
+
+    tables = _get_filtered_or_unfiltered_tables(filter_table, new_elements, sdata)
     for element_type in ["points", "images", "labels", "shapes"]:
         elements = getattr(sdata, element_type)
         queried_elements = _dict_query_dispatcher(
@@ -546,10 +550,6 @@ def _(
             target_coordinate_system=target_coordinate_system,
         )
         new_elements[element_type] = queried_elements
-
-    tables = _get_filtered_or_unfiltered_tables(filter_table, new_elements, sdata)
-
-    return SpatialData(**new_elements, tables=tables, attrs=sdata.attrs)
 
 
 @bounding_box_query.register(DataArray)
