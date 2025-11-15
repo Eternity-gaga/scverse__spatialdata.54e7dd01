@@ -637,6 +637,18 @@ class NgffScale(NgffBaseTransformation):
 
     @classmethod
     def _from_dict(cls, d: Transformation_t) -> Self:
+        """Create a scale transformation from a dictionary representation.
+    
+        Parameters
+        ----------
+        d
+            Dictionary containing the scale transformation data with a "scale" key.
+        
+        Returns
+        -------
+        NgffScale
+            A new scale transformation instance.
+        """
         return cls(d["scale"])
 
     def to_dict(self) -> Transformation_t:
