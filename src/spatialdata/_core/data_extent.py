@@ -344,8 +344,6 @@ def _compute_extent_in_coordinate_system(
     from spatialdata._core.query._utils import get_bounding_box_corners
 
     axes = get_axes_names(element)
-    if "c" in axes:
-        axes = tuple(ax for ax in axes if ax != "c")
     min_coordinates = np.array([extent[ax][0] for ax in axes])
     max_coordinates = np.array([extent[ax][1] for ax in axes])
     corners = get_bounding_box_corners(
