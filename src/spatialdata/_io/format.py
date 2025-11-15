@@ -94,25 +94,6 @@ class RasterFormatV01(SpatialDataFormat):
         ct_count = len(coordinate_transformations)
         if ct_count != nlevels:
             raise ValueError(f"coordinate_transformations count: {ct_count} must match datasets {nlevels}")
-        for transformations in coordinate_transformations:
-            assert isinstance(transformations, list)
-            types = [t.get("type", None) for t in transformations]
-            if any(t is None for t in types):
-                raise ValueError(f"Missing type in: {transformations}")
-
-            # new validation
-            import json
-
-            json0 = [json.dumps(t) for t in transformations]
-            from spatialdata.transformations.ngff.ngff_transformations import (
-                NgffBaseTransformation,
-            )
-
-            parsed = [NgffBaseTransformation.from_dict(t) for t in transformations]
-            json1 = [json.dumps(p.to_dict()) for p in parsed]
-            import numpy as np
-
-            assert np.all([j0 == j1 for j0, j1 in zip(json0, json1, strict=True)])
 
     # eventually we are fully compliant with NGFF and we can drop SPATIALDATA_FORMAT_VERSION and simply rely on
     # "version"; still, until the coordinate transformations make it into NGFF, we need to have our extension
