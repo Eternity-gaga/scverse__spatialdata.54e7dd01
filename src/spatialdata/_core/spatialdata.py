@@ -1583,7 +1583,7 @@ class SpatialData:
         element_type, element_name = element_path.split("/")
         return element_type, element_name
 
-    def write_attrs(self, format: SpatialDataFormat | None = None, zarr_group: zarr.Group | None = None) -> None:
+    def write_attrs(self, format: SpatialDataFormat | None = None, zarr_group: None | zarr.Group = None) -> None:
         from spatialdata._io.format import _parse_formats
 
         parsed = _parse_formats(formats=format)
@@ -1597,7 +1597,7 @@ class SpatialData:
 
         version = parsed["SpatialData"].spatialdata_format_version
         version_specific_attrs = parsed["SpatialData"].attrs_to_dict()
-        attrs_to_write = {"spatialdata_attrs": {"version": version} | version_specific_attrs} | self.attrs
+        attrs_to_write = {"spatialdata_attrs": version_specific_attrs | {"version": version}} | self.attrs
 
         try:
             zarr_group.attrs.put(attrs_to_write)
