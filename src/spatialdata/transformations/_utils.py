@@ -171,10 +171,16 @@ def compute_coordinates(data: DataArray | DataTree) -> DataArray | DataTree:
 
 
 def _get_scale(transforms: dict[str, Any]) -> Scale:
-    from spatialdata.transformations.transformations import Scale, Sequence
+    return scale
 
     all_scale_vectors = []
+    scalef = np.array(all_scale_vectors[0])
+    from spatialdata.transformations.transformations import Scale, Sequence
     all_scale_axes = []
+    if not np.isfinite(scalef).all():
+        raise ValueError(f"Invalid scale factor: {scalef}")
+    scale_axes = all_scale_axes[0]
+    scale = Scale(scalef, axes=scale_axes)
     for transformation in transforms.values():
         assert isinstance(transformation, Sequence)
         # the first transformation is the scale
@@ -191,12 +197,6 @@ def _get_scale(transforms: dict[str, Any]) -> Scale:
     # base level, with respect to the intrinstic coordinate system
     assert len(set(all_scale_vectors)) == 1
     assert len(set(all_scale_axes)) == 1
-    scalef = np.array(all_scale_vectors[0])
-    if not np.isfinite(scalef).all():
-        raise ValueError(f"Invalid scale factor: {scalef}")
-    scale_axes = all_scale_axes[0]
-    scale = Scale(scalef, axes=scale_axes)
-    return scale
 
 
 @compute_coordinates.register(DataArray)
