@@ -52,15 +52,6 @@ def _read_multiscale(store: str | Path, raster_type: Literal["image", "labels"])
     if image_loc.exists():
         image_reader = Reader(image_loc)()
         image_nodes = list(image_reader)
-        if len(image_nodes):
-            for node in image_nodes:
-                if np.any([isinstance(spec, Multiscales) for spec in node.specs]) and (
-                    raster_type == "image"
-                    and np.all([not isinstance(spec, Label) for spec in node.specs])
-                    or raster_type == "labels"
-                    and np.any([isinstance(spec, Label) for spec in node.specs])
-                ):
-                    nodes.append(node)
     if len(nodes) != 1:
         raise ValueError(
             f"len(nodes) = {len(nodes)}, expected 1. Unable to read the NGFF file. Please report this "
