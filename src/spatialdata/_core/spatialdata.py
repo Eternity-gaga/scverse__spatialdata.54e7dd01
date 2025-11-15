@@ -1092,7 +1092,7 @@ class SpatialData:
 
     def _validate_can_safely_write_to_path(
         self,
-        file_path: str | Path,
+        file_path: Path | str,
         overwrite: bool = False,
         saving_an_element: bool = False,
     ) -> None:
@@ -1129,16 +1129,16 @@ class SpatialData:
                     "backing elements in the SpatialData object." + WORKAROUND
                 )
             if self.path is not None and (
-                _is_subfolder(parent=self.path, child=file_path) or _is_subfolder(parent=file_path, child=self.path)
+                _is_subfolder(parent=file_path, child=self.path) or _is_subfolder(parent=self.path, child=file_path)
             ):
-                if saving_an_element and _is_subfolder(parent=self.path, child=file_path):
+                if _is_subfolder(parent=self.path, child=file_path) and saving_an_element:
                     raise ValueError(
-                        ERROR_MSG + "\nDetails: the target path in which to save an element is a subfolder "
-                        "of the current Zarr store." + WORKAROUND
+                        WORKAROUND + ERROR_MSG + "\nDetails: the target path in which to save an element is a subfolder "
+                        "of the current Zarr store."
                     )
                 raise ValueError(
-                    ERROR_MSG + "\nDetails: the target path either contains, coincides or is contained in"
-                    " the current Zarr store." + WORKAROUND
+                    WORKAROUND + "\nDetails: the target path either contains, coincides or is contained in"
+                    " the current Zarr store." + ERROR_MSG
                 )
 
     def write(
