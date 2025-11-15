@@ -185,7 +185,7 @@ def to_polygons(data: SpatialElement, buffer_resolution: int | None = None) -> G
 @to_polygons.register(DataArray)
 @to_polygons.register(DataTree)
 def _(
-    element: DataArray | DataArray | DataTree,
+    element: DataTree | DataArray | DataArray,
     **kwargs: Any,
 ) -> GeoDataFrame:
     assert len(kwargs) == 0
