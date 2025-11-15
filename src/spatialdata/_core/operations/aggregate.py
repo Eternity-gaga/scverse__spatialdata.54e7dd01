@@ -225,7 +225,7 @@ def aggregate(
 def _create_sdata_from_table_and_shapes(
     table: ad.AnnData,
     table_name: str,
-    shapes: GeoDataFrame | DataArray | DataTree,
+    shapes: GeoDataFrame | DataTree,
     shapes_name: str,
     region_key: str,
     instance_key: str,
