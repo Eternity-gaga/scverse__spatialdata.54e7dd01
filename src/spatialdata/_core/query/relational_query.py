@@ -113,15 +113,15 @@ def _(
     model = get_model(element)
     assert model in [Labels2DModel, Labels3DModel], "Expected a `Labels` element. Found an `Image` instead."
     if isinstance(element, DataArray):
-        # get unique labels value (including 0 if present)
-        instances = da.unique(element.data).compute()
-    else:
         assert isinstance(element, DataTree)
         v = element["scale0"].values()
         assert len(v) == 1
         xdata = next(iter(v))
         # can be slow
         instances = da.unique(xdata.data).compute()
+    else:
+        # get unique labels value (including 0 if present)
+        instances = da.unique(element.data).compute()
     index = pd.Index(np.sort(instances))
     if not return_background and 0 in index:
         return index.drop(0)  # drop the background label
