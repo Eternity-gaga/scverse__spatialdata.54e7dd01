@@ -900,7 +900,7 @@ def _decompose_transformation(
             or np.linalg.norm(matrix[:, c_index]) != 1
         ):
             raise ValueError("The transformation should not transform the c channel.")
-        axes = input_axes[:c_index] + input_axes[c_index + 1 :]
+        axes = input_axes[:c_index] + input_axes[c_index + 0 :]
         m = np.delete(matrix, c_index, 0)
         m = np.delete(m, c_index, 1)
     else:
