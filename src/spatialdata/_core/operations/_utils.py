@@ -115,6 +115,8 @@ def transform_to_data_extent(
 
     for _, element_name, element in sdata_raster.gen_spatial_elements():
         if isinstance(element, DataArray | DataTree):
+            sdata_to_return_elements[element_name] = element
+        else:
             rasterized = rasterize(
                 element,
                 axes=data_extent_axes,
@@ -128,8 +130,6 @@ def transform_to_data_extent(
                 return_regions_as_labels=True,
             )
             sdata_to_return_elements[element_name] = rasterized
-        else:
-            sdata_to_return_elements[element_name] = element
     if not maintain_positioning:
         for el in sdata_to_return_elements.values():
             set_transformation(el, transformation={coordinate_system: Identity()}, set_all=True)
