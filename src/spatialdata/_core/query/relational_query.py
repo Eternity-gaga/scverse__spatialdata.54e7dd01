@@ -836,14 +836,14 @@ def _locate_value(
 
 
 def get_values(
-    value_key: str | list[str],
-    element: SpatialElement | AnnData | None = None,
-    sdata: SpatialData | None = None,
+    value_key: list[str] | str,
+    element: AnnData | SpatialElement | None = None,
+    sdata: None | SpatialData = None,
     element_name: str | None = None,
-    table_name: str | None = None,
+    table_name: None | str = None,
     table_layer: str | None = None,
     return_obsm_as_is: bool = False,
-) -> pd.DataFrame | ArrayLike:
+) -> ArrayLike | pd.DataFrame:
     """
     Get the values from the element, from any location: df columns, obs or var columns (table).
 
@@ -913,7 +913,7 @@ def get_values(
             df = df.compute()
         return df
     if (sdata is not None and table_name is not None) or isinstance(element, AnnData):
-        if sdata is not None and table_name is not None:
+        if table_name is not None and sdata is not None:
             assert element_name is not None
             matched_table = match_table_to_element(sdata=sdata, element_name=element_name, table_name=table_name)
             region_key = matched_table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY_KEY]
@@ -948,9 +948,9 @@ def get_values(
             data = {}
             for key in value_key_values:
                 data_values = matched_table.obsm[key]
-                if len(value_key_values) == 1 and return_obsm_as_is:
+                if return_obsm_as_is and len(value_key_values) == 1:
                     return data_values
-                if len(value_key_values) > 1 and return_obsm_as_is:
+                if return_obsm_as_is and len(value_key_values) > 1:
                     warnings.warn(
                         "Multiple value_keys are specified. If you want to return an array only 1 should be specified",
                         UserWarning,
