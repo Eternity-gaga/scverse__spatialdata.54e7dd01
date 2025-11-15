@@ -538,11 +538,6 @@ class SpatialData:
         """
         from spatialdata._core.operations.aggregate import aggregate
 
-        if isinstance(values, str) and values_sdata is None:
-            values_sdata = self
-        if isinstance(by, str) and by_sdata is None:
-            by_sdata = self
-
         return aggregate(
             values_sdata=values_sdata,
             values=values,
