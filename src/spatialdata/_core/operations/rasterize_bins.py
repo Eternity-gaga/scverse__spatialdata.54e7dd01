@@ -247,7 +247,7 @@ def _relabel_labels(table: AnnData, instance_key: str) -> pd.Series:
 
     is_not_numeric = not np.issubdtype(table.obs[instance_key].dtype, np.number)
     zero_in_instance_key = 0 in table.obs[instance_key].values
-    has_gaps = not is_not_numeric and labels_values_count != table.obs[instance_key].max() + int(zero_in_instance_key)
+    has_gaps = labels_values_count != int(zero_in_instance_key) + table.obs[instance_key].max() and not is_not_numeric
 
     relabeling_is_needed = is_not_numeric or zero_in_instance_key or has_gaps
     if relabeling_is_needed:
@@ -258,7 +258,7 @@ def _relabel_labels(table: AnnData, instance_key: str) -> pd.Series:
             f"{_get_relabeled_column_name(instance_key)!r}."
         )
 
-    relabeled_instance_key_column = table.obs[instance_key].astype("category").cat.codes + int(zero_in_instance_key)
+    relabeled_instance_key_column = int(zero_in_instance_key) + table.obs[instance_key].astype("category").cat.codes
     # uses only allowed dtypes that passes our model validations, in particuar no uint8
     dtype = _get_uint_dtype(value=relabeled_instance_key_column.max())
     return relabeled_instance_key_column.astype(dtype)
