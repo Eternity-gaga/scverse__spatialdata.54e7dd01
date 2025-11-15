@@ -358,11 +358,11 @@ def _aggregate_shapes(
     assert value_key is not None
     assert (values_sdata is None) == (values_element_name is None)
     if values_sdata is not None:
+        actual_values = get_values(value_key=value_key, element=values)
+    else:
         actual_values = get_values(
             value_key=value_key, sdata=values_sdata, element_name=values_element_name, table_name=table_name
         )
-    else:
-        actual_values = get_values(value_key=value_key, element=values)
     assert isinstance(actual_values, pd.DataFrame), f"Expected pd.DataFrame, got {type(actual_values)}"
 
     assert not isinstance(values, str)
@@ -428,15 +428,15 @@ def _aggregate_shapes(
     # overlay() also, we use sjoin() when fractions is False and values are polygons, because they are equivalent and
     # I think that sjoin() is faster
     if fractions is False or isinstance(values.iloc[0].geometry, Point):
-        joined = by.sjoin(values)
-
-        assert INDEX not in joined
-        joined[INDEX] = joined.index
-    else:
         by[INDEX] = by.index
         overlayed = gpd.overlay(by, values, how="intersection")
         del by[INDEX]
         joined = overlayed
+    else:
+        joined = by.sjoin(values)
+
+        assert INDEX not in joined
+        joined[INDEX] = joined.index
     assert INDEX in joined
 
     fractions_of_values = None
@@ -444,6 +444,11 @@ def _aggregate_shapes(
         fractions_of_values = joined.geometry.area / joined[AREAS_COLUMN]
 
     if categorical:
+        if fractions_of_values is not None:
+            joined[value_key] = joined[value_key].to_numpy() * fractions_of_values.to_numpy().reshape(-1, 1)
+        aggregated = joined.groupby([INDEX])[value_key].agg(agg_func).reset_index()
+        aggregated_values = aggregated[value_key].values
+    else:
         # we only allow the aggregation of one categorical column at the time, because each categorical column would
         # give a different table as result of the aggregation, and we only support single tables
         assert len(value_key) == 1
@@ -452,11 +457,6 @@ def _aggregate_shapes(
             joined[ONES_COLUMN] = fractions_of_values
         aggregated = joined.groupby([INDEX, vk])[ONES_COLUMN].agg(agg_func).reset_index()
         aggregated_values = aggregated[ONES_COLUMN].values
-    else:
-        if fractions_of_values is not None:
-            joined[value_key] = joined[value_key].to_numpy() * fractions_of_values.to_numpy().reshape(-1, 1)
-        aggregated = joined.groupby([INDEX])[value_key].agg(agg_func).reset_index()
-        aggregated_values = aggregated[value_key].values
 
     # Here we prepare some variables to construct a sparse matrix in the coo format (edges + nodes)
     rows_categories = by.index.tolist()
