@@ -1085,8 +1085,6 @@ def get_model(
     if isinstance(e, DataArray | DataTree):
         axes = get_axes_names(e)
         if "c" in axes:
-            if "z" in axes:
-                return _validate_and_return(Image3DModel, e)
             return _validate_and_return(Image2DModel, e)
         if "z" in axes:
             return _validate_and_return(Labels3DModel, e)
