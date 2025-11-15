@@ -101,127 +101,6 @@ class RaccoonDataset:
 class BlobsDataset:
     """Blobs dataset."""
 
-    def __init__(
-        self,
-        length: int = 512,
-        n_points: int = 200,
-        n_shapes: int = 5,
-        extra_coord_system: str | None = None,
-        n_channels: int = 3,
-        c_coords: str | list[str] | None = None,
-    ) -> None:
-        """
-        Blobs dataset.
-
-        Parameters
-        ----------
-        length
-            Length of the image/labels.
-        n_points
-            Number of points to generate.
-        n_shapes
-            Number of max shapes to generate.
-            At most, as if overlapping they will be discarded
-        extra_coord_system
-            Extra coordinate space on top of the standard global coordinate space. Will have only identity transform.
-        n_channels
-            Number of channels of the image
-        """
-        self.length = length
-        self.n_points = n_points
-        self.n_shapes = n_shapes
-        self.transformations = {"global": Identity()}
-        self.c_coords = c_coords
-        if c_coords is not None:
-            if n_channels != len(c_coords):
-                logger.info(
-                    f"Number of channels ({n_channels}) and c_coords ({len(c_coords)}) do not match; ignoring "
-                    f"n_channels value"
-                )
-            n_channels = len(c_coords)
-        self.n_channels = n_channels
-        if extra_coord_system:
-            self.transformations[extra_coord_system] = Identity()
-
-    def blobs(
-        self,
-    ) -> SpatialData:
-        """Blobs dataset."""
-        image = self._image_blobs(self.transformations, self.length, self.n_channels, self.c_coords)
-        multiscale_image = self._image_blobs(
-            self.transformations, self.length, self.n_channels, self.c_coords, multiscale=True
-        )
-        labels = self._labels_blobs(self.transformations, self.length)
-        multiscale_labels = self._labels_blobs(self.transformations, self.length, multiscale=True)
-        points = self._points_blobs(self.transformations, self.length, self.n_points)
-        circles = self._circles_blobs(self.transformations, self.length, self.n_shapes)
-        polygons = self._polygons_blobs(self.transformations, self.length, self.n_shapes)
-        multipolygons = self._polygons_blobs(self.transformations, self.length, self.n_shapes, multipolygons=True)
-        adata = aggregate(values=image, by=labels).tables["table"]
-        adata.obs["region"] = pd.Categorical(["blobs_labels"] * len(adata))
-        adata.obs["instance_id"] = adata.obs_names.astype(int)
-        del adata.uns[TableModel.ATTRS_KEY]
-        table = TableModel.parse(adata, region="blobs_labels", region_key="region", instance_key="instance_id")
-
-        return SpatialData(
-            images={"blobs_image": image, "blobs_multiscale_image": multiscale_image},
-            labels={"blobs_labels": labels, "blobs_multiscale_labels": multiscale_labels},
-            points={"blobs_points": points},
-            shapes={"blobs_circles": circles, "blobs_polygons": polygons, "blobs_multipolygons": multipolygons},
-            tables=table,
-        )
-
-    def _image_blobs(
-        self,
-        transformations: dict[str, Any] | None = None,
-        length: int = 512,
-        n_channels: int = 3,
-        c_coords: str | list[str] | None = None,
-        multiscale: bool = False,
-    ) -> DataArray | DataTree:
-        masks = []
-        for i in range(n_channels):
-            mask = self._generate_blobs(length=length, seed=i)
-            mask = (mask - mask.min()) / np.ptp(mask)
-            masks.append(mask)
-
-        x = np.stack(masks, axis=0)
-        dims = ["c", "y", "x"]
-        if not multiscale:
-            return Image2DModel.parse(x, transformations=transformations, dims=dims, c_coords=c_coords)
-        return Image2DModel.parse(
-            x, transformations=transformations, dims=dims, c_coords=c_coords, scale_factors=[2, 2]
-        )
-
-    def _labels_blobs(
-        self, transformations: dict[str, Any] | None = None, length: int = 512, multiscale: bool = False
-    ) -> DataArray | DataTree:
-        """Create a 2D labels."""
-        from scipy.ndimage import watershed_ift
-
-        # from skimage
-        mask = self._generate_blobs(length=length)
-        threshold = np.percentile(mask, 100 * (1 - 0.3))
-        inputs = np.logical_not(mask < threshold).astype(np.uint8)
-        # use watershed from scipy
-        xm, ym = np.ogrid[0:length:10, 0:length:10]
-        markers = np.zeros_like(inputs).astype(np.int16)
-        markers[xm, ym] = np.arange(xm.size * ym.size).reshape((xm.size, ym.size))
-        out = watershed_ift(inputs, markers)
-        out[xm, ym] = out[xm - 1, ym - 1]  # remove the isolate seeds
-        # reindex by frequency
-        val, counts = np.unique(out, return_counts=True)
-        sorted_idx = np.argsort(counts)
-        for i, idx in enumerate(sorted_idx[::-1]):
-            if (not i % 7) or (i == 0):
-                out[out == val[idx]] = 0
-            else:
-                out[out == val[idx]] = i
-        dims = ["y", "x"]
-        if not multiscale:
-            return Labels2DModel.parse(out, transformations=transformations, dims=dims)
-        return Labels2DModel.parse(out, transformations=transformations, dims=dims, scale_factors=[2, 2])
-
     def _generate_blobs(self, length: int = 512, seed: int | None = None) -> ArrayLike:
         from scipy.ndimage import gaussian_filter
 
@@ -235,39 +114,6 @@ class BlobsDataset:
         mask = gaussian_filter(mask, sigma=0.25 * length * 0.1)
         assert isinstance(mask, np.ndarray)
         return mask
-
-    def _points_blobs(
-        self, transformations: dict[str, Any] | None = None, length: int = 512, n_points: int = 200
-    ) -> DaskDataFrame:
-        rng = default_rng(42)
-        padding = 1
-        arr = rng.integers(padding, length - padding, size=(n_points, 2)).astype(np.int64)
-        # randomly assign some values from v to the points
-        points_assignment0 = rng.integers(0, 10, size=arr.shape[0]).astype(np.int64)
-        genes = rng.choice(["gene_a", "gene_b"], size=arr.shape[0])
-        annotation = pd.DataFrame(
-            {
-                "genes": genes,
-                "instance_id": points_assignment0,
-            },
-        )
-        return PointsModel.parse(
-            arr, transformations=transformations, annotation=annotation, feature_key="genes", instance_key="instance_id"
-        )
-
-    def _circles_blobs(
-        self, transformations: dict[str, Any] | None = None, length: int = 512, n_shapes: int = 5
-    ) -> GeoDataFrame:
-        midpoint = length // 2
-        halfmidpoint = midpoint // 2
-        radius = length // 10
-        circles = GeoDataFrame(
-            {
-                "geometry": self._generate_random_points(n_shapes, (midpoint - halfmidpoint, midpoint + halfmidpoint)),
-                "radius": radius,
-            }
-        )
-        return ShapesModel.parse(circles, transformations=transformations)
 
     def _polygons_blobs(
         self,
@@ -331,6 +177,67 @@ class BlobsDataset:
                     polygons.append(MultiPolygon([last, poly2]))
         return polygons
 
+    def __init__(
+        self,
+        length: int = 512,
+        n_points: int = 200,
+        n_shapes: int = 5,
+        extra_coord_system: str | None = None,
+        n_channels: int = 3,
+        c_coords: str | list[str] | None = None,
+    ) -> None:
+        """
+        Blobs dataset.
+
+        Parameters
+        ----------
+        length
+            Length of the image/labels.
+        n_points
+            Number of points to generate.
+        n_shapes
+            Number of max shapes to generate.
+            At most, as if overlapping they will be discarded
+        extra_coord_system
+            Extra coordinate space on top of the standard global coordinate space. Will have only identity transform.
+        n_channels
+            Number of channels of the image
+        """
+        self.length = length
+        self.n_points = n_points
+        self.n_shapes = n_shapes
+        self.transformations = {"global": Identity()}
+        self.c_coords = c_coords
+        if c_coords is not None:
+            if n_channels != len(c_coords):
+                logger.info(
+                    f"Number of channels ({n_channels}) and c_coords ({len(c_coords)}) do not match; ignoring "
+                    f"n_channels value"
+                )
+            n_channels = len(c_coords)
+        self.n_channels = n_channels
+        if extra_coord_system:
+            self.transformations[extra_coord_system] = Identity()
+
+    def _points_blobs(
+        self, transformations: dict[str, Any] | None = None, length: int = 512, n_points: int = 200
+    ) -> DaskDataFrame:
+        rng = default_rng(42)
+        padding = 1
+        arr = rng.integers(padding, length - padding, size=(n_points, 2)).astype(np.int64)
+        # randomly assign some values from v to the points
+        points_assignment0 = rng.integers(0, 10, size=arr.shape[0]).astype(np.int64)
+        genes = rng.choice(["gene_a", "gene_b"], size=arr.shape[0])
+        annotation = pd.DataFrame(
+            {
+                "genes": genes,
+                "instance_id": points_assignment0,
+            },
+        )
+        return PointsModel.parse(
+            arr, transformations=transformations, annotation=annotation, feature_key="genes", instance_key="instance_id"
+        )
+
     # function that generates random shapely points given a bounding box
     def _generate_random_points(self, n: int, bbox: tuple[int, int]) -> list[Point]:
         minx = miny = bbox[0]
@@ -345,6 +252,99 @@ class BlobsDataset:
             point = Point(x, y)
             points.append(point)
         return points
+
+    def blobs(
+        self,
+    ) -> SpatialData:
+        """Blobs dataset."""
+        image = self._image_blobs(self.transformations, self.length, self.n_channels, self.c_coords)
+        multiscale_image = self._image_blobs(
+            self.transformations, self.length, self.n_channels, self.c_coords, multiscale=True
+        )
+        labels = self._labels_blobs(self.transformations, self.length)
+        multiscale_labels = self._labels_blobs(self.transformations, self.length, multiscale=True)
+        points = self._points_blobs(self.transformations, self.length, self.n_points)
+        circles = self._circles_blobs(self.transformations, self.length, self.n_shapes)
+        polygons = self._polygons_blobs(self.transformations, self.length, self.n_shapes)
+        multipolygons = self._polygons_blobs(self.transformations, self.length, self.n_shapes, multipolygons=True)
+        adata = aggregate(values=image, by=labels).tables["table"]
+        adata.obs["region"] = pd.Categorical(["blobs_labels"] * len(adata))
+        adata.obs["instance_id"] = adata.obs_names.astype(int)
+        del adata.uns[TableModel.ATTRS_KEY]
+        table = TableModel.parse(adata, region="blobs_labels", region_key="region", instance_key="instance_id")
+
+        return SpatialData(
+            images={"blobs_image": image, "blobs_multiscale_image": multiscale_image},
+            labels={"blobs_labels": labels, "blobs_multiscale_labels": multiscale_labels},
+            points={"blobs_points": points},
+            shapes={"blobs_circles": circles, "blobs_polygons": polygons, "blobs_multipolygons": multipolygons},
+            tables=table,
+        )
+
+    def _labels_blobs(
+        self, transformations: dict[str, Any] | None = None, length: int = 512, multiscale: bool = False
+    ) -> DataArray | DataTree:
+        """Create a 2D labels."""
+        from scipy.ndimage import watershed_ift
+
+        # from skimage
+        mask = self._generate_blobs(length=length)
+        threshold = np.percentile(mask, 100 * (1 - 0.3))
+        inputs = np.logical_not(mask < threshold).astype(np.uint8)
+        # use watershed from scipy
+        xm, ym = np.ogrid[0:length:10, 0:length:10]
+        markers = np.zeros_like(inputs).astype(np.int16)
+        markers[xm, ym] = np.arange(xm.size * ym.size).reshape((xm.size, ym.size))
+        out = watershed_ift(inputs, markers)
+        out[xm, ym] = out[xm - 1, ym - 1]  # remove the isolate seeds
+        # reindex by frequency
+        val, counts = np.unique(out, return_counts=True)
+        sorted_idx = np.argsort(counts)
+        for i, idx in enumerate(sorted_idx[::-1]):
+            if (not i % 7) or (i == 0):
+                out[out == val[idx]] = 0
+            else:
+                out[out == val[idx]] = i
+        dims = ["y", "x"]
+        if not multiscale:
+            return Labels2DModel.parse(out, transformations=transformations, dims=dims)
+        return Labels2DModel.parse(out, transformations=transformations, dims=dims, scale_factors=[2, 2])
+
+    def _image_blobs(
+        self,
+        transformations: dict[str, Any] | None = None,
+        length: int = 512,
+        n_channels: int = 3,
+        c_coords: str | list[str] | None = None,
+        multiscale: bool = False,
+    ) -> DataArray | DataTree:
+        masks = []
+        for i in range(n_channels):
+            mask = self._generate_blobs(length=length, seed=i)
+            mask = (mask - mask.min()) / np.ptp(mask)
+            masks.append(mask)
+
+        x = np.stack(masks, axis=0)
+        dims = ["c", "y", "x"]
+        if not multiscale:
+            return Image2DModel.parse(x, transformations=transformations, dims=dims, c_coords=c_coords)
+        return Image2DModel.parse(
+            x, transformations=transformations, dims=dims, c_coords=c_coords, scale_factors=[2, 2]
+        )
+
+    def _circles_blobs(
+        self, transformations: dict[str, Any] | None = None, length: int = 512, n_shapes: int = 5
+    ) -> GeoDataFrame:
+        midpoint = length // 2
+        halfmidpoint = midpoint // 2
+        radius = length // 10
+        circles = GeoDataFrame(
+            {
+                "geometry": self._generate_random_points(n_shapes, (midpoint - halfmidpoint, midpoint + halfmidpoint)),
+                "radius": radius,
+            }
+        )
+        return ShapesModel.parse(circles, transformations=transformations)
 
 
 BlobsTypes = Literal[
