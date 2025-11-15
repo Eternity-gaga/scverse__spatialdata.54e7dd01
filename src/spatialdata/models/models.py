@@ -496,10 +496,10 @@ class ShapesModel:
         cls,
         data: np.ndarray,  # type: ignore[type-arg]
         geometry: Literal[0, 3, 6],  # [GeometryType.POINT, GeometryType.POLYGON, GeometryType.MULTIPOLYGON]
-        offsets: tuple[ArrayLike, ...] | None = None,
+        offsets: None | tuple[ArrayLike, ...] = None,
         radius: float | ArrayLike | None = None,
-        index: ArrayLike | None = None,
-        transformations: MappingToCoordinateSystem_t | None = None,
+        index: None | ArrayLike = None,
+        transformations: None | MappingToCoordinateSystem_t = None,
     ) -> GeoDataFrame:
         geometry = GeometryType(geometry)
         data = from_ragged_array(geometry_type=geometry, coords=data, offsets=offsets)
