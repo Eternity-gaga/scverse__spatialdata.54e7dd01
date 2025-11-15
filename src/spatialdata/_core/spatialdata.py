@@ -749,6 +749,8 @@ class SpatialData:
 
         """
         if filter_tables:
+            tables = self.tables
+        else:
             tables: dict[str, AnnData] | Tables = {}
             for table_name, table in self._tables.items():
                 if include_orphan_tables and not table.uns.get(TableModel.ATTRS_KEY):
@@ -774,8 +776,6 @@ class SpatialData:
                     table = _filter_table_by_elements(table, elements_dict=elements_dict)
                     if len(table) != 0:
                         tables[table_name] = table
-        else:
-            tables = self.tables
 
         return tables
 
