@@ -15,7 +15,7 @@ from spatialdata._io.io_table import _read_table
 from spatialdata._logging import logger
 
 
-def _open_zarr_store(store: str | Path | zarr.Group) -> tuple[zarr.Group, str]:
+def _open_zarr_store(store: str | zarr.Group) -> tuple[zarr.Group, str]:
     """
     Open a zarr store (on-disk or remote) and return the zarr.Group object and the path to the store.
 
