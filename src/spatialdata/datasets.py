@@ -222,19 +222,45 @@ class BlobsDataset:
             return Labels2DModel.parse(out, transformations=transformations, dims=dims)
         return Labels2DModel.parse(out, transformations=transformations, dims=dims, scale_factors=[2, 2])
 
-    def _generate_blobs(self, length: int = 512, seed: int | None = None) -> ArrayLike:
-        from scipy.ndimage import gaussian_filter
-
-        rng = default_rng(42) if seed is None else default_rng(seed)
-        # from skimage
-        shape = tuple([length] * 2)
-        mask = np.zeros(shape)
-        n_pts = max(int(1.0 / 0.1) ** 2, 1)
-        points = (length * rng.random((2, n_pts))).astype(int)
-        mask[tuple(indices for indices in points)] = 1
-        mask = gaussian_filter(mask, sigma=0.25 * length * 0.1)
-        assert isinstance(mask, np.ndarray)
-        return mask
+    def _generate_blobs(self, length: int=512, seed: (int | None)=None
+        ) ->ArrayLike:
+        """Generate a 2D array with smooth circular patterns (blobs).
+    
+        Parameters
+        ----------
+        length
+            Size of the output array (length x length)
+        seed
+            Random seed for reproducibility
+    
+        Returns
+        -------
+        ArrayLike
+            2D array with blob patterns
+        """
+        rng = np.random.default_rng(seed)
+    
+        # Create coordinate grid
+        x = np.linspace(-1, 1, length)
+        y = np.linspace(-1, 1, length)
+        xx, yy = np.meshgrid(x, y)
+    
+        # Initialize empty array
+        blobs = np.zeros((length, length))
+    
+        # Generate random blobs
+        n_blobs = rng.integers(5, 10)
+        for _ in range(n_blobs):
+            # Random center and radius
+            cx, cy = rng.uniform(-0.8, 0.8, 2)
+            r = rng.uniform(0.1, 0.3)
+        
+            # Create blob
+            dist = np.sqrt((xx - cx)**2 + (yy - cy)**2)
+            blob = np.exp(-(dist**2) / (2 * r**2))
+            blobs += blob * rng.uniform(0.5, 1.5)
+    
+        return blobs
 
     def _points_blobs(
         self, transformations: dict[str, Any] | None = None, length: int = 512, n_points: int = 200
