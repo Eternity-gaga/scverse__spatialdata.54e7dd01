@@ -565,7 +565,7 @@ class PointsModel:
     NPARTITIONS = 1
 
     @classmethod
-    def validate(cls, data: DaskDataFrame) -> None:
+    def validate(cls, data: DaskDataFrame) ->None:
         """
         Validate data.
 
@@ -577,20 +577,44 @@ class PointsModel:
         Returns
         -------
         None
+
+        Raises
+        ------
+        ValueError
+            If the data does not meet the validation requirements.
         """
         SUGGESTION = " Please use PointsModel.parse() to construct data that is guaranteed to be valid."
-        for ax in [X, Y, Z]:
-            # TODO: check why this can return int32 on windows.
-            if ax in data.columns and data[ax].dtype not in [np.int32, np.float32, np.float64, np.int64]:
-                raise ValueError(f"Column `{ax}` must be of type `int` or `float`.")
+    
+        # Check required columns
+        required_columns = {X, Y}
+        if not required_columns.issubset(data.columns):
+            missing = required_columns - set(data.columns)
+            raise ValueError(f"Missing required columns: {missing}." + SUGGESTION)
+    
+        # Check column types
+        for col in [X, Y]:
+            if not np.issubdtype(data[col].dtype, np.number):
+                raise ValueError(f"Column '{col}' must be numeric, found {data[col].dtype}." + SUGGESTION)
+    
+        # Check Z column if present
+        if Z in data.columns and not np.issubdtype(data[Z].dtype, np.number):
+            raise ValueError(f"Column '{Z}' must be numeric, found {data[Z].dtype}." + SUGGESTION)
+    
+        # Check metadata attributes if present
+        if cls.ATTRS_KEY in data.attrs:
+            attrs = data.attrs[cls.ATTRS_KEY]
+            if cls.FEATURE_KEY in attrs and attrs[cls.FEATURE_KEY] not in data.columns:
+                raise ValueError(
+                    f"Feature key '{attrs[cls.FEATURE_KEY]}' not found in dataframe columns." + SUGGESTION
+                )
+            if cls.INSTANCE_KEY in attrs and attrs[cls.INSTANCE_KEY] not in data.columns:
+                raise ValueError(
+                    f"Instance key '{attrs[cls.INSTANCE_KEY]}' not found in dataframe columns." + SUGGESTION
+                )
+    
+        # Check transformations
         if cls.TRANSFORM_KEY not in data.attrs:
-            raise ValueError(
-                f":attr:`dask.dataframe.core.DataFrame.attrs` does not contain `{cls.TRANSFORM_KEY}`." + SUGGESTION
-            )
-        if ATTRS_KEY in data.attrs and "feature_key" in data.attrs[ATTRS_KEY]:
-            feature_key = data.attrs[ATTRS_KEY][cls.FEATURE_KEY]
-            if not isinstance(data[feature_key].dtype, CategoricalDtype):
-                logger.info(f"Feature key `{feature_key}`could be of type `pd.Categorical`. Consider casting it.")
+            raise ValueError(f"Missing transformations in dataframe attributes." + SUGGESTION)
 
     @singledispatchmethod
     @classmethod
