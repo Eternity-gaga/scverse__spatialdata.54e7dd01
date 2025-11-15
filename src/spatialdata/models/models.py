@@ -319,9 +319,9 @@ class Labels3DModel(RasterSchema):
 class Image2DModel(RasterSchema):
     dims = DimsSchema((C, Y, X))
     array_type = ArrayTypeSchema(DaskArray)
-    attrs = AttrsSchema({"transform": Transform_s})
+    attrs = AttrsSchema({'transform': Transform_s})
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, **kwargs: Any) ->None:
         super().__init__(
             dims=self.dims,
             array_type=self.array_type,
