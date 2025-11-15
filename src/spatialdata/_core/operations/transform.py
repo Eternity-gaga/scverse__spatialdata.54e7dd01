@@ -206,7 +206,6 @@ def _validate_target_coordinate_systems(
             assert to_coordinate_system in d, f"Coordinate system {to_coordinate_system} not found in element"
             return d[to_coordinate_system], to_coordinate_system
         if transformation is not None and to_coordinate_system is None and len(d) == 1:
-            k = list(d.keys())[0]
             if transformation == d[k]:
                 warnings.warn(ERROR_MSG_AFTER_0_0_15, stacklevel=2)
                 return transformation, k
