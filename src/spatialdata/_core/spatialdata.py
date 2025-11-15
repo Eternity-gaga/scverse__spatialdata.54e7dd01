@@ -943,7 +943,6 @@ class SpatialData:
         -------
         The transformed SpatialData.
         """
-        sdata = self.filter_by_coordinate_system(target_coordinate_system, filter_tables=False)
         elements: dict[str, dict[str, SpatialElement]] = {}
         for element_type, element_name, element in sdata.gen_elements():
             if element_type != "tables":
