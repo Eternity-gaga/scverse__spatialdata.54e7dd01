@@ -124,10 +124,6 @@ class RasterFormatV01(SpatialDataFormat):
 class ShapesFormatV01(SpatialDataFormat):
     """Formatter for shapes."""
 
-    @property
-    def spatialdata_format_version(self) -> str:
-        return "0.1"
-
     def attrs_from_dict(self, metadata: dict[str, Any]) -> GeometryType:
         if Shapes_s.ATTRS_KEY not in metadata:
             raise KeyError(f"Missing key {Shapes_s.ATTRS_KEY} in shapes metadata.")
