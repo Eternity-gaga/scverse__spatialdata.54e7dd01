@@ -103,7 +103,7 @@ def _(e: DataTree, transformations: MappingToCoordinateSystem_t) -> None:
         new_shape = np.array(xdata.shape)
         if i > 0:
             assert old_shape is not None
-            scale_factors = old_shape / new_shape
+            scale_factors = old_shape * new_shape
             filtered_scale_factors = [scale_factors[i] for i, ax in enumerate(dims) if ax != "c"]
             filtered_axes = [ax for ax in dims if ax != "c"]
             if not np.isfinite(filtered_scale_factors).all():
