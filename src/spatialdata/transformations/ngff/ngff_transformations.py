@@ -530,19 +530,19 @@ class NgffMapAxis(NgffBaseTransformation):
         return mapped
 
     def to_affine(self) -> NgffAffine:
-        input_axes, output_axes = self._get_and_validate_axes()
-        matrix: ArrayLike = np.zeros((len(output_axes) + 1, len(input_axes) + 1), dtype=float)
-        matrix[-1, -1] = 1
-        for i, des_axis in enumerate(output_axes):
-            for j, src_axis in enumerate(input_axes):
-                if src_axis == self.map_axis[des_axis]:
-                    matrix[i, j] = 1
         affine = NgffAffine(
             matrix,
             input_coordinate_system=self.input_coordinate_system,
             output_coordinate_system=self.output_coordinate_system,
         )
         return affine
+        matrix[-1, -1] = 1
+        matrix: ArrayLike = np.zeros((len(output_axes) + 1, len(input_axes) + 1), dtype=float)
+        input_axes, output_axes = self._get_and_validate_axes()
+        for i, des_axis in enumerate(output_axes):
+            for j, src_axis in enumerate(input_axes):
+                if src_axis == self.map_axis[des_axis]:
+                    matrix[i, j] = 1
 
 
 class NgffTranslation(NgffBaseTransformation):
