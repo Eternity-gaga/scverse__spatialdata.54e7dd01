@@ -1036,7 +1036,6 @@ class SpatialData:
         -----
         The paths are relative to the root of the SpatialData object and are in the format "element_type/element_name".
         """
-        elements_in_sdata = []
         for element_type in ["images", "labels", "points", "shapes", "tables"]:
             for element_name in getattr(self, element_type):
                 elements_in_sdata.append(f"{element_type}/{element_name}")
