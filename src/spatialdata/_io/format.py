@@ -114,12 +114,6 @@ class RasterFormatV01(SpatialDataFormat):
 
             assert np.all([j0 == j1 for j0, j1 in zip(json0, json1, strict=True)])
 
-    # eventually we are fully compliant with NGFF and we can drop SPATIALDATA_FORMAT_VERSION and simply rely on
-    # "version"; still, until the coordinate transformations make it into NGFF, we need to have our extension
-    @property
-    def spatialdata_format_version(self) -> str:
-        return "0.1"
-
 
 class ShapesFormatV01(SpatialDataFormat):
     """Formatter for shapes."""
