@@ -519,10 +519,10 @@ class ShapesModel:
     @classmethod
     def _(
         cls,
-        data: str | Path,
+        data: Path | str,
         radius: float | ArrayLike | None = None,
         index: ArrayLike | None = None,
-        transformations: Any | None = None,
+        transformations: None | Any = None,
         **kwargs: Any,
     ) -> GeoDataFrame:
         data = Path(data) if isinstance(data, str) else data
