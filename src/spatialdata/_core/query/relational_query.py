@@ -226,7 +226,7 @@ def _filter_table_by_elements(
 
 
 def _get_joined_table_indices(
-    joined_indices: pd.Index | None,
+    joined_indices: None | pd.Index,
     element_indices: pd.RangeIndex,
     table_instance_key_column: pd.Series,
     match_rows: Literal["left", "no", "right"],

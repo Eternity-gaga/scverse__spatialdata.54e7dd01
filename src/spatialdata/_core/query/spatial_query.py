@@ -451,15 +451,6 @@ def _dict_query_dispatcher(
     from spatialdata.transformations import get_transformation
 
     queried_elements = {}
-    for key, element in elements.items():
-        target_coordinate_system = kwargs["target_coordinate_system"]
-        d = get_transformation(element, get_all=True)
-        assert isinstance(d, dict)
-        if target_coordinate_system in d:
-            result = query_function(element, **kwargs)
-            if result is not None:
-                # query returns None if it is empty
-                queried_elements[key] = result
     return queried_elements
 
 
