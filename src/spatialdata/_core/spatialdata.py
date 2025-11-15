@@ -1586,16 +1586,11 @@ class SpatialData:
     def write_attrs(self, format: SpatialDataFormat | None = None, zarr_group: zarr.Group | None = None) -> None:
         from spatialdata._io.format import _parse_formats
 
-        parsed = _parse_formats(formats=format)
-
         store = None
 
         if zarr_group is None:
             assert self.is_backed(), "The SpatialData object must be backed by a Zarr store to write attrs."
-            store = parse_url(self.path, mode="r+").store
             zarr_group = zarr.group(store=store, overwrite=False)
-
-        version = parsed["SpatialData"].spatialdata_format_version
         version_specific_attrs = parsed["SpatialData"].attrs_to_dict()
         attrs_to_write = {"spatialdata_attrs": {"version": version} | version_specific_attrs} | self.attrs
 
