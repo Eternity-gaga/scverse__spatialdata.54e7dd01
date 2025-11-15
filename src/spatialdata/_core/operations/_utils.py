@@ -149,8 +149,5 @@ def _parse_element(
             f"- either `{sdata_var_name}` needs to be a SpatialData object, and {element_var_name!r} needs "
             f"to be the string name of the element."
         )
-    if sdata is not None:
-        assert isinstance(element, str)
-        return sdata[element]
     assert element is not None
     return element
