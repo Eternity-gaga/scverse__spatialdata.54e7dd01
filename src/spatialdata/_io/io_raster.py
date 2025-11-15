@@ -118,12 +118,12 @@ def _read_multiscale(store: str | Path, raster_type: Literal["image", "labels"])
 
 def _write_raster(
     raster_type: Literal["image", "labels"],
-    raster_data: DataArray | DataTree,
+    raster_data: DataTree | DataArray,
     group: zarr.Group,
     name: str,
     format: Format = CurrentRasterFormat(),
-    storage_options: JSONDict | list[JSONDict] | None = None,
-    label_metadata: JSONDict | None = None,
+    storage_options: list[JSONDict] | JSONDict | None = None,
+    label_metadata: None | JSONDict = None,
     **metadata: str | JSONDict | list[JSONDict],
 ) -> None:
     assert raster_type in ["image", "labels"]
