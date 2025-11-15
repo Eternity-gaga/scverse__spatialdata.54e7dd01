@@ -357,14 +357,14 @@ def _right_join_spatialelement_table(
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
                     warnings.warn(
                         f"Element type `labels` not supported for 'right' join. Skipping `{name}`",
                         UserWarning,
                         stacklevel=2,
                     )
                     continue
+                else:
+                    element_indices = element.index
 
                 masked_element = _get_masked_element(element_indices, element, table_instance_key_column, match_rows)
                 element_dict[element_type][name] = masked_element
