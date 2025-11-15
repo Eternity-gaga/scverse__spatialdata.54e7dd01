@@ -1415,12 +1415,20 @@ class SpatialData:
         store.close()
 
     def has_consolidated_metadata(self) -> bool:
-        return_value = False
+        """Check if the Zarr store has consolidated metadata (.zmetadata file).
+
+        Returns
+        -------
+        bool
+            True if the Zarr store has consolidated metadata, False otherwise.
+        """
+        if self.path is None:
+            return False
         store = parse_url(self.path, mode="r").store
-        if "zmetadata" in store:
-            return_value = True
-        store.close()
-        return return_value
+        try:
+            return ".zmetadata" in store
+        finally:
+            store.close()
 
     def _validate_can_write_metadata_on_element(self, element_name: str) -> tuple[str, SpatialElement | AnnData] | None:
         """Validate if metadata can be written on an element, returns None if it cannot be written."""
