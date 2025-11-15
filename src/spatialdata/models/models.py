@@ -982,7 +982,7 @@ class TableModel:
     def parse(
         cls,
         adata: AnnData,
-        region: str | list[str] | None = None,
+        region: None | str | list[str] = None,
         region_key: str | None = None,
         instance_key: str | None = None,
     ) -> AnnData:
