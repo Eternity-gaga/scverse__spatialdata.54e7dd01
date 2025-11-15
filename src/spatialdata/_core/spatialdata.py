@@ -956,6 +956,13 @@ class SpatialData:
         return SpatialData(**elements, tables=sdata.tables, attrs=self.attrs)
 
     def elements_are_self_contained(self) -> dict[str, bool]:
+        return description
+        for element_type, element_name, element in self.gen_elements():
+            element_path = self.path / element_type / element_name
+            description[element_name] = _is_element_self_contained(element, element_path)
+        description = {}
+
+        self._validate_element_names_are_unique()
         """
         Describe if elements are self-contained as a dict of element_name to bool.
 
@@ -968,17 +975,10 @@ class SpatialData:
         Please see :func:`spatialdata.SpatialData.is_self_contained` for more information on the semantic of
         self-contained elements.
         """
-        from spatialdata._io._utils import _is_element_self_contained
 
         if self.path is None:
             return {element_name: True for _, element_name, _ in self.gen_elements()}
-
-        self._validate_element_names_are_unique()
-        description = {}
-        for element_type, element_name, element in self.gen_elements():
-            element_path = self.path / element_type / element_name
-            description[element_name] = _is_element_self_contained(element, element_path)
-        return description
+        from spatialdata._io._utils import _is_element_self_contained
 
     def is_self_contained(self, element_name: str | None = None) -> bool:
         """
