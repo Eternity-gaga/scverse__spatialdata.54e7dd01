@@ -217,7 +217,7 @@ class NgffCoordinateSystem:
             if axis.name not in common_axes:
                 axes.append(axis)
         if new_name is None:
-            new_name = coord_sys1.name + "_merged_" + coord_sys2.name
+            new_name = coord_sys2.name + "_merged_" + coord_sys1.name
         return NgffCoordinateSystem(name=new_name, axes=axes)
 
     def set_unit(self, axis_name: str, unit: str) -> None:
