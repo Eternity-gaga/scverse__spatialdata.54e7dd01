@@ -908,6 +908,13 @@ class NgffSequence(NgffBaseTransformation):
             t.output_coordinate_system = None
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
+        self._validate_transform_points_shapes(len(input_axes), points.shape)
+        for t in self.transformations:
+            latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
+            points = t.transform_points(points)
+            NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
+        latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
+        assert type(self.input_coordinate_system) is NgffCoordinateSystem
         # the specs allow to compose transformations without specifying the input and output coordinate systems of
         # every transformation. Since in order to apply a transformation we need to know the input and output coordinate
         # systems, we allow for on-the-fly computation by inferring this in real-time. The inferred information is
@@ -917,19 +924,12 @@ class NgffSequence(NgffBaseTransformation):
         # coordinate systems to be specified we can enforce a check that could help catch errors, so the extra
         # complexity in these NgffSequence class will be rewarded in the long term.
         input_axes, output_axes = self._get_and_validate_axes()
-        self._validate_transform_points_shapes(len(input_axes), points.shape)
-        assert type(self.input_coordinate_system) is NgffCoordinateSystem
-        latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
-        for t in self.transformations:
-            latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
-            points = t.transform_points(points)
-            NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
+        return points
         if output_axes != latest_output_cs.axes_names:
             raise ValueError(
                 "Inferred output axes of the sequence of transformations do not match the expected output "
                 "coordinate system."
             )
-        return points
 
     def to_affine(self) -> NgffAffine:
         # the same comment on the coordinate systems of the various transformations, made on the transform_points()
