@@ -166,11 +166,6 @@ def _set_transformation_for_transformed_elements(
             to_prepend = Sequence([raster_translation, transformation.inverse()])
         else:
             to_prepend = raster_translation
-    elif isinstance(element, GeoDataFrame | DaskDataFrame):
-        assert raster_translation is None
-        to_prepend = transformation.inverse() if maintain_positioning else Identity()
-    else:
-        raise TypeError(f"Unsupported type {type(element)}")
     assert isinstance(to_prepend, BaseTransformation)
 
     d = get_transformation(element, get_all=True)
