@@ -254,6 +254,42 @@ class MapAxis(BaseTransformation):
         Dictionary with keys being the input axes and values the output axes.
     """
 
+    def to_ngff(
+        self,
+        input_axes: tuple[ValidAxis_t, ...],
+        output_axes: tuple[ValidAxis_t, ...],
+        unit: str | None = None,
+        output_coordinate_system_name: str | None = None,
+    ) -> NgffBaseTransformation:
+        input_cs = self._get_default_coordinate_system(axes=input_axes, unit=unit)
+        output_cs = self._get_default_coordinate_system(
+            axes=output_axes,
+            unit=unit,
+            name=output_coordinate_system_name,
+            default_to_global=True,
+        )
+        ngff_transformation = NgffMapAxis(
+            input_coordinate_system=input_cs, output_coordinate_system=output_cs, map_axis=self.map_axis
+        )
+        return ngff_transformation
+
+    def _transform_coordinates(self, data: DataArray) -> DataArray:
+        self._xarray_coords_validate_axes(data)
+        data_input_axes = self._xarray_coords_get_coords(data)
+        data_output_axes = _get_current_output_axes(self, data_input_axes)
+
+        transformed = []
+        for ax in data_output_axes:
+            if ax in self.map_axis:
+                column = self._xarray_coords_get_column(data, self.map_axis[ax])
+            else:
+                column = self._xarray_coords_get_column(data, ax)
+            column.coords["dim"] = [ax]
+            transformed.append(column)
+        to_return = xr.concat(transformed, dim="dim")
+        to_return = self._xarray_coords_reorder_axes(to_return)
+        return to_return
+
     def __init__(self, map_axis: dict[ValidAxis_t, ValidAxis_t]) -> None:
         # to avoid circular imports
         from spatialdata.models import validate_axis_name
@@ -264,10 +300,25 @@ class MapAxis(BaseTransformation):
             validate_axis_name(src_ax)
         self.map_axis = map_axis
 
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        s = "\n"
+        for k, v in self.map_axis.items():
+            s += f"{self._indent(indent)}{k} <- {v}\n"
+        s = s[:-1]
+        return s
+
+    def __eq__(self, other: Any) -> bool:
+        return isinstance(other, MapAxis) and self.map_axis == other.map_axis
+
     def inverse(self) -> BaseTransformation:
         if len(self.map_axis.values()) != len(set(self.map_axis.values())):
             raise ValueError("Cannot invert a MapAxis transformation with non-injective map_axis.")
         return MapAxis({des_ax: src_ax for src_ax, des_ax in self.map_axis.items()})
+
+    @classmethod
+    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
+        assert isinstance(t, NgffMapAxis)
+        return MapAxis(map_axis=t.map_axis)
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
@@ -292,57 +343,6 @@ class MapAxis(BaseTransformation):
                 elif ax_in == ax_out:
                     m[i_out, i_in] = 1
         return m
-
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        s = "\n"
-        for k, v in self.map_axis.items():
-            s += f"{self._indent(indent)}{k} <- {v}\n"
-        s = s[:-1]
-        return s
-
-    def _transform_coordinates(self, data: DataArray) -> DataArray:
-        self._xarray_coords_validate_axes(data)
-        data_input_axes = self._xarray_coords_get_coords(data)
-        data_output_axes = _get_current_output_axes(self, data_input_axes)
-
-        transformed = []
-        for ax in data_output_axes:
-            if ax in self.map_axis:
-                column = self._xarray_coords_get_column(data, self.map_axis[ax])
-            else:
-                column = self._xarray_coords_get_column(data, ax)
-            column.coords["dim"] = [ax]
-            transformed.append(column)
-        to_return = xr.concat(transformed, dim="dim")
-        to_return = self._xarray_coords_reorder_axes(to_return)
-        return to_return
-
-    @classmethod
-    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
-        assert isinstance(t, NgffMapAxis)
-        return MapAxis(map_axis=t.map_axis)
-
-    def to_ngff(
-        self,
-        input_axes: tuple[ValidAxis_t, ...],
-        output_axes: tuple[ValidAxis_t, ...],
-        unit: str | None = None,
-        output_coordinate_system_name: str | None = None,
-    ) -> NgffBaseTransformation:
-        input_cs = self._get_default_coordinate_system(axes=input_axes, unit=unit)
-        output_cs = self._get_default_coordinate_system(
-            axes=output_axes,
-            unit=unit,
-            name=output_coordinate_system_name,
-            default_to_global=True,
-        )
-        ngff_transformation = NgffMapAxis(
-            input_coordinate_system=input_cs, output_coordinate_system=output_cs, map_axis=self.map_axis
-        )
-        return ngff_transformation
-
-    def __eq__(self, other: Any) -> bool:
-        return isinstance(other, MapAxis) and self.map_axis == other.map_axis
 
 
 class Translation(BaseTransformation):
