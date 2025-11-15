@@ -248,7 +248,6 @@ def run_benchmark_from_module(module: ModuleType, klass_name: str, method_name: 
         for param in params:
             if param in skip_if:
                 continue
-            obj = klass()
             try:
                 obj.setup(*param)
             except NotImplementedError:
