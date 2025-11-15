@@ -477,7 +477,6 @@ class SpatialData:
         `region_key` column. For example, by calling: sdata["table"].obs["region"] = "my_new_instances".
         """
         table = self.tables[table_name]
-        element_names = {element[1] for element in self._gen_elements()}
         if (isinstance(region, str) and region not in element_names) or (
             isinstance(region, list | pd.Series)
             and not all(region_element in element_names for region_element in region)
