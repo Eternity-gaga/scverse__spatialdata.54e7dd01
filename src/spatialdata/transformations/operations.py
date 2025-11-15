@@ -196,8 +196,6 @@ def remove_transformation(
 def _build_transformations_graph(sdata: SpatialData) -> nx.Graph:
     g = nx.DiGraph()
     gen = sdata._gen_spatial_element_values()
-    for cs in sdata.coordinate_systems:
-        g.add_node(cs)
     for e in gen:
         g.add_node(id(e))
         transformations = get_transformation(e, get_all=True)
