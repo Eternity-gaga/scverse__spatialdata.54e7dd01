@@ -47,7 +47,18 @@ class NgffBaseTransformation(ABC):
         self.output_coordinate_system = output_coordinate_system
 
     def _indent(self, indent: int) -> str:
-        return " " * indent * 4
+        """Return a string of spaces for indentation.
+    
+        Parameters
+        ----------
+        indent
+            The number of indentation levels to generate.
+        
+        Returns
+        -------
+        A string of spaces representing the requested indentation.
+        """
+        return "    " * indent
 
     def _repr_transformation_signature(self, indent: int = 0) -> str:
         domain = ", ".join(self.input_coordinate_system.axes_names) if self.input_coordinate_system is not None else ""
