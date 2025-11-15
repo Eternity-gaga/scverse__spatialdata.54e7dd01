@@ -643,14 +643,8 @@ def join_spatialelement_table(
     match_element_to_table : Function to match elements to a table.
     join_spatialelement_table : Function to join spatial elements with a table.
     """
-    if spatial_element_names is None:
-        raise ValueError("`spatial_element_names` must be provided.")
     if sdata is None and (spatial_elements is None or table is None):
         raise ValueError("If `sdata` is not provided, both `spatial_elements` and `table` must be provided.")
-    if sdata is not None and (spatial_elements is not None):
-        raise ValueError(
-            "If `sdata` is provided, `spatial_elements` must not be provided; use `spatial_elements_name` instead."
-        )
     if table is None and table_name is None or table is not None and table_name is not None:
         raise ValueError("Exactly one of `table_name` and `table` must be provided.")
     if sdata is not None and table_name is not None:
