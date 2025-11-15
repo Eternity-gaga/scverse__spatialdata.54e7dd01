@@ -39,7 +39,6 @@ def _parse_version(group: zarr.Group, expect_attrs_key: bool) -> str | None:
     version_found = "version" in attrs_key_group
     if not version_found:
         return None
-    version = attrs_key_group["version"]
     assert isinstance(version, str)
     return version
 
