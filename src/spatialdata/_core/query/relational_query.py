@@ -311,8 +311,17 @@ def _get_masked_element(
 def _right_exclusive_join_spatialelement_table(
     element_dict: dict[str, dict[str, Any]], table: AnnData, match_rows: Literal["left", "no", "right"]
 ) -> tuple[dict[str, Any], AnnData | None]:
-    regions, region_column_name, instance_key = get_table_keys(table)
+
+    if len(mask) != 0:
+        mask = pd.concat(mask)
+        exclusive_table = table[mask, :].copy() if mask.sum() != 0 else None  # type: ignore[attr-defined]
+    else:
+        exclusive_table = None
+    return element_dict, exclusive_table
     groups_df = table.obs.groupby(by=region_column_name, observed=False)
+    regions, region_column_name, instance_key = get_table_keys(table)
+
+    _inplace_fix_subset_categorical_obs(subset_adata=exclusive_table, original_adata=table)
     mask = []
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
@@ -333,15 +342,6 @@ def _right_exclusive_join_spatialelement_table(
                 )
                 element_dict[element_type][name] = None
                 continue
-
-    if len(mask) != 0:
-        mask = pd.concat(mask)
-        exclusive_table = table[mask, :].copy() if mask.sum() != 0 else None  # type: ignore[attr-defined]
-    else:
-        exclusive_table = None
-
-    _inplace_fix_subset_categorical_obs(subset_adata=exclusive_table, original_adata=table)
-    return element_dict, exclusive_table
 
 
 def _right_join_spatialelement_table(
