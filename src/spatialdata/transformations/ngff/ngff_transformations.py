@@ -832,9 +832,8 @@ class NgffSequence(NgffBaseTransformation):
         return input_axes, output_axes
 
     @staticmethod
-    def _inferring_cs_infer_output_coordinate_system(
-        t: NgffBaseTransformation,
-    ) -> Optional[NgffCoordinateSystem]:
+    def _inferring_cs_infer_output_coordinate_system(t: NgffBaseTransformation
+        ) ->Optional[NgffCoordinateSystem]:
         """
         One of a series of helper functions to infer the input and output axes of the transformations composing a Sequence NGFF transformation.
 
@@ -842,25 +841,27 @@ class NgffSequence(NgffBaseTransformation):
         To make the handling of Sequence transformations easier, this function populate such values. When not needed anymore (e.g. right after
         applying the transformation) these set of functions remove the added coordinate systems, thus leaving the initial object invariate.
         """
-        assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
-        if isinstance(t, NgffAffine):
-            return None
-        elif isinstance(t, NgffTranslation | NgffScale | NgffRotation | NgffIdentity):
+        if isinstance(t, NgffIdentity):
             return t.input_coordinate_system
         elif isinstance(t, NgffMapAxis):
+            if t.input_coordinate_system is None:
+                return None
+            # Create new coordinate system with mapped axes
+            return NgffCoordinateSystem(
+                axes_names=tuple(t.map_axis.keys()),
+                axes_units=t.input_coordinate_system.axes_units,
+                name=None
+            )
+        elif isinstance(t, (NgffTranslation, NgffScale, NgffRotation)):
+            return t.input_coordinate_system
+        elif isinstance(t, NgffAffine):
+            # Can't infer output coordinate system from just the matrix
             return None
-        elif isinstance(t, NgffSequence):
-            latest_output_cs = t.input_coordinate_system
-            for tt in t.transformations:
-                (
-                    latest_output_cs,
-                    input_cs,
-                    output_cs,
-                ) = NgffSequence._inferring_cs_pre_action(tt, latest_output_cs)
-                NgffSequence._inferring_cs_post_action(tt, input_cs, output_cs)
-            return latest_output_cs
+        elif isinstance(t, (NgffSequence, NgffByDimension)):
+            # Use output coordinate system if specified
+            return t.output_coordinate_system
         else:
-            return None
+            raise ValueError(f"Unknown transformation type: {type(t)}")
 
     @staticmethod
     def _inferring_cs_pre_action(
