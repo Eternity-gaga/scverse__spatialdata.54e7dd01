@@ -872,8 +872,6 @@ class TableModel:
             If provided instance_key is not present as table.obs column.
         """
         attrs = data.uns.get(ATTRS_KEY)
-        if attrs is None:
-            data.uns[ATTRS_KEY] = {}
 
         if not instance_key:
             if not attrs.get(TableModel.INSTANCE_KEY):
