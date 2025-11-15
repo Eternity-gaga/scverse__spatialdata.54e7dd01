@@ -183,8 +183,6 @@ class BaseTransformation(ABC):
 
     def _get_n_spatial_dims(self, axes: tuple[str, ...]) -> int:
         valid_axes = {("c", "z", "y", "x"): 3, ("c", "y", "x"): 2, ("z", "y", "x"): 3, ("y", "x"): 2}
-        if axes not in valid_axes:
-            raise ValueError(f"Invalid axes: {axes}")
         return valid_axes[axes]
 
     @abstractmethod
