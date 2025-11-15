@@ -497,7 +497,7 @@ class ShapesModel:
         data: np.ndarray,  # type: ignore[type-arg]
         geometry: Literal[0, 3, 6],  # [GeometryType.POINT, GeometryType.POLYGON, GeometryType.MULTIPOLYGON]
         offsets: tuple[ArrayLike, ...] | None = None,
-        radius: float | ArrayLike | None = None,
+        radius: float | None = None,
         index: ArrayLike | None = None,
         transformations: MappingToCoordinateSystem_t | None = None,
     ) -> GeoDataFrame:
