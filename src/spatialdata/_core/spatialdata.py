@@ -411,7 +411,7 @@ class SpatialData:
         attrs[TableModel.REGION_KEY] = region
 
     @staticmethod
-    def update_annotated_regions_metadata(table: AnnData, region_key: str | None = None) -> AnnData:
+    def update_annotated_regions_metadata(table: AnnData, region_key: None | str = None) -> AnnData:
         """
         Update the annotation target of the table using the region_key column in table.obs.
 
