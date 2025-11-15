@@ -286,12 +286,30 @@ class ImageTilesDataset(Dataset):
         self.dims = list(dims_)
 
     @staticmethod
-    def _ensure_single_scale(data: DataArray | DataTree) -> DataArray:
+    def _ensure_single_scale(data: (DataArray | DataTree)) -> DataArray:
+        """Ensure the input is a single-scale DataArray.
+    
+        If the input is a DataTree (multi-scale), returns the first scale.
+        If already a DataArray, returns it unchanged.
+    
+        Parameters
+        ----------
+        data
+            Input data which could be either a DataArray or DataTree
+        
+        Returns
+        -------
+        DataArray
+            Single-scale DataArray
+        """
         if isinstance(data, DataArray):
             return data
-        if isinstance(data, DataTree):
-            return next(iter(data["scale0"].ds.values()))
-        raise ValueError(f"Expected a DataArray or DataTree, got {type(data)}.")
+        elif isinstance(data, DataTree):
+            # Get first child node (first scale) from DataTree
+            first_scale = next(iter(data.children.values()))
+            return first_scale.ds[first_scale.name]
+        else:
+            raise TypeError(f"Expected DataArray or DataTree, got {type(data)}")
 
     @staticmethod
     def _return_function(
