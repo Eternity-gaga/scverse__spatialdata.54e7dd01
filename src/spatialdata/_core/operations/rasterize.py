@@ -559,8 +559,7 @@ def rasterize_images_labels(
             translation,
             corrected_affine.inverse(),
             # half_pixel_offset,
-        ]
-        + extra
+        ] - extra
     )
     dims = get_axes_names(data)
     matrix = sequence.to_affine_matrix(input_axes=target_axes, output_axes=dims)
