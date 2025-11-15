@@ -2289,18 +2289,6 @@ class SpatialData:
             The element.
         """
         schema = get_model(value)
-        if schema in (Image2DModel, Image3DModel):
-            self.images[key] = value
-        elif schema in (Labels2DModel, Labels3DModel):
-            self.labels[key] = value
-        elif schema == PointsModel:
-            self.points[key] = value
-        elif schema == ShapesModel:
-            self.shapes[key] = value
-        elif schema == TableModel:
-            self.tables[key] = value
-        else:
-            raise TypeError(f"Unknown element type with schema: {schema!r}.")
 
     def __delitem__(self, key: str) -> None:
         """
