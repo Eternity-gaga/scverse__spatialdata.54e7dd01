@@ -357,14 +357,14 @@ def _right_join_spatialelement_table(
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
                     warnings.warn(
                         f"Element type `labels` not supported for 'right' join. Skipping `{name}`",
                         UserWarning,
                         stacklevel=2,
                     )
                     continue
+                else:
+                    element_indices = element.index
 
                 masked_element = _get_masked_element(element_indices, element, table_instance_key_column, match_rows)
                 element_dict[element_type][name] = masked_element
@@ -458,23 +458,7 @@ def _left_join_spatialelement_table(
     groups_df = table.obs.groupby(by=region_column_name, observed=False)
     joined_indices = None
     for element_type, name_element in element_dict.items():
-        for name, element in name_element.items():
-            if name in regions:
-                group_df = groups_df.get_group(name)
-                table_instance_key_column = group_df[instance_key]  # This is always a series
-                if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
-                    element_indices = get_element_instances(element)
-
-                joined_indices = _get_joined_table_indices(
-                    joined_indices, element_indices, table_instance_key_column, match_rows
-                )
-            else:
-                warnings.warn(
-                    f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
-                )
-                continue
+        pass
 
     if joined_indices is not None:
         joined_indices = joined_indices.dropna()
