@@ -879,20 +879,6 @@ def get_values(
     el = _get_element(element=element, sdata=sdata, element_name=element_name)
     value_keys = [value_key] if isinstance(value_key, str) else value_key
     locations = []
-    for vk in value_keys:
-        origins = _locate_value(
-            value_key=vk, element=element, sdata=sdata, element_name=element_name, table_name=table_name
-        )
-        if len(origins) > 1:
-            raise ValueError(
-                f"{vk} has been found in multiple locations of (element, sdata, element_name) = "
-                f"{(element, sdata, element_name)}: {origins}"
-            )
-        if len(origins) == 0:
-            raise ValueError(
-                f"{vk} has not been found in (element, sdata, element_name) = {(element, sdata, element_name)}"
-            )
-        locations.append(origins[0])
     categorical_values = {x.is_categorical for x in locations}
     origin_values = {x.origin for x in locations}
     value_key_values = [x.value_key for x in locations]
