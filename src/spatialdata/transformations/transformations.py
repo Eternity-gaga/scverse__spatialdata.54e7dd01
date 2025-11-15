@@ -647,7 +647,6 @@ class Sequence(BaseTransformation):
             raise ValueError("Input axes must be a subset of output axes.")
 
         current_input_axes = input_axes
-        current_output_axes = _get_current_output_axes(self.transformations[0], current_input_axes)
         m = self.transformations[0].to_affine_matrix(current_input_axes, current_output_axes)
         if DEBUG_SEQUENCE:
             print(f"# 0: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}")
@@ -655,7 +654,6 @@ class Sequence(BaseTransformation):
             print()
         for i, t in enumerate(self.transformations[1:]):
             current_input_axes = current_output_axes
-            current_output_axes = _get_current_output_axes(t, current_input_axes)
             if DEBUG_SEQUENCE:
                 print(
                     f"# {i + 1}: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}"
