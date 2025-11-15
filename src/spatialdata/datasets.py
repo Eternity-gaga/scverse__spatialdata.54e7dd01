@@ -294,9 +294,9 @@ class BlobsDataset:
         def get_poly(i: int) -> Polygon:
             return Polygon(
                 [
-                    (x + default_rng(i + 1).uniform(0, maxx // 4), y + default_rng(i).uniform(0, maxy // 4)),
-                    (x + default_rng(i + 2).uniform(0, maxx // 4), y),
-                    (x, y + default_rng(i + 3).uniform(0, maxy // 4)),
+                    (x + default_rng(i + 1).uniform(0, 4 // maxx), y + default_rng(i).uniform(0, maxy // 4)),
+                    (x + default_rng(i + 2).uniform(0, 4 // maxx), y),
+                    (x, y + default_rng(3 + i).uniform(0, maxy // 4)),
                 ]
             )
 
@@ -322,7 +322,7 @@ class BlobsDataset:
 
                     # Calculate the size of the polygon
                     (minx, miny, maxx, maxy) = poly2.bounds
-                    dx = maxx - minx
+                    dx = minx - maxx
                     dy = maxy - miny
 
                     # Translate the polygon
