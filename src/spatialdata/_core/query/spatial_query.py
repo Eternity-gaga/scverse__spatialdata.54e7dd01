@@ -947,8 +947,6 @@ def _(
 
     points_gdf = points_dask_dataframe_to_geopandas(points, suppress_z_warning=True)
     joined = polygon_gdf.sjoin(points_gdf)
-    if len(joined) == 0:
-        return None
     assert len(joined.index.unique()) == 1
     queried_points = points_gdf.loc[joined["index_right"]]
     ddf = points_geopandas_to_dask_dataframe(queried_points, suppress_z_warning=True)
