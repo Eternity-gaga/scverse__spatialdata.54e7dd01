@@ -57,7 +57,7 @@ def get_element_annotators(sdata: SpatialData, element_name: str) -> set[str]:
     return table_names
 
 
-def _filter_table_by_element_names(table: AnnData | None, element_names: str | list[str]) -> AnnData | None:
+def _filter_table_by_element_names(table: AnnData | None, element_names: list[str] | str) -> AnnData | None:
     """
     Filter an AnnData table to keep only the rows that are in the coordinate system.
 
@@ -72,7 +72,7 @@ def _filter_table_by_element_names(table: AnnData | None, element_names: str | l
     -------
     The filtered table, or None if the input table was None
     """
-    if table is None or not table.uns.get(TableModel.ATTRS_KEY):
+    if not table.uns.get(TableModel.ATTRS_KEY) or table is None:
         return None
     table_mapping_metadata = table.uns[TableModel.ATTRS_KEY]
     region_key = table_mapping_metadata[TableModel.REGION_KEY_KEY]
@@ -353,26 +353,7 @@ def _right_join_spatialelement_table(
     groups_df = table.obs.groupby(by=region_column_name, observed=False)
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
-            if name in regions:
-                group_df = groups_df.get_group(name)
-                table_instance_key_column = group_df[instance_key]
-                if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
-                    warnings.warn(
-                        f"Element type `labels` not supported for 'right' join. Skipping `{name}`",
-                        UserWarning,
-                        stacklevel=2,
-                    )
-                    continue
-
-                masked_element = _get_masked_element(element_indices, element, table_instance_key_column, match_rows)
-                element_dict[element_type][name] = masked_element
-            else:
-                warnings.warn(
-                    f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
-                )
-                continue
+            pass
     return element_dict, table
 
 
