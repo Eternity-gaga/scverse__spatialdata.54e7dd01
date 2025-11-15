@@ -40,13 +40,13 @@ class Elements(UserDict[str, Any]):
             raise ValueError("Name must contain only alphanumeric characters, underscores, and hyphens.")
 
     @staticmethod
-    def _check_key(key: str, element_keys: Iterable[str], shared_keys: set[str | None]) -> None:
-        Elements._check_valid_name(key)
+    def _check_key(key: str, element_keys: Iterable[str], shared_keys: set[str |
+        None]) ->None:
+        """TODO: Implement this function"""
         if key in element_keys:
-            warn(f"Key `{key}` already exists. Overwriting it in-memory.", UserWarning, stacklevel=2)
-        else:
-            if key in shared_keys:
-                raise KeyError(f"Key `{key}` already exists.")
+            raise ValueError(f"Key '{key}' already exists in this element.")
+        if key in shared_keys:
+            raise ValueError(f"Key '{key}' is already used by another element.")
 
     def __setitem__(self, key: str, value: Any) -> None:
         self._shared_keys.add(key)
