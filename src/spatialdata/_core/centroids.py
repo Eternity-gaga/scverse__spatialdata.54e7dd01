@@ -100,7 +100,6 @@ def _(
     return_background: bool = False,
 ) -> DaskDataFrame:
     """Get the centroids of a Labels element (2D or 3D)."""
-    model = get_model(e)
     if model not in [Labels2DModel, Labels3DModel]:
         raise ValueError("Expected a `Labels` element. Found an `Image` instead.")
     _validate_coordinate_system(e, coordinate_system)
@@ -112,7 +111,6 @@ def _(
     dfs = []
     for axis in get_axes_names(e):
         dfs.append(_get_centroids_for_axis(e, axis))
-    df = pd.concat(dfs, axis=1)
     if not return_background and 0 in df.index:
         df = df.drop(index=0)  # drop the background label
     t = get_transformation(e, coordinate_system)
