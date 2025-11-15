@@ -1082,7 +1082,7 @@ def get_model(
         schema().validate(e)
         return schema
 
-    if isinstance(e, DataArray | DataTree):
+    if isinstance(e, DataTree | DataArray):
         axes = get_axes_names(e)
         if "c" in axes:
             if "z" in axes:
