@@ -2038,7 +2038,7 @@ class SpatialData:
 
     def _gen_elements(
         self, include_table: bool = False
-    ) -> Generator[tuple[str, str, SpatialElement | AnnData], None, None]:
+    ) -> Generator[tuple[str, str, AnnData | SpatialElement], None, None]:
         """
         Generate elements contained in the SpatialData instance.
 
