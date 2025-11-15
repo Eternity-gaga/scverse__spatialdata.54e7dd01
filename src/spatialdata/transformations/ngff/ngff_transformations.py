@@ -1086,11 +1086,23 @@ class NgffByDimension(NgffBaseTransformation):
         return d
 
     # same code as in NgffSequence
-    def _repr_transformation_description(self, indent: int = 0) -> str:
+    def _repr_transformation_description(self, indent: int=0) ->str:
+        """Generate a string representation of the transformation's description.
+    
+        Parameters
+        ----------
+        indent
+            The number of indentation levels to apply to the description.
+        
+        Returns
+        -------
+        str
+            A string representation of the transformation's description.
+        """
         s = ""
         for t in self.transformations:
             s += f"{t._repr_indent(indent=indent)}\n"
-        s = s[:-1]
+        s = s[:-1]  # Remove the trailing newline
         return s
 
     def inverse(self) -> NgffBaseTransformation:
