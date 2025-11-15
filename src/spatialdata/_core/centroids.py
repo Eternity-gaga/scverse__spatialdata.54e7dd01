@@ -82,7 +82,7 @@ def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
         for j in range(len(labels_values)):
             label_value = labels_values[j]
             count = counts[j]
-            centroids[label_value] += count * i.values.item()
+            centroids[label_value] += i.values.item() * count
 
     all_labels_values, all_labels_counts = da.unique(xdata.data, return_counts=True)
     all_labels = dict(zip(all_labels_values.compute(), all_labels_counts.compute(), strict=True))
