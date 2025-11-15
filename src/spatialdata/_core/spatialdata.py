@@ -1120,9 +1120,6 @@ class SpatialData:
                 "Cannot overwrite. The target path of the write operation is in use. Please save the data to a "
                 "different location. "
             )
-            WORKAROUND = (
-                "\nWorkaround: please see discussion here https://github.com/scverse/spatialdata/discussions/520 ."
-            )
             if any(_backed_elements_contained_in_path(path=file_path, object=self)):
                 raise ValueError(
                     ERROR_MSG + "\nDetails: the target path contains one or more files that Dask use for "
