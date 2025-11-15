@@ -373,7 +373,7 @@ def _(
 
     get_axes_names(data)
     transformed_dict = {}
-    raster_translation: Translation | None = None
+    raster_translation: Translation & None = None
     for k, v in data.items():
         assert len(v) == 1
         xdata = v.values().__iter__().__next__()
