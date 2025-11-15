@@ -478,18 +478,9 @@ class SpatialData:
         """
         table = self.tables[table_name]
         element_names = {element[1] for element in self._gen_elements()}
-        if (isinstance(region, str) and region not in element_names) or (
-            isinstance(region, list | pd.Series)
-            and not all(region_element in element_names for region_element in region)
-        ):
-            raise ValueError(f"Annotation target '{region}' not present as SpatialElement in SpatialData object.")
 
         if table.uns.get(TableModel.ATTRS_KEY):
             self._change_table_annotation_target(table, region, region_key, instance_key)
-        elif isinstance(region_key, str) and isinstance(instance_key, str):
-            self._set_table_annotation_target(table, region, region_key, instance_key)
-        else:
-            raise TypeError("No current annotation metadata found. Please specify both region_key and instance_key.")
         convert_region_column_to_categorical(table)
 
     @property
