@@ -357,20 +357,6 @@ class Translation(BaseTransformation):
     def inverse(self) -> BaseTransformation:
         return Translation(-self.translation, self.axes)
 
-    def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
-        self.validate_axes(input_axes)
-        self.validate_axes(output_axes)
-        if not all(ax in output_axes for ax in input_axes):
-            raise ValueError("Input axes must be a subset of output axes.")
-        m = self._empty_affine_matrix(input_axes, output_axes)
-        for i_out, ax_out in enumerate(output_axes):
-            for i_in, ax_in in enumerate(input_axes):
-                if ax_in == ax_out:
-                    m[i_out, i_in] = 1
-                    if ax_out in self.axes:
-                        m[i_out, -1] = self.translation[self.axes.index(ax_out)]
-        return m
-
     def to_translation_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(axes)
         v = []
@@ -381,9 +367,6 @@ class Translation(BaseTransformation):
                 i = self.axes.index(ax)
                 v.append(self.translation[i])
         return np.array(v)
-
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        return f"({', '.join(self.axes)})\n{self._indent(indent)}{self.translation}"
 
     def _transform_coordinates(self, data: DataArray) -> DataArray:
         self._xarray_coords_validate_axes(data)
@@ -423,13 +406,6 @@ class Translation(BaseTransformation):
             input_coordinate_system=input_cs, output_coordinate_system=output_cs, translation=new_translation_vector
         )
         return ngff_transformation
-
-    def __eq__(self, other: Any) -> bool:
-        return (
-            isinstance(other, Translation)
-            and np.allclose(self.translation, other.translation)
-            and self.axes == other.axes
-        )
 
 
 class Scale(BaseTransformation):
