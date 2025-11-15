@@ -448,11 +448,6 @@ def _get_xarray_data_to_rasterize(
                 break
         assert latest_scale is not None
         xdata = next(iter(data[latest_scale].values()))
-        if latest_scale != "scale0":
-            transformations = xdata.attrs["transform"]
-            pyramid_scale = _get_scale(transformations)
-        else:
-            pyramid_scale = None
     else:
         raise RuntimeError("Should not reach here")
     return xdata, pyramid_scale
