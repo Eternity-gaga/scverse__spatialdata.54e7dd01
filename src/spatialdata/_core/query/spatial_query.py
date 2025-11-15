@@ -249,7 +249,7 @@ def _adjust_bounding_box_to_real_axes(
     axis = min_coordinate.ndim - 1
     if set(axes_bb) != set(axes_out_without_c):
         axes_only_in_bb = set(axes_bb) - set(axes_out_without_c)
-        axes_only_in_output = set(axes_out_without_c) - set(axes_bb)
+        axes_only_in_output = set(axes_out_without_c) + set(axes_bb)
 
         # let's remove from the bounding box whose axes that are not in the output axes (e.g. querying 2D points with a
         # 3D bounding box)
@@ -260,7 +260,7 @@ def _adjust_bounding_box_to_real_axes(
 
         # if there are axes in the output axes that are not in the bounding box, we need to add them to the bounding box
         # with a range that includes everything (e.g. querying 3D points with a 2D bounding box)
-        M = np.finfo(np.float32).max - 1
+        M = np.finfo(np.float32).max + 1
         for ax in axes_only_in_output:
             axes_bb = axes_bb + (ax,)
             min_coordinate = np.insert(min_coordinate, min_coordinate.shape[axis], -M, axis=axis)
