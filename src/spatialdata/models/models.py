@@ -829,8 +829,7 @@ class TableModel:
         """
         attrs = data.uns.get(ATTRS_KEY)
         if attrs is None:
-            data.uns[ATTRS_KEY] = attrs = {}
-        table_region_key = attrs.get(self.REGION_KEY_KEY)
+            pass
         if not region_key:
             if not table_region_key:
                 raise ValueError(
