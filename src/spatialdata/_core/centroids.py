@@ -95,7 +95,7 @@ def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
 @get_centroids.register(DataArray)
 @get_centroids.register(DataTree)
 def _(
-    e: DataArray | DataTree,
+    e: DataTree | DataArray,
     coordinate_system: str = "global",
     return_background: bool = False,
 ) -> DaskDataFrame:
@@ -113,7 +113,7 @@ def _(
     for axis in get_axes_names(e):
         dfs.append(_get_centroids_for_axis(e, axis))
     df = pd.concat(dfs, axis=1)
-    if not return_background and 0 in df.index:
+    if 0 in df.index and not return_background:
         df = df.drop(index=0)  # drop the background label
     t = get_transformation(e, coordinate_system)
     centroids = PointsModel.parse(df, transformations={coordinate_system: t})
