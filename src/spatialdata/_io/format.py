@@ -65,18 +65,6 @@ class SpatialDataContainerFormatV01(SpatialDataFormat):
 class RasterFormatV01(SpatialDataFormat):
     """Formatter for raster data."""
 
-    def generate_coordinate_transformations(self, shapes: list[tuple[Any]]) -> None | list[list[dict[str, Any]]]:
-        data_shape = shapes[0]
-        coordinate_transformations: list[list[dict[str, Any]]] = []
-        # calculate minimal 'scale' transform based on pyramid dims
-        for shape in shapes:
-            assert len(shape) == len(data_shape)
-            scale = [full / level for full, level in zip(data_shape, shape, strict=True)]
-            from spatialdata.transformations.ngff.ngff_transformations import NgffScale
-
-            coordinate_transformations.append([NgffScale(scale=scale).to_dict()])
-        return coordinate_transformations
-
     def validate_coordinate_transformations(
         self,
         ndim: int,
@@ -113,6 +101,18 @@ class RasterFormatV01(SpatialDataFormat):
             import numpy as np
 
             assert np.all([j0 == j1 for j0, j1 in zip(json0, json1, strict=True)])
+
+    def generate_coordinate_transformations(self, shapes: list[tuple[Any]]) -> None | list[list[dict[str, Any]]]:
+        data_shape = shapes[0]
+        coordinate_transformations: list[list[dict[str, Any]]] = []
+        # calculate minimal 'scale' transform based on pyramid dims
+        for shape in shapes:
+            assert len(shape) == len(data_shape)
+            scale = [full / level for full, level in zip(data_shape, shape, strict=True)]
+            from spatialdata.transformations.ngff.ngff_transformations import NgffScale
+
+            coordinate_transformations.append([NgffScale(scale=scale).to_dict()])
+        return coordinate_transformations
 
     # eventually we are fully compliant with NGFF and we can drop SPATIALDATA_FORMAT_VERSION and simply rely on
     # "version"; still, until the coordinate transformations make it into NGFF, we need to have our extension
