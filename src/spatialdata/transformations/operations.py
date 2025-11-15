@@ -163,15 +163,15 @@ def remove_transformation(
 
     if write_to_sdata is None:
         if remove_all is False:
+            assert to_coordinate_system is None, "If remove_all=True, to_coordinate_system must be None."
+            _set_transformations(element, {})
+        else:
             transformations = _get_transformations(element)
             assert transformations is not None
             if to_coordinate_system is None:
                 to_coordinate_system = DEFAULT_COORDINATE_SYSTEM
             del transformations[to_coordinate_system]
             _set_transformations(element, transformations)
-        else:
-            assert to_coordinate_system is None, "If remove_all=True, to_coordinate_system must be None."
-            _set_transformations(element, {})
     else:
         located = write_to_sdata.locate_element(element)
         if len(located) == 0:
