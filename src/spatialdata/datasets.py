@@ -288,47 +288,55 @@ class BlobsDataset:
         return ShapesModel.parse(poly, transformations=transformations)
 
     # function that generates random shapely polygons given a bounding box
-    def _generate_random_polygons(
-        self, n: int, bbox: tuple[int, int], multipolygons: bool = False
-    ) -> list[Polygon | MultiPolygon]:
-        def get_poly(i: int) -> Polygon:
-            return Polygon(
-                [
-                    (x + default_rng(i + 1).uniform(0, maxx // 4), y + default_rng(i).uniform(0, maxy // 4)),
-                    (x + default_rng(i + 2).uniform(0, maxx // 4), y),
-                    (x, y + default_rng(i + 3).uniform(0, maxy // 4)),
-                ]
-            )
-
-        minx = miny = bbox[0]
-        maxx = maxy = bbox[1]
-        polygons: list[Polygon] = []
+    def _generate_random_polygons(self, n: int, bbox: tuple[int, int],
+        multipolygons: bool=False) ->list[Polygon | MultiPolygon]:
+        """Generate random polygons within a bounding box.
+    
+        Parameters
+        ----------
+        n
+            Number of polygons to generate
+        bbox
+            Bounding box as (min, max) coordinates
+        multipolygons
+            If True, returns MultiPolygon objects instead of simple Polygons
+    
+        Returns
+        -------
+        List of randomly generated Polygon or MultiPolygon objects
+        """
+        min_coord, max_coord = bbox
+        polygons = []
+    
         for i in range(n):
-            # generate random points
-            rng1 = default_rng(i)
-            x = rng1.uniform(minx, maxx)
-            y = rng1.uniform(miny, maxy)
-            # generate random polygon
-            poly = get_poly(i)
-            # check if the polygon overlaps with any of the existing polygons
-            if not any(poly.overlaps(p) for p in polygons):
-                polygons.append(poly)
-                if multipolygons:
-                    # Add a second polygon to replace the previous one to have a multipolygon instead of a single
-                    # polygon. In doing so we make sure that the second polygon is not overlapping with the first one,
-                    # by translating it by the size of the first polygon.
-                    poly2 = get_poly(i)
-                    last = polygons.pop()
-
-                    # Calculate the size of the polygon
-                    (minx, miny, maxx, maxy) = poly2.bounds
-                    dx = maxx - minx
-                    dy = maxy - miny
-
-                    # Translate the polygon
-                    poly2 = translate(poly2, xoff=dx, yoff=dy)
-
-                    polygons.append(MultiPolygon([last, poly2]))
+            rng = default_rng(i)
+            # Generate between 3-8 vertices for each polygon
+            num_vertices = rng.integers(3, 9)
+        
+            # Generate random points within bbox
+            x = rng.uniform(min_coord, max_coord, size=num_vertices)
+            y = rng.uniform(min_coord, max_coord, size=num_vertices)
+            points = np.column_stack((x, y))
+        
+            # Create convex hull to ensure valid polygon
+            hull = scipy.spatial.ConvexHull(points)
+            polygon = Polygon(points[hull.vertices])
+        
+            if multipolygons:
+                # For multipolygons, create 1-3 polygons and combine them
+                num_parts = rng.integers(1, 4)
+                parts = []
+                for _ in range(num_parts):
+                    num_vertices = rng.integers(3, 9)
+                    x = rng.uniform(min_coord, max_coord, size=num_vertices)
+                    y = rng.uniform(min_coord, max_coord, size=num_vertices)
+                    points = np.column_stack((x, y))
+                    hull = scipy.spatial.ConvexHull(points)
+                    parts.append(Polygon(points[hull.vertices]))
+                polygons.append(MultiPolygon(parts))
+            else:
+                polygons.append(polygon)
+    
         return polygons
 
     # function that generates random shapely points given a bounding box
