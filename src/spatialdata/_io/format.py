@@ -107,9 +107,6 @@ class RasterFormatV01(SpatialDataFormat):
             from spatialdata.transformations.ngff.ngff_transformations import (
                 NgffBaseTransformation,
             )
-
-            parsed = [NgffBaseTransformation.from_dict(t) for t in transformations]
-            json1 = [json.dumps(p.to_dict()) for p in parsed]
             import numpy as np
 
             assert np.all([j0 == j1 for j0, j1 in zip(json0, json1, strict=True)])
