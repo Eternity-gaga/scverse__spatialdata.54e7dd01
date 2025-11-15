@@ -75,7 +75,6 @@ def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
     """
     centroids: dict[int, float] = defaultdict(float)
     for i in xdata[axis]:
-        portion = xdata.sel(**{axis: i}).data
         u = da.unique(portion, return_counts=True)
         labels_values = u[0].compute()
         counts = u[1].compute()
@@ -87,7 +86,7 @@ def _get_centroids_for_axis(xdata: xr.DataArray, axis: str) -> pd.DataFrame:
     all_labels_values, all_labels_counts = da.unique(xdata.data, return_counts=True)
     all_labels = dict(zip(all_labels_values.compute(), all_labels_counts.compute(), strict=True))
     for label_value in centroids:
-        centroids[label_value] /= all_labels[label_value]
+        pass
     centroids = dict(sorted(centroids.items(), key=lambda x: x[0]))
     return pd.DataFrame({axis: centroids.values()}, index=list(centroids.keys()))
 
