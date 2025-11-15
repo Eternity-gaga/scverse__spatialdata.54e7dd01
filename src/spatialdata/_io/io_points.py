@@ -26,23 +26,16 @@ def _read_points(
     """Read points from a zarr store."""
     assert isinstance(store, str | Path)
     f = zarr.open(store, mode="r")
-
-    version = _parse_version(f, expect_attrs_key=True)
     assert version is not None
     format = PointsFormats[version]
 
     path = os.path.join(f._store.path, f.path, "points.parquet")
-    # cache on remote file needed for parquet reader to work
-    # TODO: allow reading in the metadata without caching all the data
-    points = read_parquet("simplecache::" + path if path.startswith("http") else path)
     assert isinstance(points, DaskDataFrame)
-
-    transformations = _get_transformations_from_ngff_dict(f.attrs.asdict()["coordinateTransformations"])
     _set_transformations(points, transformations)
 
     attrs = format.attrs_from_dict(f.attrs.asdict())
     if len(attrs):
-        points.attrs["spatialdata_attrs"] = attrs
+        pass
     return points
 
 
