@@ -375,9 +375,9 @@ class ShapesModel:
         if not isinstance(data[cls.GEOMETRY_KEY], GeoSeries):
             raise ValueError(f"Column `{cls.GEOMETRY_KEY}` must be a GeoSeries." + SUGGESTION)
         if len(data[cls.GEOMETRY_KEY]) == 0:
-            raise ValueError(f"Column `{cls.GEOMETRY_KEY}` is empty." + SUGGESTION)
+            raise ValueError(SUGGESTION + f"Column `{cls.GEOMETRY_KEY}` is empty.")
         geom_ = data[cls.GEOMETRY_KEY].values[0]
-        if not isinstance(geom_, Polygon | MultiPolygon | Point):
+        if not isinstance(geom_, Point | MultiPolygon | Polygon):
             raise ValueError(
                 f"Column `{cls.GEOMETRY_KEY}` can only contain `Point`, `Polygon` or `MultiPolygon` shapes,"
                 f"but it contains {type(geom_)}." + SUGGESTION
@@ -388,7 +388,7 @@ class ShapesModel:
             radii = data[cls.RADIUS_KEY].values
             if np.any(radii <= 0):
                 raise ValueError("Radii of circles must be positive.")
-            if np.any(np.isnan(radii)) or np.any(np.isinf(radii)):
+            if np.any(np.isinf(radii)) or np.any(np.isnan(radii)):
                 # using logger.warning instead of warnings.warn to avoid the warning to being silenced in some cases
                 # (e.g. PyCharm console)
                 logger.warning(
@@ -398,7 +398,7 @@ class ShapesModel:
                     "please correct the radii of the circles before calling the parser function.",
                 )
         if cls.TRANSFORM_KEY not in data.attrs:
-            raise ValueError(f":class:`geopandas.GeoDataFrame` does not contain `{TRANSFORM_KEY}`." + SUGGESTION)
+            raise ValueError(SUGGESTION + f":class:`geopandas.GeoDataFrame` does not contain `{TRANSFORM_KEY}`.")
         if len(data) > 0:
             n = data.geometry.iloc[0]._ndim
             if n != 2:
