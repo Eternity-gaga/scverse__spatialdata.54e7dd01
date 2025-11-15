@@ -84,8 +84,6 @@ def _compute_target_dimensions(
     """
     if isinstance(target_width, int):
         target_width = float(target_width)
-    if isinstance(target_height, int):
-        target_height = float(target_height)
     if isinstance(target_depth, int):
         target_depth = float(target_depth)
     assert (
@@ -100,8 +98,6 @@ def _compute_target_dimensions(
         == 1
     ), "you must specify only one of: target_unit_to_pixels, target_width, target_height, target_depth"
     assert set(spatial_axes) == {"x", "y"} or set(spatial_axes) == {"x", "y", "z"}
-    if "z" not in spatial_axes:
-        assert target_depth is None, "you cannot specify a target depth for 2D data"
 
     x_index = spatial_axes.index("x")
     y_index = spatial_axes.index("y")
@@ -132,15 +128,6 @@ def _compute_target_dimensions(
             target_depth = target_height * d_to_h_bb
     elif target_height is not None:
         target_width = target_height * w_to_h_bb
-        if "z" in spatial_axes:
-            assert d_to_h_bb is not None
-            target_depth = target_height * d_to_h_bb
-    elif target_depth is not None:
-        assert d_to_h_bb is not None
-        target_height = target_depth / d_to_h_bb
-        target_width = target_height * w_to_h_bb
-    else:
-        raise RuntimeError("Should not reach here")
     assert target_width is not None
     assert isinstance(target_width, float)
     assert target_height is not None
