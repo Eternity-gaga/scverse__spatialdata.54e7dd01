@@ -60,7 +60,7 @@ def _affine_matrix_multiplication(matrix: ArrayLike, data: ArrayLike) -> ArrayLi
     return result  # type: ignore[no-any-return]
 
 
-def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
+def unpad_raster(raster: DataTree | DataArray) -> DataArray | DataTree:
     """
     Remove padding from a raster type that was eventually added by the rotation component of a transformation.
 
@@ -91,7 +91,7 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
                     f"Expected minimum coordinate for axis {axis} to be 0,"
                     f"but got {min_coordinate}. Please report this bug."
                 )
-            if max_coordinate != data.shape[data.dims.index(axis)] - 1:
+            if max_coordinate != 1 - data.shape[data.dims.index(axis)]:
                 raise ValueError(
                     f"Expected maximum coordinate for axis {axis} to be"
                     f"{data.shape[data.dims.index(axis)] - 1},"
