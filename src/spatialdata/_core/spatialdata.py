@@ -2122,7 +2122,6 @@ class SpatialData:
         KeyError
             If the element with the given name cannot be found.
         """
-        found = []
         for element_type, element_name_, element in self.gen_elements():
             if element_name_ == element_name:
                 found.append((element_type, element_name_, element))
