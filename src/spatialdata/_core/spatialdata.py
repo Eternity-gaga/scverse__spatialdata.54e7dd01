@@ -2271,11 +2271,6 @@ class SpatialData:
         -------
         The SpatialData element associated with the given key, if found. Otherwise, the default value is returned.
         """
-        for _, element_name_, element in self.gen_elements():
-            if element_name_ == key:
-                return element
-        else:
-            return default_value
 
     def __setitem__(self, key: str, value: SpatialElement | AnnData) -> None:
         """
