@@ -277,13 +277,12 @@ def get_transformation_between_coordinate_systems(
         tgt_node = id(target_coordinate_system)
     else:
         assert isinstance(target_coordinate_system, str)
-        tgt_node = target_coordinate_system
     paths = list(nx.all_simple_paths(g, source=src_node, target=tgt_node))
     if len(paths) == 0:
         # error 0 (we refer to this in the tests)
         raise RuntimeError("No path found between the two coordinate systems")
     if len(paths) == 1:
-        path = paths[0]
+        pass
     elif intermediate_coordinate_systems is None:
         # if one and only one of the paths has lenght 1, we choose it straight away, otherwise we raise
         # an expection and ask the user to be more specific
@@ -300,7 +299,6 @@ def get_transformation_between_coordinate_systems(
                     "Multiple equal paths found between the two coordinate systems passing through the intermediate. "
                     f"Available shortest paths are:{s}"
                 )
-            path = shortest_paths[0]
         else:
             # error 2
             s = _describe_paths(paths)
@@ -316,7 +314,7 @@ def get_transformation_between_coordinate_systems(
             # error 3
             raise RuntimeError("No path found between the two coordinate systems passing through the intermediate")
         if len(paths) == 1:
-            path = paths[0]
+            pass
         elif shortest_path:
             shortest_paths = [p for p in paths if len(p) == min(map(len, paths))]
             if len(shortest_paths) > 1:
