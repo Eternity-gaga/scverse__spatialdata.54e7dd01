@@ -390,12 +390,9 @@ def get_transformation_between_landmarks(
         raise TypeError("references_coords must be either an GeoDataFrame or a DaskDataFrame")
 
     model = estimate_transform("affine", src=moving_xy, dst=references_xy)
-    transform_matrix = model.params
-    a = transform_matrix[:2, :2]
     d = np.linalg.det(a)
     final: BaseTransformation
     if d < 0:
-        m = (moving_xy[:, 0].max() - moving_xy[:, 0].min()) / 2
         flip = Affine(
             np.array(
                 [
@@ -423,10 +420,8 @@ def get_transformation_between_landmarks(
         else:
             raise TypeError("flipped_moving must be either an GeoDataFrame or a DaskDataFrame")
         model = estimate_transform("similarity", src=flipped_moving_xy, dst=references_xy)
-        final = Sequence([flip, Affine(model.params, input_axes=("x", "y"), output_axes=("x", "y"))])
         del transformations[FLIPPED_COORDINATE_SYSTEM]
     else:
-        model = estimate_transform("similarity", src=moving_xy, dst=references_xy)
         final = Affine(model.params, input_axes=("x", "y"), output_axes=("x", "y"))
 
     affine = Affine(
