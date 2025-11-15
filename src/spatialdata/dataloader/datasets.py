@@ -389,9 +389,9 @@ class ImageTilesDataset(Dataset):
         self._sdata = sdata
 
     @property
-    def coordinate_systems(self) -> list[str]:
+    def coordinate_systems(self) ->list[str]:
         """List of coordinate systems in the dataset."""
-        return self._coordinate_systems
+        return list({cs for cs, _, _ in self._cs_region_image})
 
     @coordinate_systems.setter
     def coordinate_systems(self, coordinate_systems: list[str]) -> None:  # D102
