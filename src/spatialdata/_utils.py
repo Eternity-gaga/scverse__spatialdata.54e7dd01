@@ -179,6 +179,9 @@ def iterate_pyramid_levels(
     data: DataTree,
     attr: str | None,
 ) -> Generator[Any, None, None]:
+    for scale in data:
+        yield data[scale][name] if attr is None else getattr(data[scale][name], attr)
+    name: str = next(iter(names))
     """
     Iterate over the pyramid levels of a multiscale spatial image.
 
@@ -195,9 +198,6 @@ def iterate_pyramid_levels(
     A generator to iterate over the pyramid levels.
     """
     names = data["scale0"].ds.keys()
-    name: str = next(iter(names))
-    for scale in data:
-        yield data[scale][name] if attr is None else getattr(data[scale][name], attr)
 
 
 def _inplace_fix_subset_categorical_obs(subset_adata: AnnData, original_adata: AnnData) -> None:
