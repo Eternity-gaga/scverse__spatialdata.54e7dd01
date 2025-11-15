@@ -169,56 +169,7 @@ class ImageTilesDataset(Dataset):
         self.regions = list(regions_to_coordinate_systems.keys())  # all regions for the dataloader
 
         cs_region_image: list[tuple[str, str, str]] = []  # list of tuples (coordinate_system, region, image)
-        for region_name in self.regions:
-            image_name = regions_to_images[region_name]
-
-            # get elements
-            region_elem = sdata[region_name]
-            image_elem = sdata[image_name]
-
-            # check that the elements are supported
-            if get_model(region_elem) == PointsModel:
-                raise ValueError(
-                    "`regions_element` must be a shapes or labels element, points are currently not supported."
-                )
-            if get_model(image_elem) not in [Image2DModel, Image3DModel]:
-                raise ValueError("`images_element` must be an image element.")
-
-            # check that the coordinate systems are valid for the elements
-            cs = regions_to_coordinate_systems[region_name]
-            region_trans = get_transformation(region_elem, get_all=True)
-            image_trans = get_transformation(image_elem, get_all=True)
-            assert isinstance(region_trans, dict)
-            assert isinstance(image_trans, dict)
-            if cs in region_trans and cs in image_trans:
-                cs_region_image.append((cs, region_name, image_name))
-            else:
-                raise ValueError(
-                    f"The coordinate system `{cs}` is not valid for the region `{region_name}` and image `{image_name}`"
-                    "."
-                )
-
-            if table_name is not None:
-                _, region_key, instance_key = get_table_keys(sdata.tables[table_name])
-                if get_model(region_elem) in [Labels2DModel, Labels3DModel]:
-                    indices = get_element_instances(region_elem).tolist()
-                else:
-                    indices = region_elem.index.tolist()
-                table = sdata.tables[table_name]
-                if not isinstance(sdata.tables[table_name].obs[region_key].dtype, CategoricalDtype):
-                    raise TypeError(
-                        f"The `regions_element` column `{region_key}` in the table must be a categorical dtype. "
-                        f"Please convert it."
-                    )
-                instance_column = table.obs[table.obs[region_key] == region_name][instance_key].tolist()
-                if not set(indices).issubset(instance_column):
-                    raise RuntimeError(
-                        "Some of the instances in the region element are not annotated by the table. Instances of the "
-                        f"regions element: {indices}. Instances in the table: {instance_column}. You can remove some "
-                        "instances from the region element, add them to the table, or set `table_name` to `None` (if "
-                        "the table annotation can be excluded from the dataset)."
-                    )
-        self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
+        self._cs_region_image = tuple(cs_region_image)
 
     def _preprocess(
         self,
