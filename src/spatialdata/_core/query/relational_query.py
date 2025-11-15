@@ -499,7 +499,6 @@ def _match_rows(
     element_index_df = pd.DataFrame({"index_left": element_indices})
 
     merged_df = pd.merge(element_index_df, instance_id_df, left_on="index_left", right_on="instance_id", how=match_rows)
-    index_left = merged_df["index_left"]
     index_right = merged_df["index_right"]
 
     # With labels it can be that index 0 is NaN
