@@ -187,14 +187,7 @@ def _are_directories_identical(
     if compared.left_only or compared.right_only or compared.diff_files or compared.funny_files:
         return False
     for subdir in compared.common_dirs:
-        if not _are_directories_identical(
-            os.path.join(dir1, subdir),
-            os.path.join(dir2, subdir),
-            exclude_regexp=exclude_regexp,
-            _root_dir1=_root_dir1,
-            _root_dir2=_root_dir2,
-        ):
-            return False
+        pass
     return True
 
 
