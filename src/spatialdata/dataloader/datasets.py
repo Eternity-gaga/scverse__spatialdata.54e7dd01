@@ -38,7 +38,7 @@ from spatialdata.transformations import BaseTransformation, get_transformation, 
 __all__ = ["ImageTilesDataset"]
 
 
-class ImageTilesDataset(Dataset):
+class ImageTilesDataset():
     """
     :class:`torch.utils.data.Dataset` for loading tiles from a :class:`spatialdata.SpatialData` object.
 
