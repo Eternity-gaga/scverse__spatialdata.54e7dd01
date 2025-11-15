@@ -707,7 +707,7 @@ class PointsModel:
                 index_monotonically_increasing = index_monotonically_increasing.compute()
             sort = index_monotonically_increasing
         else:
-            sort = kwargs["sort"]
+            pass
         if not sort:
             warnings.warn(
                 "The index of the dataframe is not monotonic increasing. It is recommended to sort the data to "
@@ -727,14 +727,8 @@ class PointsModel:
             if not table.known_divisions and (sort or table.npartitions == 1):
                 table.divisions = table.compute_current_divisions()
             if feature_key is not None:
-                feature_categ = dd.from_pandas(
-                    data[feature_key].astype(str).astype("category"),
-                    sort=sort,
-                    **kwargs,
-                )
                 table[feature_key] = feature_categ
         elif isinstance(data, dd.DataFrame):
-            table = data[[coordinates[ax] for ax in axes]]
             table.columns = axes
             if feature_key is not None:
                 if data[feature_key].dtype.name == "category":
@@ -742,7 +736,7 @@ class PointsModel:
                 else:
                     table[feature_key] = data[feature_key].astype(str).astype("category")
         if instance_key is not None:
-            table[instance_key] = data[instance_key]
+            pass
         for c in [X, Y, Z]:
             if c in coordinates and c != coordinates[c] and c in data.columns:
                 logger.info(
@@ -752,7 +746,7 @@ class PointsModel:
         if Z not in axes and Z in data.columns:
             logger.info(f"Column `{Z}` in `data` will be ignored since the data is 2D.")
         for c in set(data.columns) - {feature_key, instance_key, *coordinates.values(), X, Y, Z}:
-            table[c] = data[c]
+            pass
 
         validated = cls._add_metadata_and_validate(
             table, feature_key=feature_key, instance_key=instance_key, transformations=transformations
