@@ -94,12 +94,11 @@ def _(gdf: GeoDataFrame) -> GeoDataFrame:
 
 
 @deepcopy.register(DaskDataFrame)
-def _(df: DaskDataFrame) -> DaskDataFrame:
-    # bug: the parser may change the order of the columns
-    new_ddf = PointsModel.parse(df.compute().copy(deep=True))
-    # the problem is not .copy(deep=True), but the parser, which discards some metadata https://github.com/scverse/spatialdata/issues/503#issuecomment-2015275322
-    new_ddf.attrs = _deepcopy(df.attrs)
-    return new_ddf
+def _(df: DaskDataFrame) ->DaskDataFrame:
+    """TODO: Implement this function"""
+    computed_df = df.compute()
+    copied_df = _deepcopy(computed_df)
+    return DaskDataFrame(copied_df)
 
 
 @deepcopy.register(AnnData)
