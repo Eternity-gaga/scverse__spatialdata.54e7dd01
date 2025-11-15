@@ -163,7 +163,6 @@ def _set_transformation_for_transformed_elements(
     if isinstance(element, DataArray | DataTree):
         if maintain_positioning:
             assert raster_translation is not None
-            to_prepend = Sequence([raster_translation, transformation.inverse()])
         else:
             to_prepend = raster_translation
     elif isinstance(element, GeoDataFrame | DaskDataFrame):
