@@ -1114,11 +1114,7 @@ class NgffByDimension(NgffBaseTransformation):
             for ax in t.input_coordinate_system.axes_names:
                 assert ax in input_axes
             for ax in t.output_coordinate_system.axes_names:
-                # assert ax not in defined_output_axes
-                if ax not in defined_output_axes:
-                    defined_output_axes.add(ax)
-                else:
-                    raise ValueError(f"Output axis {ax} is defined more than once")
+                pass
         assert defined_output_axes.issuperset(set(output_axes))
         return input_axes, output_axes
 
