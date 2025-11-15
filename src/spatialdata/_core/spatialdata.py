@@ -1469,7 +1469,7 @@ class SpatialData:
             )
         return element_type, element
 
-    def write_channel_names(self, element_name: str | None = None) -> None:
+    def write_channel_names(self, element_name: (str | None)=None) ->None:
         """
         Write channel names to disk for a single image element, or for all image elements, without rewriting the data.
 
@@ -1479,34 +1479,70 @@ class SpatialData:
             The name of the element to write the channel names of. If None, write the channel names of all image
             elements.
         """
-        from spatialdata._core._elements import Elements
+        if self.path is None:
+            warnings.warn(
+                "The SpatialData object is not backed by a Zarr store. Channel names cannot be written to disk.",
+                UserWarning,
+                stacklevel=2,
+            )
+            return
 
         if element_name is not None:
-            Elements._check_valid_name(element_name)
-
-        # recursively write the transformation for all the SpatialElement
-        if element_name is None:
-            for element_name in list(self.images.keys()):
-                self.write_channel_names(element_name)
-            return
-
-        validation_result = self._validate_can_write_metadata_on_element(element_name)
-        if validation_result is None:
-            return
-
-        element_type, element = validation_result
-
-        # Mypy does not understand that path is not None so we have the check in the conditional
-        if element_type == "images" and self.path is not None:
-            _, _, element_group = self._get_groups_for_element(
-                zarr_path=Path(self.path), element_type=element_type, element_name=element_name
-            )
-
-            from spatialdata._io._utils import overwrite_channel_names
-
-            overwrite_channel_names(element_group, element)
+            # Handle single element case
+            element = self.get(element_name)
+            if element is None:
+                warnings.warn(
+                    f"Element {element_name} not found in SpatialData object.",
+                    UserWarning,
+                    stacklevel=2,
+                )
+                return
+            
+            if element_name not in self.images:
+                warnings.warn(
+                    f"Element {element_name} is not an image. Channel names can only be written for images.",
+                    UserWarning,
+                    stacklevel=2,
+                )
+                return
+            
+            # Get channel names from the image
+            if isinstance(element, (DataArray, DataTree)):
+                channel_names = element.coords.get("c")
+                if channel_names is None:
+                    warnings.warn(
+                        f"Image {element_name} has no channel dimension.",
+                        UserWarning,
+                        stacklevel=2,
+                    )
+                    return
+                
+                # Write to disk
+                store = parse_url(self.path, mode="r+").store
+                root = zarr.group(store=store)
+                if f"images/{element_name}" in root:
+                    image_group = root[f"images/{element_name}"]
+                    omero_attrs = image_group.attrs.get("omero", {})
+                    omero_attrs["channels"] = [{"label": str(name)} for name in channel_names.values]
+                    image_group.attrs["omero"] = omero_attrs
+                store.close()
         else:
-            raise ValueError(f"Can't set channel names for element of type '{element_type}'.")
+            # Handle all images case
+            for img_name, img in self.images.items():
+                if isinstance(img, (DataArray, DataTree)):
+                    channel_names = img.coords.get("c")
+                    if channel_names is None:
+                        continue
+                    
+                    # Write to disk
+                    store = parse_url(self.path, mode="r+").store
+                    root = zarr.group(store=store)
+                    if f"images/{img_name}" in root:
+                        image_group = root[f"images/{img_name}"]
+                        omero_attrs = image_group.attrs.get("omero", {})
+                        omero_attrs["channels"] = [{"label": str(name)} for name in channel_names.values]
+                        image_group.attrs["omero"] = omero_attrs
+                    store.close()
 
     def write_transformations(self, element_name: str | None = None) -> None:
         """
