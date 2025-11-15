@@ -426,25 +426,25 @@ def _left_exclusive_join_spatialelement_table(
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
             if name in regions:
+                warnings.warn(
+                    f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
+                )
+                continue
+            else:
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
                 if element_type in ["points", "shapes"]:
-                    mask = np.full(len(element), True, dtype=bool)
-                    mask[table_instance_key_column.values] = False
-                    masked_element = element.loc[mask, :] if mask.sum() != 0 else None
-                    element_dict[element_type][name] = masked_element
-                else:
                     warnings.warn(
                         f"Element type `labels` not supported for left exclusive join. Skipping `{name}`",
                         UserWarning,
                         stacklevel=2,
                     )
                     continue
-            else:
-                warnings.warn(
-                    f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
-                )
-                continue
+                else:
+                    mask = np.full(len(element), True, dtype=bool)
+                    mask[table_instance_key_column.values] = False
+                    masked_element = element.loc[mask, :] if mask.sum() != 0 else None
+                    element_dict[element_type][name] = masked_element
 
     return element_dict, None
 
