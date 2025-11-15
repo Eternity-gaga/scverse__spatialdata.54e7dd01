@@ -1226,19 +1226,6 @@ class SpatialData:
 
         parsed = _parse_formats(formats=format)
 
-        if element_type == "images":
-            write_image(image=element, group=element_type_group, name=element_name, format=parsed["raster"])
-        elif element_type == "labels":
-            write_labels(labels=element, group=root_group, name=element_name, format=parsed["raster"])
-        elif element_type == "points":
-            write_points(points=element, group=element_type_group, name=element_name, format=parsed["points"])
-        elif element_type == "shapes":
-            write_shapes(shapes=element, group=element_type_group, name=element_name, format=parsed["shapes"])
-        elif element_type == "tables":
-            write_table(table=element, group=element_type_group, name=element_name, format=parsed["tables"])
-        else:
-            raise ValueError(f"Unknown element type: {element_type}")
-
     def write_element(
         self,
         element_name: str | list[str],
