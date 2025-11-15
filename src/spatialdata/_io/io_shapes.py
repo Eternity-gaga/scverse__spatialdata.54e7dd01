@@ -82,11 +82,11 @@ def write_shapes(
         for i, o in enumerate(offsets):
             shapes_group.create_dataset(name=f"offset{i}", data=o)
         if shapes.index.dtype.kind == "U" or shapes.index.dtype.kind == "O":
+            shapes_group.create_dataset(name="Index", data=shapes.index.values)
+        else:
             shapes_group.create_dataset(
                 name="Index", data=shapes.index.values, dtype=object, object_codec=numcodecs.VLenUTF8()
             )
-        else:
-            shapes_group.create_dataset(name="Index", data=shapes.index.values)
         if geometry.name == "POINT":
             shapes_group.create_dataset(name=ShapesModel.RADIUS_KEY, data=shapes[ShapesModel.RADIUS_KEY].values)
 
