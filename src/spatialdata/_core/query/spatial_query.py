@@ -554,14 +554,11 @@ def _(
 
 @bounding_box_query.register(DataArray)
 @bounding_box_query.register(DataTree)
-def _(
-    image: DataArray | DataTree,
-    axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
-    max_coordinate: list[Number] | ArrayLike,
-    target_coordinate_system: str,
-    return_request_only: bool = False,
-) -> DataArray | DataTree | Mapping[str, slice] | list[DataArray] | list[DataTree] | None:
+def _(image: (DataArray | DataTree), axes: tuple[str, ...], min_coordinate:
+    (list[Number] | ArrayLike), max_coordinate: (list[Number] | ArrayLike),
+    target_coordinate_system: str, return_request_only: bool=False) ->(
+    DataArray | DataTree | Mapping[str, slice] | list[DataArray] | list[
+    DataTree] | None):
     """Implement bounding box query for Spatialdata supported DataArray.
 
     Notes
@@ -569,68 +566,63 @@ def _(
     See https://github.com/scverse/spatialdata/pull/151 for a detailed overview of the logic of this code,
     and for the cases the comments refer to.
     """
-    from spatialdata._core.query._utils import _create_slices_and_translation, _process_query_result
-
     min_coordinate = _parse_list_into_array(min_coordinate)
     max_coordinate = _parse_list_into_array(max_coordinate)
 
-    # for triggering validation
-    _ = BoundingBoxRequest(
-        target_coordinate_system=target_coordinate_system,
+    # Get the bounding box corners in intrinsic coordinates
+    (intrinsic_bounding_box_corners, intrinsic_axes) = _get_bounding_box_corners_in_intrinsic_coordinates(
+        element=image,
         axes=axes,
         min_coordinate=min_coordinate,
         max_coordinate=max_coordinate,
+        target_coordinate_system=target_coordinate_system,
     )
 
-    intrinsic_bounding_box_corners, axes = _get_bounding_box_corners_in_intrinsic_coordinates(
-        image, axes, min_coordinate, max_coordinate, target_coordinate_system
-    )
-    if TYPE_CHECKING:
-        assert isinstance(intrinsic_bounding_box_corners, DataArray)
-
-    min_values = intrinsic_bounding_box_corners.min(dim="corner")
-    max_values = intrinsic_bounding_box_corners.max(dim="corner")
-
-    min_values_np = min_values.data
-    max_values_np = max_values.data
-
-    if min_values_np.ndim == 1:
-        min_values_np = min_values_np[np.newaxis, :]
-        max_values_np = max_values_np[np.newaxis, :]
-
-    slices, translation_vectors = _create_slices_and_translation(min_values_np, max_values_np)
-
-    if min_values.ndim == 2:  # Multiple boxes
-        selection: list[dict[str, Any]] | dict[str, Any] = [
-            {
-                axis: slice(slices[box_idx, axis_idx, 0], slices[box_idx, axis_idx, 1])
-                for axis_idx, axis in enumerate(axes)
-            }
-            for box_idx in range(len(min_values_np))
-        ]
-        translation_vectors = translation_vectors.tolist()
-    else:  # Single box
-        selection = {axis: slice(slices[0, axis_idx, 0], slices[0, axis_idx, 1]) for axis_idx, axis in enumerate(axes)}
-        translation_vectors = translation_vectors[0].tolist()
+    # Calculate min and max coordinates in intrinsic space
+    min_coord_intrinsic = intrinsic_bounding_box_corners.min(dim="corner").data
+    max_coord_intrinsic = intrinsic_bounding_box_corners.max(dim="corner").data
 
     if return_request_only:
-        return selection
+        # Return the slice coordinates in intrinsic space
+        slice_dict = {}
+        for i, axis in enumerate(intrinsic_axes):
+            slice_dict[axis] = slice(min_coord_intrinsic[i], max_coord_intrinsic[i])
+        return slice_dict
 
-    # query the data
-    query_result: DataArray | DataTree | list[DataArray] | list[DataTree] | None = (
-        image.sel(selection) if isinstance(selection, dict) else [image.sel(sel) for sel in selection]
-    )
-
-    if isinstance(query_result, list):
-        processed_results = []
-        for result, translation_vector in zip(query_result, translation_vectors, strict=True):
-            processed_result = _process_query_result(result, translation_vector, axes)
-            if processed_result is not None:
-                processed_results.append(processed_result)
-        query_result = processed_results if processed_results else None
+    # Apply the bounding box to the image
+    if isinstance(image, DataTree):
+        # Handle DataTree case by recursively applying to each DataArray
+        results = []
+        for node in image.subtree:
+            if isinstance(node.data, DataArray):
+                result = bounding_box_query(
+                    node.data,
+                    axes=axes,
+                    min_coordinate=min_coordinate,
+                    max_coordinate=max_coordinate,
+                    target_coordinate_system=target_coordinate_system,
+                    return_request_only=False,
+                )
+                if result is not None:
+                    results.append(result)
+        return results if len(results) > 0 else None
     else:
-        query_result = _process_query_result(query_result, translation_vectors, axes)
-    return query_result
+        # Handle DataArray case
+        slices = []
+        for axis in image.dims:
+            if axis in intrinsic_axes:
+                idx = intrinsic_axes.index(axis)
+                start = min_coord_intrinsic[idx]
+                end = max_coord_intrinsic[idx]
+                slices.append(slice(start, end))
+            else:
+                slices.append(slice(None))
+        
+        try:
+            cropped = image[tuple(slices)]
+            return cropped if cropped.size > 0 else None
+        except IndexError:
+            return None
 
 
 @bounding_box_query.register(DaskDataFrame)
