@@ -517,7 +517,7 @@ def bounding_box_query(
 def _(
     sdata: SpatialData,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
     filter_table: bool = True,

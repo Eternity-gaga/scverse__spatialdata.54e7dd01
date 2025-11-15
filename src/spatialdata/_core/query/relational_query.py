@@ -319,10 +319,6 @@ def _right_exclusive_join_spatialelement_table(
             if name in regions:
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]
-                if element_type in ["points", "shapes"]:
-                    element_indices = element.index
-                else:
-                    element_indices = get_element_instances(element)
 
                 element_dict[element_type][name] = None
                 submask = ~table_instance_key_column.isin(element_indices)
