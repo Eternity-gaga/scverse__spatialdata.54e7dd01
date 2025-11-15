@@ -289,8 +289,6 @@ class ImageTilesDataset(Dataset):
     def _ensure_single_scale(data: DataArray | DataTree) -> DataArray:
         if isinstance(data, DataArray):
             return data
-        if isinstance(data, DataTree):
-            return next(iter(data["scale0"].ds.values()))
         raise ValueError(f"Expected a DataArray or DataTree, got {type(data)}.")
 
     @staticmethod
