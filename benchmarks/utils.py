@@ -130,14 +130,42 @@ def _structure_at_coordinates(
 
 
 def _get_slices_at(shape, point, radius):
-    slice_im = []
-    slice_ball = []
-    for i, p in enumerate(point):
-        slice_im.append(slice(max(0, p - radius), min(shape[i], p + radius + 1)))
-        ball_start = max(0, radius - p)
-        ball_stop = slice_im[-1].stop - slice_im[-1].start + ball_start
-        slice_ball.append(slice(ball_start, ball_stop))
-    return tuple(slice_im), tuple(slice_ball)
+    """Calculate slices for image and ball at given point with radius.
+    
+    Parameters
+    ----------
+    shape : tuple
+        Shape of the image array.
+    point : array-like
+        Center coordinates of the ball.
+    radius : int
+        Radius of the ball.
+        
+    Returns
+    -------
+    tuple
+        A tuple of (image_slice, ball_slice) where:
+        - image_slice is the slice for the image array
+        - ball_slice is the corresponding slice for the ball array
+    """
+    ndim = len(shape)
+    ball_size = 2 * radius + 1
+    image_slice = []
+    ball_slice = []
+    
+    for i in range(ndim):
+        # Calculate image bounds
+        im_start = max(0, point[i] - radius)
+        im_end = min(shape[i], point[i] + radius + 1)
+        
+        # Calculate corresponding ball bounds
+        ball_start = max(0, radius - (point[i] - im_start))
+        ball_end = ball_size - max(0, radius - (im_end - point[i] - 1))
+        
+        image_slice.append(slice(im_start, im_end))
+        ball_slice.append(slice(ball_start, ball_end))
+        
+    return tuple(image_slice), tuple(ball_slice)
 
 
 def _update_data_with_mask(data, struct, out=None):
