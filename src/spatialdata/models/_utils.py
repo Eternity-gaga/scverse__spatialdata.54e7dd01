@@ -407,7 +407,8 @@ def convert_region_column_to_categorical(table: AnnData) -> AnnData:
     return table
 
 
-def set_channel_names(element: DataArray | DataTree, channel_names: str | list[str]) -> DataArray | DataTree:
+def set_channel_names(element: (DataArray | DataTree), channel_names: (str |
+    list[str])) ->(DataArray | DataTree):
     """Set the channel names for a image `SpatialElement` in the `SpatialData` object.
 
     Parameters
@@ -421,22 +422,27 @@ def set_channel_names(element: DataArray | DataTree, channel_names: str | list[s
     -------
     The image `SpatialElement` or parsed `ImageModel` with the channel names set to the `c` dimension.
     """
-    from spatialdata.models import Image2DModel, Image3DModel, get_model
-
-    channel_names = channel_names if isinstance(channel_names, list) else [channel_names]
-    model = get_model(element)
-
-    # get_model cannot be used due to circular import so get_axes_names is used instead
-    if model in [Image2DModel, Image3DModel]:
-        channel_names = _check_match_length_channels_c_dim(element, channel_names, model.dims.dims)  # type: ignore[union-attr]
-        if isinstance(element, DataArray):
-            element = element.assign_coords(c=channel_names)
-        else:
-            element = element.msi.assign_coords({"c": channel_names})
+    if isinstance(channel_names, str):
+        channel_names = [channel_names]
+    
+    if isinstance(element, DataArray):
+        if 'c' not in element.dims:
+            raise ValueError("DataArray does not have a channel ('c') dimension")
+        _check_match_length_channels_c_dim(element, channel_names)
+        element.coords['c'] = channel_names
+        return element
+    elif isinstance(element, DataTree):
+        # For DataTree, we need to update all scales consistently
+        name = list({list(element[i].data_vars.keys())[0] for i in element})[0]
+        for scale in element:
+            da = element[scale][name]
+            if 'c' not in da.dims:
+                raise ValueError(f"DataArray at scale {scale} does not have a channel ('c') dimension")
+            _check_match_length_channels_c_dim(da, channel_names)
+            da.coords['c'] = channel_names
+        return element
     else:
-        raise TypeError("Element model does not support setting channel names, no `c` dimension found.")
-
-    return element
+        raise TypeError(f"Unsupported element type: {type(element)}")
 
 
 def _get_uint_dtype(value: int) -> str:
