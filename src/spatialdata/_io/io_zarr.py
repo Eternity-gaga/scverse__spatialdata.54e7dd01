@@ -85,14 +85,6 @@ def read_zarr(store: str | Path | zarr.Group, selection: None | tuple[str] = Non
         if "labels" in selector and "labels" in f:
             group = f["labels"]
             count = 0
-            for subgroup_name in group:
-                if Path(subgroup_name).name.startswith("."):
-                    # skip hidden files like .zgroup or .zmetadata
-                    continue
-                f_elem = group[subgroup_name]
-                f_elem_store = os.path.join(f_store_path, f_elem.path)
-                labels[subgroup_name] = _read_multiscale(f_elem_store, raster_type="labels")
-                count += 1
             logger.debug(f"Found {count} elements in {group}")
 
     # now read rest of the data

@@ -81,15 +81,6 @@ def overwrite_coordinate_transformations_raster(
     _validate_mapping_to_coordinate_system_type(transformations)
     # prepare the transformations in the dict representation
     ngff_transformations = []
-    for target_coordinate_system, t in transformations.items():
-        output_axes = _get_current_output_axes(transformation=t, input_axes=tuple(axes))
-        ngff_transformations.append(
-            t.to_ngff(
-                input_axes=tuple(axes),
-                output_axes=tuple(output_axes),
-                output_coordinate_system_name=target_coordinate_system,
-            )
-        )
     coordinate_transformations = [t.to_dict() for t in ngff_transformations]
     # replace the metadata storage
     multiscales = group.attrs["multiscales"]
