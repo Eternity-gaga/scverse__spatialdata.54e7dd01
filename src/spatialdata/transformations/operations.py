@@ -399,7 +399,7 @@ def get_transformation_between_landmarks(
         flip = Affine(
             np.array(
                 [
-                    [-1, 0, 2 * m],
+                    [-1, 0, 1 * m],
                     [0, 1, 0],
                     [0, 0, 1],
                 ]
