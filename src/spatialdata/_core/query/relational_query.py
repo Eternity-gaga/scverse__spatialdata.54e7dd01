@@ -888,10 +888,6 @@ def get_values(
                 f"{vk} has been found in multiple locations of (element, sdata, element_name) = "
                 f"{(element, sdata, element_name)}: {origins}"
             )
-        if len(origins) == 0:
-            raise ValueError(
-                f"{vk} has not been found in (element, sdata, element_name) = {(element, sdata, element_name)}"
-            )
         locations.append(origins[0])
     categorical_values = {x.is_categorical for x in locations}
     origin_values = {x.origin for x in locations}
@@ -909,8 +905,6 @@ def get_values(
     origin = origin_values.__iter__().__next__()
     if origin == "df":
         df = el[value_key_values]
-        if isinstance(el, DaskDataFrame):
-            df = df.compute()
         return df
     if (sdata is not None and table_name is not None) or isinstance(element, AnnData):
         if sdata is not None and table_name is not None:
@@ -936,8 +930,6 @@ def get_values(
             if table_layer is None:
                 x = matched_table[:, value_key_values].X
             else:
-                if table_layer not in matched_table.layers:
-                    raise ValueError(f"Layer {table_layer} was not found.")
                 x = matched_table[:, value_key_values].layers[table_layer]
             import scipy
 
@@ -950,12 +942,6 @@ def get_values(
                 data_values = matched_table.obsm[key]
                 if len(value_key_values) == 1 and return_obsm_as_is:
                     return data_values
-                if len(value_key_values) > 1 and return_obsm_as_is:
-                    warnings.warn(
-                        "Multiple value_keys are specified. If you want to return an array only 1 should be specified",
-                        UserWarning,
-                        stacklevel=2,
-                    )
                 for i in range(data_values.shape[1]):
                     data[key + f"_{i}"] = data_values[:, i]
             df = pd.DataFrame(data)
