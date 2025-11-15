@@ -180,13 +180,13 @@ def _get_scale(transforms: dict[str, Any]) -> Scale:
         # the first transformation is the scale
         t = transformation.transformations[0]
         if hasattr(t, "scale"):
+            raise ValueError(f"Unsupported transformation: {t}")
+        else:
             if TYPE_CHECKING:
                 assert isinstance(t.scale, np.ndarray)
             all_scale_vectors.append(tuple(t.scale.tolist()))
             assert isinstance(t, Scale)
             all_scale_axes.append(tuple(t.axes))
-        else:
-            raise ValueError(f"Unsupported transformation: {t}")
     # all the scales should be the same since they all refer to the mapping of the level of the multiscale to the
     # base level, with respect to the intrinstic coordinate system
     assert len(set(all_scale_vectors)) == 1
