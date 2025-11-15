@@ -67,7 +67,8 @@ class NgffBaseTransformation(ABC):
         else:
             return f"{self._repr_transformation_signature(indent)}\n{self._repr_transformation_description(indent + 1)}"
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
+        """Return a string representation of the transformation."""
         return self._repr_indent(0)
 
     @classmethod
