@@ -54,15 +54,29 @@ def has_type_spatial_element(e: Any) -> bool:
 
 
 # added this code as part of a refactoring to catch errors earlier
-def _validate_mapping_to_coordinate_system_type(transformations: MappingToCoordinateSystem_t | None) -> None:
-    if not (
-        transformations is None
-        or isinstance(transformations, dict)
-        and all(isinstance(k, str) and isinstance(v, BaseTransformation) for k, v in transformations.items())
-    ):
-        raise TypeError(
-            f"Transform must be of type {MappingToCoordinateSystem_t} or None, but is of type {type(transformations)}."
-        )
+def _validate_mapping_to_coordinate_system_type(transformations: (
+    MappingToCoordinateSystem_t | None)) ->None:
+    """Validate that the transformations parameter is either None or a dictionary mapping strings to BaseTransformation objects.
+    
+    Parameters
+    ----------
+    transformations
+        The transformations to validate, should be either None or a dict[str, BaseTransformation]
+        
+    Raises
+    ------
+    TypeError
+        If transformations is not None or not a dict[str, BaseTransformation]
+    """
+    if transformations is None:
+        return
+    if not isinstance(transformations, dict):
+        raise TypeError(f"transformations must be a dict or None, got {type(transformations)}")
+    for k, v in transformations.items():
+        if not isinstance(k, str):
+            raise TypeError(f"All keys in transformations must be strings, got {type(k)}")
+        if not isinstance(v, BaseTransformation):
+            raise TypeError(f"All values in transformations must be BaseTransformation instances, got {type(v)}")
 
 
 def validate_axis_name(axis: ValidAxis_t) -> None:
