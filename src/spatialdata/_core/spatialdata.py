@@ -1968,32 +1968,6 @@ class SpatialData:
         descr += "\nwith coordinate systems:\n"
         coordinate_systems = self.coordinate_systems.copy()
         coordinate_systems.sort(key=_natural_keys)
-        for i, cs in enumerate(coordinate_systems):
-            descr += f"    ▸ {cs!r}"
-            gen = self._gen_elements()
-            elements_in_cs: dict[str, list[str]] = {}
-            for k, name, obj in gen:
-                if not isinstance(obj, AnnData):
-                    transformations = get_transformation(obj, get_all=True)
-                    assert isinstance(transformations, dict)
-                    target_css = transformations.keys()
-                    if cs in target_css:
-                        if k not in elements_in_cs:
-                            elements_in_cs[k] = []
-                        elements_in_cs[k].append(name)
-            for element_names in elements_in_cs.values():
-                element_names.sort(key=_natural_keys)
-            if len(elements_in_cs) > 0:
-                elements = ", ".join(
-                    [
-                        f"{element_name} ({element_type.capitalize()})"
-                        for element_type, element_names in elements_in_cs.items()
-                        for element_name in element_names
-                    ]
-                )
-                descr += f", with elements:\n        {elements}"
-            if i < len(coordinate_systems) - 1:
-                descr += "\n"
 
         from spatialdata._io._utils import get_dask_backing_files
 
@@ -2005,10 +1979,6 @@ class SpatialData:
             assert self.path is not None
             descr += "\nwith the following Dask-backed elements not being self-contained:"
             description = self.elements_are_self_contained()
-            for _, element_name, element in self.gen_elements():
-                if not description[element_name]:
-                    backing_files = ", ".join(get_dask_backing_files(element))
-                    descr += f"\n    ▸ {element_name}: {backing_files}"
 
         if self.path is not None:
             elements_only_in_sdata, elements_only_in_zarr = self._symmetric_difference_with_zarr_store()
