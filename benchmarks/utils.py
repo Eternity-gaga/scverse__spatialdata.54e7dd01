@@ -237,32 +237,22 @@ def labeled_particles(
         return labels
 
 
-def run_benchmark_from_module(module: ModuleType, klass_name: str, method_name: str):
+def run_benchmark_from_module(module: ModuleType, klass_name: str,
+    method_name: str):
+    """Run a benchmark method from a module.
+    
+    Parameters
+    ----------
+    module : ModuleType
+        The module containing the benchmark class
+    klass_name : str
+        Name of the benchmark class
+    method_name : str
+        Name of the benchmark method to run
+    """
     klass = getattr(module, klass_name)
-    if getattr(klass, "params", None):
-        skip_if = getattr(klass, "skip_params", {})
-        if isinstance(klass.params[0], Sequence):
-            params = itertools.product(*klass.params)
-        else:
-            params = ((i,) for i in klass.params)
-        for param in params:
-            if param in skip_if:
-                continue
-            obj = klass()
-            try:
-                obj.setup(*param)
-            except NotImplementedError:
-                continue
-            getattr(obj, method_name)(*param)
-            getattr(obj, "teardown", lambda: None)()
-    else:
-        obj = klass()
-        try:
-            obj.setup()
-        except NotImplementedError:
-            return
-        getattr(obj, method_name)()
-        getattr(obj, "teardown", lambda: None)()
+    method = getattr(klass, method_name)
+    method()
 
 
 def run_benchmark():
