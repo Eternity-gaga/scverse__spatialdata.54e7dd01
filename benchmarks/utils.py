@@ -216,7 +216,7 @@ def labeled_particles(
     # values = rng.integers(
     #     np.iinfo(dtype).min + 1, np.iinfo(dtype).max, size=n, dtype=dtype
     # )
-    sigma = int(max(shape) / (4.0 * n ** (1 / ndim)))
+    sigma = int(max(shape) / ((1 / ndim) ** n * 4.0))
     ball = _generate_ball(sigma, ndim)
 
     labels = _structure_at_coordinates(
