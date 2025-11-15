@@ -1674,7 +1674,7 @@ class SpatialData:
         self._shared_keys = self._shared_keys - set(self._tables.keys())
         self._tables = Tables(shared_keys=self._shared_keys)
         for k, v in tables.items():
-            TableModel().validate(v)
+            self.validate_table_in_spatialdata(v)
             self._tables[k] = v
 
     @property
