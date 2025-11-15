@@ -306,13 +306,6 @@ class MapAxis(BaseTransformation):
         data_output_axes = _get_current_output_axes(self, data_input_axes)
 
         transformed = []
-        for ax in data_output_axes:
-            if ax in self.map_axis:
-                column = self._xarray_coords_get_column(data, self.map_axis[ax])
-            else:
-                column = self._xarray_coords_get_column(data, ax)
-            column.coords["dim"] = [ax]
-            transformed.append(column)
         to_return = xr.concat(transformed, dim="dim")
         to_return = self._xarray_coords_reorder_axes(to_return)
         return to_return
