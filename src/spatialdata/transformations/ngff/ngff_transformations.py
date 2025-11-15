@@ -671,6 +671,13 @@ class NgffScale(NgffBaseTransformation):
         return points * self.scale
 
     def to_affine(self) -> NgffAffine:
+        """Convert the scale transformation to an affine matrix representation.
+    
+        Returns
+        -------
+        NgffAffine
+            The affine transformation equivalent to this scale transformation.
+        """
         input_axes, _ = self._get_and_validate_axes()
         matrix = np.eye(len(input_axes) + 1)
         matrix[:-1, :-1] = np.diag(self.scale)
