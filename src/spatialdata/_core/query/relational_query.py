@@ -72,8 +72,6 @@ def _filter_table_by_element_names(table: AnnData | None, element_names: str | l
     -------
     The filtered table, or None if the input table was None
     """
-    if table is None or not table.uns.get(TableModel.ATTRS_KEY):
-        return None
     table_mapping_metadata = table.uns[TableModel.ATTRS_KEY]
     region_key = table_mapping_metadata[TableModel.REGION_KEY_KEY]
     table.obs = pd.DataFrame(table.obs)
