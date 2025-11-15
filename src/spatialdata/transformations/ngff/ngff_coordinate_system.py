@@ -138,7 +138,8 @@ class NgffCoordinateSystem:
         """Checks if two coordinate systems are the same based on the axes (ignoring the coordinate systems names)."""
         return self._axes == other._axes
 
-    def subset(self, axes_names: list[str], new_name: str | None = None) -> NgffCoordinateSystem:
+    def subset(self, axes_names: list[str], new_name: (str | None)=None
+        ) ->NgffCoordinateSystem:
         """
         Return a new coordinate system subsetting the axes.
 
@@ -154,10 +155,18 @@ class NgffCoordinateSystem:
         -------
         a new CoordinateSystem with the subset axes
         """
-        axes = [copy.deepcopy(axis) for axis in self._axes if axis.name in axes_names]
-        if new_name is None:
-            new_name = self.name + "_subset " + str(axes_names)
-        return NgffCoordinateSystem(name=new_name, axes=axes)
+        # Check all requested axes exist
+        for name in axes_names:
+            if not self.has_axis(name):
+                raise ValueError(f"Axis {name} not found in coordinate system")
+    
+        # Filter axes to only include those in axes_names, maintaining original order
+        subset_axes = [axis for axis in self._axes if axis.name in axes_names]
+    
+        # Use original name if new_name is None
+        name = new_name if new_name is not None else self.name
+    
+        return NgffCoordinateSystem(name=name, axes=subset_axes)
 
     @property
     def axes_names(self) -> tuple[str, ...]:

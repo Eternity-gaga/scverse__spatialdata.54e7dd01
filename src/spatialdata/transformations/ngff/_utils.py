@@ -50,7 +50,6 @@ def get_default_coordinate_system(dims: tuple[str, ...]) -> NgffCoordinateSystem
         Names should be in ['x', 'y', 'z', 'c'].
 
     """
-    axes = []
     for c in dims:
         if c == X:
             axes.append(copy.deepcopy(x_axis))
