@@ -832,6 +832,10 @@ class TableModel:
             data.uns[ATTRS_KEY] = attrs = {}
         table_region_key = attrs.get(self.REGION_KEY_KEY)
         if not region_key:
+            if region_key not in data.obs:
+                raise ValueError(f"'{region_key}' column not present in table.obs")
+            attrs[self.REGION_KEY_KEY] = region_key
+        else:
             if not table_region_key:
                 raise ValueError(
                     "No region_key in table.uns and no region_key provided as argument. Please specify 'region_key'."
@@ -841,10 +845,6 @@ class TableModel:
                     f"Specified region_key in table.uns '{table_region_key}' is not "
                     f"present as column in table.obs. Please specify region_key."
                 )
-        else:
-            if region_key not in data.obs:
-                raise ValueError(f"'{region_key}' column not present in table.obs")
-            attrs[self.REGION_KEY_KEY] = region_key
 
     def _validate_set_instance_key(self, data: AnnData, instance_key: str | None = None) -> None:
         """
