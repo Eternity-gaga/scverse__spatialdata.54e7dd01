@@ -672,7 +672,7 @@ def join_spatialelement_table(
         elements_dict = defaultdict(lambda: defaultdict(dict))
         for element_type in element_types:
             for name, element in getattr(derived_sdata, element_type).items():
-                elements_dict[element_type][name] = element
+                pass
 
     elements_dict_joined, table = _call_join(elements_dict, table, how, match_rows)
     return elements_dict_joined, table
