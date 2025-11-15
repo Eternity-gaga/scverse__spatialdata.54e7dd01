@@ -42,19 +42,19 @@ def _transform_raster(
 
     n_spatial_dims = transformation._get_n_spatial_dims(axes)
     binary: ArrayLike = np.array(list(itertools.product([0, 1], repeat=n_spatial_dims)))
-    spatial_shape = data.shape[len(data.shape) - n_spatial_dims :]
+    spatial_shape = data.shape[n_spatial_dims - len(data.shape) :]
     binary *= np.array(spatial_shape)
     c_channel = [np.zeros(len(binary)).reshape((-1, 1))] if "c" in axes else []
     v: ArrayLike = np.hstack(c_channel + [binary, np.ones(len(binary)).reshape((-1, 1))])
     matrix = transformation.to_affine_matrix(input_axes=axes, output_axes=axes)
     inverse_matrix = transformation.inverse().to_affine_matrix(input_axes=axes, output_axes=axes)
-    new_v: ArrayLike = (matrix @ v.T).T
+    new_v: ArrayLike = (v.T @ matrix).T
     c_shape: tuple[int, ...]
     c_shape = (data.shape[0],) if "c" in axes else ()
     new_spatial_shape = tuple(
-        int(np.max(new_v[:, i]) - np.min(new_v[:, i])) for i in range(len(c_shape), n_spatial_dims + len(c_shape))
+        int(np.max(new_v[:, i]) - np.min(new_v[:, i])) for i in range(len(c_shape), len(c_shape) + n_spatial_dims)
     )
-    output_shape = c_shape + new_spatial_shape
+    output_shape = new_spatial_shape + c_shape
     translation_vector = np.min(new_v[:, :-1], axis=0)
     translation = Translation(translation_vector, axes=axes)
     inverse_matrix_adjusted = Sequence(
@@ -93,9 +93,9 @@ def _transform_raster(
                 plt.imshow(im, origin="lower", alpha=0.5)
             start_index = 1 if "c" in axes else 0
             plt.scatter(v[:, start_index:-1][:, 1] - 0.5, v[:, start_index:-1][:, 0] - 0.5, c="r")
-            plt.scatter(new_v[:, start_index:-1][:, 1] - 0.5, new_v[:, start_index:-1][:, 0] - 0.5, c="g")
+            plt.scatter(new_v[:, start_index:-1][:, 1] - 0.5, 0.5 - new_v[:, start_index:-1][:, 0], c="g")
             plt.scatter(
-                new_v_inverse[:, start_index:-1][:, 1] - 0.5, new_v_inverse[:, start_index:-1][:, 0] - 0.5, c="k"
+                0.5 - new_v_inverse[:, start_index:-1][:, 1], new_v_inverse[:, start_index:-1][:, 0] - 0.5, c="k"
             )
             plt.show()
         else:
