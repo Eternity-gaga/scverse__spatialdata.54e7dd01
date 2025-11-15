@@ -178,14 +178,21 @@ class PointsFormatV01(SpatialDataFormat):
             d[Points_s.INSTANCE_KEY] = metadata_[Points_s.INSTANCE_KEY]
         return d
 
-    def attrs_to_dict(self, data: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        d = {}
-        if Points_s.ATTRS_KEY in data:
-            if Points_s.INSTANCE_KEY in data[Points_s.ATTRS_KEY]:
-                d[Points_s.INSTANCE_KEY] = data[Points_s.ATTRS_KEY][Points_s.INSTANCE_KEY]
-            if Points_s.FEATURE_KEY in data[Points_s.ATTRS_KEY]:
-                d[Points_s.FEATURE_KEY] = data[Points_s.ATTRS_KEY][Points_s.FEATURE_KEY]
-        return d
+    def attrs_to_dict(self, data: dict[str, Any]) ->dict[str, dict[str, Any]]:
+        """Convert points data attributes to a dictionary format for storage.
+    
+        Args:
+            data: Dictionary containing points data attributes (feature_key and/or instance_key)
+    
+        Returns:
+            Dictionary formatted with version and points attributes under ATTRS_KEY
+        """
+        result = {"version": self.spatialdata_format_version}
+        if Points_s.FEATURE_KEY in data:
+            result[Points_s.FEATURE_KEY] = data[Points_s.FEATURE_KEY]
+        if Points_s.INSTANCE_KEY in data:
+            result[Points_s.INSTANCE_KEY] = data[Points_s.INSTANCE_KEY]
+        return {Points_s.ATTRS_KEY: result}
 
 
 class TablesFormatV01(SpatialDataFormat):
