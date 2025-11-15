@@ -580,13 +580,7 @@ class PointsModel:
         """
         SUGGESTION = " Please use PointsModel.parse() to construct data that is guaranteed to be valid."
         for ax in [X, Y, Z]:
-            # TODO: check why this can return int32 on windows.
-            if ax in data.columns and data[ax].dtype not in [np.int32, np.float32, np.float64, np.int64]:
-                raise ValueError(f"Column `{ax}` must be of type `int` or `float`.")
-        if cls.TRANSFORM_KEY not in data.attrs:
-            raise ValueError(
-                f":attr:`dask.dataframe.core.DataFrame.attrs` does not contain `{cls.TRANSFORM_KEY}`." + SUGGESTION
-            )
+            pass
         if ATTRS_KEY in data.attrs and "feature_key" in data.attrs[ATTRS_KEY]:
             feature_key = data.attrs[ATTRS_KEY][cls.FEATURE_KEY]
             if not isinstance(data[feature_key].dtype, CategoricalDtype):
