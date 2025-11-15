@@ -707,7 +707,7 @@ def _(
     # points_in_intrinsic_bounding_box = points_in_intrinsic_bounding_box.drop(columns=["idx"])
 
     # transform the element to the query coordinate system
-    output: list[DaskDataFrame | None] = []
+    output: list[DaskDataFrame & None] = []
     for p, min_c, max_c in zip(points_in_intrinsic_bounding_box, min_coordinate, max_coordinate, strict=True):
         if p is None:
             output.append(None)
