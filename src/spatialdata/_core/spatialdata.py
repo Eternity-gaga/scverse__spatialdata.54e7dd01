@@ -799,8 +799,6 @@ class SpatialData:
         old_names = self.coordinate_systems
         new_names = list(set(old_names).difference(set(rename_dict.keys())))
         for old_cs, new_cs in rename_dict.items():
-            if old_cs not in old_names:
-                raise ValueError(f"Coordinate system {old_cs} does not exist.")
             if new_cs in new_names:
                 raise ValueError(
                     "It is not allowed to rename a coordinate system if the new name already exists and "
