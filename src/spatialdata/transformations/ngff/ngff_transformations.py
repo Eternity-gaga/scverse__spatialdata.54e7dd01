@@ -759,6 +759,135 @@ class NgffRotation(NgffBaseTransformation):
 class NgffSequence(NgffBaseTransformation):
     """The Sequence transformation from the NGFF specification."""
 
+    @staticmethod
+    def _inferring_cs_pre_action(
+        t: NgffBaseTransformation, latest_output_cs: NgffCoordinateSystem
+    ) -> tuple[NgffCoordinateSystem, Optional[NgffCoordinateSystem], Optional[NgffCoordinateSystem]]:
+        """See _inferring_cs_infer_output_coordinate_system()"""
+        input_cs = t.input_coordinate_system
+        if input_cs is None:
+            t.input_coordinate_system = latest_output_cs
+        else:
+            assert isinstance(input_cs, NgffCoordinateSystem)
+            assert input_cs == latest_output_cs
+        output_cs = t.output_coordinate_system
+        expected_output_cs = NgffSequence._inferring_cs_infer_output_coordinate_system(t)
+        if output_cs is None:
+            if expected_output_cs is None:
+                raise ValueError(
+                    f"Cannot infer output coordinate system for {t}, this could happen for instance if "
+                    f"passing an NgffAffine transformation as a component of a NgffSequence transformation "
+                    f"without specifying the input and output coordinate system for the NgffAffine "
+                    f"transformation."
+                )
+            t.output_coordinate_system = expected_output_cs
+        else:
+            assert isinstance(output_cs, NgffCoordinateSystem)
+            # if it is not possible to infer the output, like for NgffAffine, we skip this check
+            if expected_output_cs is not None:
+                assert t.output_coordinate_system == expected_output_cs
+        new_latest_output_cs = t.output_coordinate_system
+        assert isinstance(new_latest_output_cs, NgffCoordinateSystem)
+        return new_latest_output_cs, input_cs, output_cs
+
+    @classmethod
+    def _from_dict(cls, d: Transformation_t) -> Self:
+        return cls([NgffBaseTransformation.from_dict(t) for t in d["transformations"]])
+
+    def to_dict(self) -> Transformation_t:
+        d = {
+            "type": "sequence",
+            "transformations": [t.to_dict() for t in self.transformations],
+        }
+        self._update_dict_with_input_output_cs(d)
+        return d
+
+    @staticmethod
+    def _inferring_cs_post_action(
+        t: NgffBaseTransformation,
+        input_cs: Optional[NgffCoordinateSystem],
+        output_cs: Optional[NgffCoordinateSystem],
+    ) -> None:
+        """See _inferring_cs_infer_output_coordinate_system()"""
+        # if the transformation t was passed without input or output coordinate systems (and so we had to infer
+        # them), we now restore the original state of the transformation
+        if input_cs is None:
+            t.input_coordinate_system = None
+        if output_cs is None:
+            t.output_coordinate_system = None
+
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        s = ""
+        for t in self.transformations:
+            s += f"{t._repr_indent(indent=indent)}\n"
+        s = s[:-1]
+        return s
+
+    @staticmethod
+    def _inferring_cs_infer_output_coordinate_system(
+        t: NgffBaseTransformation,
+    ) -> Optional[NgffCoordinateSystem]:
+        """
+        One of a series of helper functions to infer the input and output axes of the transformations composing a Sequence NGFF transformation.
+
+        The NGFF specification don't require all the input and output coordinate systems of a sequence transformation to be specified.
+        To make the handling of Sequence transformations easier, this function populate such values. When not needed anymore (e.g. right after
+        applying the transformation) these set of functions remove the added coordinate systems, thus leaving the initial object invariate.
+        """
+        assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
+        if isinstance(t, NgffAffine):
+            return None
+        elif isinstance(t, NgffTranslation | NgffScale | NgffRotation | NgffIdentity):
+            return t.input_coordinate_system
+        elif isinstance(t, NgffMapAxis):
+            return None
+        elif isinstance(t, NgffSequence):
+            latest_output_cs = t.input_coordinate_system
+            for tt in t.transformations:
+                (
+                    latest_output_cs,
+                    input_cs,
+                    output_cs,
+                ) = NgffSequence._inferring_cs_pre_action(tt, latest_output_cs)
+                NgffSequence._inferring_cs_post_action(tt, input_cs, output_cs)
+            return latest_output_cs
+        else:
+            return None
+
+    def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        input_axes, output_axes = self._get_axes_from_coordinate_systems()
+        return input_axes, output_axes
+
+    def to_affine(self) -> NgffAffine:
+        # the same comment on the coordinate systems of the various transformations, made on the transform_points()
+        # method, applies also here
+        input_axes, output_axes = self._get_and_validate_axes()
+        composed = np.eye(len(input_axes) + 1)
+        assert type(self.input_coordinate_system) is NgffCoordinateSystem
+        latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
+        for t in self.transformations:
+            latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
+            a = t.to_affine()
+            composed = a.affine @ composed  # type: ignore[assignment]
+            NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
+        if output_axes != latest_output_cs.axes_names:
+            raise ValueError(
+                "Inferred output axes of the sequence of transformations do not match the expected output "
+                "coordinate system."
+            )
+        return NgffAffine(
+            composed,
+            input_coordinate_system=self.input_coordinate_system,
+            output_coordinate_system=self.output_coordinate_system,
+        )
+
+    def inverse(self) -> NgffBaseTransformation:
+        return NgffSequence(
+            [t.inverse() for t in reversed(self.transformations)],
+            input_coordinate_system=self.output_coordinate_system,
+            output_coordinate_system=self.input_coordinate_system,
+        )
+
     def __init__(
         self,
         transformations: list[NgffBaseTransformation],
@@ -801,112 +930,6 @@ class NgffSequence(NgffBaseTransformation):
             else:
                 self.output_coordinate_system = cs
 
-    @classmethod
-    def _from_dict(cls, d: Transformation_t) -> Self:
-        return cls([NgffBaseTransformation.from_dict(t) for t in d["transformations"]])
-
-    def to_dict(self) -> Transformation_t:
-        d = {
-            "type": "sequence",
-            "transformations": [t.to_dict() for t in self.transformations],
-        }
-        self._update_dict_with_input_output_cs(d)
-        return d
-
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        s = ""
-        for t in self.transformations:
-            s += f"{t._repr_indent(indent=indent)}\n"
-        s = s[:-1]
-        return s
-
-    def inverse(self) -> NgffBaseTransformation:
-        return NgffSequence(
-            [t.inverse() for t in reversed(self.transformations)],
-            input_coordinate_system=self.output_coordinate_system,
-            output_coordinate_system=self.input_coordinate_system,
-        )
-
-    def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
-        input_axes, output_axes = self._get_axes_from_coordinate_systems()
-        return input_axes, output_axes
-
-    @staticmethod
-    def _inferring_cs_infer_output_coordinate_system(
-        t: NgffBaseTransformation,
-    ) -> Optional[NgffCoordinateSystem]:
-        """
-        One of a series of helper functions to infer the input and output axes of the transformations composing a Sequence NGFF transformation.
-
-        The NGFF specification don't require all the input and output coordinate systems of a sequence transformation to be specified.
-        To make the handling of Sequence transformations easier, this function populate such values. When not needed anymore (e.g. right after
-        applying the transformation) these set of functions remove the added coordinate systems, thus leaving the initial object invariate.
-        """
-        assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
-        if isinstance(t, NgffAffine):
-            return None
-        elif isinstance(t, NgffTranslation | NgffScale | NgffRotation | NgffIdentity):
-            return t.input_coordinate_system
-        elif isinstance(t, NgffMapAxis):
-            return None
-        elif isinstance(t, NgffSequence):
-            latest_output_cs = t.input_coordinate_system
-            for tt in t.transformations:
-                (
-                    latest_output_cs,
-                    input_cs,
-                    output_cs,
-                ) = NgffSequence._inferring_cs_pre_action(tt, latest_output_cs)
-                NgffSequence._inferring_cs_post_action(tt, input_cs, output_cs)
-            return latest_output_cs
-        else:
-            return None
-
-    @staticmethod
-    def _inferring_cs_pre_action(
-        t: NgffBaseTransformation, latest_output_cs: NgffCoordinateSystem
-    ) -> tuple[NgffCoordinateSystem, Optional[NgffCoordinateSystem], Optional[NgffCoordinateSystem]]:
-        """See _inferring_cs_infer_output_coordinate_system()"""
-        input_cs = t.input_coordinate_system
-        if input_cs is None:
-            t.input_coordinate_system = latest_output_cs
-        else:
-            assert isinstance(input_cs, NgffCoordinateSystem)
-            assert input_cs == latest_output_cs
-        output_cs = t.output_coordinate_system
-        expected_output_cs = NgffSequence._inferring_cs_infer_output_coordinate_system(t)
-        if output_cs is None:
-            if expected_output_cs is None:
-                raise ValueError(
-                    f"Cannot infer output coordinate system for {t}, this could happen for instance if "
-                    f"passing an NgffAffine transformation as a component of a NgffSequence transformation "
-                    f"without specifying the input and output coordinate system for the NgffAffine "
-                    f"transformation."
-                )
-            t.output_coordinate_system = expected_output_cs
-        else:
-            assert isinstance(output_cs, NgffCoordinateSystem)
-            # if it is not possible to infer the output, like for NgffAffine, we skip this check
-            if expected_output_cs is not None:
-                assert t.output_coordinate_system == expected_output_cs
-        new_latest_output_cs = t.output_coordinate_system
-        assert isinstance(new_latest_output_cs, NgffCoordinateSystem)
-        return new_latest_output_cs, input_cs, output_cs
-
-    @staticmethod
-    def _inferring_cs_post_action(
-        t: NgffBaseTransformation,
-        input_cs: Optional[NgffCoordinateSystem],
-        output_cs: Optional[NgffCoordinateSystem],
-    ) -> None:
-        """See _inferring_cs_infer_output_coordinate_system()"""
-        # if the transformation t was passed without input or output coordinate systems (and so we had to infer
-        # them), we now restore the original state of the transformation
-        if input_cs is None:
-            t.input_coordinate_system = None
-        if output_cs is None:
-            t.output_coordinate_system = None
-
     def transform_points(self, points: ArrayLike) -> ArrayLike:
         # the specs allow to compose transformations without specifying the input and output coordinate systems of
         # every transformation. Since in order to apply a transformation we need to know the input and output coordinate
@@ -930,29 +953,6 @@ class NgffSequence(NgffBaseTransformation):
                 "coordinate system."
             )
         return points
-
-    def to_affine(self) -> NgffAffine:
-        # the same comment on the coordinate systems of the various transformations, made on the transform_points()
-        # method, applies also here
-        input_axes, output_axes = self._get_and_validate_axes()
-        composed = np.eye(len(input_axes) + 1)
-        assert type(self.input_coordinate_system) is NgffCoordinateSystem
-        latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
-        for t in self.transformations:
-            latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
-            a = t.to_affine()
-            composed = a.affine @ composed  # type: ignore[assignment]
-            NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
-        if output_axes != latest_output_cs.axes_names:
-            raise ValueError(
-                "Inferred output axes of the sequence of transformations do not match the expected output "
-                "coordinate system."
-            )
-        return NgffAffine(
-            composed,
-            input_coordinate_system=self.input_coordinate_system,
-            output_coordinate_system=self.output_coordinate_system,
-        )
 
 
 # class Displacements(NgffBaseTransformation):
