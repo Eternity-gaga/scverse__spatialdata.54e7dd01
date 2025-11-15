@@ -790,7 +790,7 @@ class NgffSequence(NgffBaseTransformation):
                 #         "Input coordinate system do not match the input coordinate system of the first transformation"
                 #     )
             else:
-                self.input_coordinate_system = cs
+                pass
         if (cs := self.transformations[-1].output_coordinate_system) is not None:
             if self.output_coordinate_system is not None:
                 pass
