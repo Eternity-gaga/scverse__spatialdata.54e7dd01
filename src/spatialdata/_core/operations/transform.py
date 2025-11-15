@@ -104,14 +104,11 @@ def _transform_raster(
     return transformed_dask, translation
 
 
-def _set_transformation_for_transformed_elements(
-    element: SpatialElement,
-    old_transformations: dict[str, BaseTransformation],
-    transformation: BaseTransformation,
-    raster_translation: Translation | None,
-    maintain_positioning: bool,
-    to_coordinate_system: str | None = None,
-) -> None:
+def _set_transformation_for_transformed_elements(element: SpatialElement,
+    old_transformations: dict[str, BaseTransformation], transformation:
+    BaseTransformation, raster_translation: (Translation | None),
+    maintain_positioning: bool, to_coordinate_system: (str | None)=None
+    ) ->None:
     """Transformed elements don't have transformations to the new coordinate system, so we need to set them.
 
      By default, we add a identity transformation to the new coordinate system of the transformed element (if
@@ -147,48 +144,31 @@ def _set_transformation_for_transformed_elements(
     to_coordinate_system
         The coordinate system to which the data is to be transformed. This value must be None if maintain_positioning
         is True.
-    """  # noqa: D401
-    from spatialdata.transformations import (
-        BaseTransformation,
-        get_transformation,
-        remove_transformation,
-        set_transformation,
-    )
+    """
+    from spatialdata.transformations import set_transformation
     from spatialdata.transformations.transformations import Identity, Sequence
 
     if maintain_positioning:
-        assert to_coordinate_system is None
-
-    to_prepend: BaseTransformation | None
-    if isinstance(element, DataArray | DataTree):
-        if maintain_positioning:
-            assert raster_translation is not None
-            to_prepend = Sequence([raster_translation, transformation.inverse()])
+        # When maintaining positioning, we prepend the inverse transformation to all existing transformations
+        inverse_transformation = transformation.inverse()
+        for coord_sys, old_trans in old_transformations.items():
+            if raster_translation is not None:
+                # For raster data, prepend the raster translation first
+                new_trans = Sequence([raster_translation, inverse_transformation, old_trans])
+            else:
+                new_trans = Sequence([inverse_transformation, old_trans])
+            set_transformation(element, new_trans, to_coordinate_system=coord_sys)
+    else:
+        # When not maintaining positioning, we just set an identity transformation to the target coordinate system
+        if to_coordinate_system is None:
+            raise ValueError("to_coordinate_system must be specified when maintain_positioning is False")
+        
+        if raster_translation is not None:
+            # For raster data, we use the raster translation as the transformation
+            set_transformation(element, raster_translation, to_coordinate_system=to_coordinate_system)
         else:
-            to_prepend = raster_translation
-    elif isinstance(element, GeoDataFrame | DaskDataFrame):
-        assert raster_translation is None
-        to_prepend = transformation.inverse() if maintain_positioning else Identity()
-    else:
-        raise TypeError(f"Unsupported type {type(element)}")
-    assert isinstance(to_prepend, BaseTransformation)
-
-    d = get_transformation(element, get_all=True)
-    assert isinstance(d, dict)
-    if DEFAULT_COORDINATE_SYSTEM not in d:
-        raise RuntimeError(f"Coordinate system {DEFAULT_COORDINATE_SYSTEM} not found in element")
-    assert isinstance(d, dict)
-    assert len(d) == 1
-    assert isinstance(d[DEFAULT_COORDINATE_SYSTEM], Identity)
-    remove_transformation(element, remove_all=True)
-
-    if maintain_positioning:
-        for cs, t in old_transformations.items():
-            new_t: BaseTransformation
-            new_t = Sequence([to_prepend, t])
-            set_transformation(element, new_t, to_coordinate_system=cs)
-    else:
-        set_transformation(element, to_prepend, to_coordinate_system=to_coordinate_system)
+            # For non-raster data, we set an identity transformation
+            set_transformation(element, Identity(), to_coordinate_system=to_coordinate_system)
 
 
 def _validate_target_coordinate_systems(
