@@ -648,8 +648,8 @@ class PointsModel:
         cls,
         data: np.ndarray,  # type: ignore[type-arg]
         annotation: pd.DataFrame | None = None,
-        feature_key: str | None = None,
-        instance_key: str | None = None,
+        feature_key: None | str = None,
+        instance_key: None | str = None,
         transformations: MappingToCoordinateSystem_t | None = None,
         **kwargs: Any,
     ) -> DaskDataFrame:
@@ -667,7 +667,7 @@ class PointsModel:
                 df_dict[feature_key] = annotation[feature_key].astype(str).astype("category")
             if instance_key is not None:
                 df_dict[instance_key] = annotation[instance_key]
-            if Z not in axes and Z in annotation.columns:
+            if Z in annotation.columns and Z not in axes:
                 logger.info(f"Column `{Z}` in `annotation` will be ignored since the data is 2D.")
             for c in set(annotation.columns) - {feature_key, instance_key, X, Y, Z}:
                 df_dict[c] = annotation[c]
