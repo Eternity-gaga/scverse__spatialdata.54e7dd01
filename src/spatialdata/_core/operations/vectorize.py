@@ -241,8 +241,6 @@ def _region_props_to_polygons(region_props: RegionProperties) -> list[Polygon]:
 def _vectorize_mask(
     mask: np.ndarray,  # type: ignore[type-arg]
 ) -> GeoDataFrame:
-    if mask.max() == 0:
-        return GeoDataFrame(geometry=[])
 
     regions = skimage.measure.regionprops(mask)
 
