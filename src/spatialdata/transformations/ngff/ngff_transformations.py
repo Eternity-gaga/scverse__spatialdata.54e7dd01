@@ -684,12 +684,9 @@ class NgffScale(NgffBaseTransformation):
 class NgffRotation(NgffBaseTransformation):
     """The Rotation transformation from the NGFF specification."""
 
-    def __init__(
-        self,
-        rotation: Union[ArrayLike, list[Number]],
-        input_coordinate_system: Optional[NgffCoordinateSystem] = None,
-        output_coordinate_system: Optional[NgffCoordinateSystem] = None,
-    ) -> None:
+    def __init__(self, rotation: Union[ArrayLike, list[Number]],
+        input_coordinate_system: Optional[NgffCoordinateSystem]=None,
+        output_coordinate_system: Optional[NgffCoordinateSystem]=None) ->None:
         """
         Init the NgffRotation object.
         Parameters
@@ -703,54 +700,55 @@ class NgffRotation(NgffBaseTransformation):
         """
         super().__init__(input_coordinate_system, output_coordinate_system)
         self.rotation = self._parse_list_into_array(rotation)
+        if self.rotation.ndim != 2 or self.rotation.shape[0] != self.rotation.shape[1]:
+            raise ValueError("Rotation must be a square matrix")
+        if not np.allclose(np.linalg.det(self.rotation), 1.0):
+            raise ValueError("Rotation matrix must have determinant 1")
 
     @classmethod
-    def _from_dict(cls, d: Transformation_t) -> Self:
-        x = d["rotation"]
-        n = len(x)
-        r = math.sqrt(n)
-        assert n == int(r * r)
-        m = np.array(x).reshape((int(r), int(r))).tolist()
-        return cls(m)  # type: ignore[arg-type]
+    def _from_dict(cls, d: Transformation_t) ->Self:
+        return cls(d["rotation"])
 
-    def to_dict(self) -> Transformation_t:
+    def to_dict(self) ->Transformation_t:
         d = {
             "type": "rotation",
-            "rotation": self.rotation.ravel().tolist(),
+            "rotation": self.rotation.tolist(),
         }
         self._update_dict_with_input_output_cs(d)
         return d
 
-    def _repr_transformation_description(self, indent: int = 0) -> str:
+    def _repr_transformation_description(self, indent: int=0) ->str:
         s = ""
         for row in self.rotation:
             s += f"{self._indent(indent)}{row}\n"
-        s = s[:-1]
-        return s
+        return s[:-1]
 
-    def inverse(self) -> NgffBaseTransformation:
+    def inverse(self) ->NgffBaseTransformation:
         return NgffRotation(
             self.rotation.T,
             input_coordinate_system=self.output_coordinate_system,
             output_coordinate_system=self.input_coordinate_system,
         )
 
-    def _get_and_validate_axes(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    def _get_and_validate_axes(self) ->tuple[tuple[str, ...], tuple[str, ...]]:
         input_axes, output_axes = self._get_axes_from_coordinate_systems()
         if input_axes != output_axes:
-            raise ValueError("Input and output axes must be the same")
+            raise ValueError("Input and output axes must be the same for rotation")
+        if len(input_axes) != self.rotation.shape[0]:
+            raise ValueError("Rotation matrix dimensions must match number of axes")
         return input_axes, output_axes
 
-    def transform_points(self, points: ArrayLike) -> ArrayLike:
+    def transform_points(self, points: ArrayLike) ->ArrayLike:
         input_axes, _ = self._get_and_validate_axes()
         self._validate_transform_points_shapes(len(input_axes), points.shape)
-        return (self.rotation @ points.T).T
+        return points @ self.rotation.T
 
-    def to_affine(self) -> NgffAffine:
-        m = np.eye(len(self.rotation) + 1)
-        m[:-1, :-1] = self.rotation
+    def to_affine(self) ->NgffAffine:
+        input_axes, _ = self._get_and_validate_axes()
+        matrix = np.eye(len(input_axes) + 1)
+        matrix[:-1, :-1] = self.rotation
         return NgffAffine(
-            m,
+            matrix,
             input_coordinate_system=self.input_coordinate_system,
             output_coordinate_system=self.output_coordinate_system,
         )
