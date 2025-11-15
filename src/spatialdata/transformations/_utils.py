@@ -267,7 +267,8 @@ def scale_radii(radii: ArrayLike, affine: Affine, axes: tuple[str, ...]) -> Arra
     return new_radii
 
 
-def convert_transformations_to_affine(sdata: SpatialData, coordinate_system: str) -> None:
+def convert_transformations_to_affine(sdata: SpatialData, coordinate_system:
+    str) ->None:
     """
     Convert all transformations to the given coordinate system to affine transformations.
 
@@ -281,14 +282,19 @@ def convert_transformations_to_affine(sdata: SpatialData, coordinate_system: str
     The new transformations are modified only in-memory. If you want to save the changes to disk please call
     `SpatialData.write_transformations()`.
     """
-    from spatialdata.transformations.operations import get_transformation, set_transformation
-    from spatialdata.transformations.transformations import Affine, _get_affine_for_element
-
-    for _, _, element in sdata.gen_spatial_elements():
-        transformations = get_transformation(element, get_all=True)
-        assert isinstance(transformations, dict)
-        if coordinate_system in transformations:
-            t = transformations[coordinate_system]
-            if not isinstance(t, Affine):
-                affine = _get_affine_for_element(element, t)
-                set_transformation(element, transformation=affine, to_coordinate_system=coordinate_system)
+    from spatialdata.transformations.transformations import Affine, BaseTransformation
+    
+    for element_type in ['images', 'labels', 'points', 'shapes']:
+        elements = getattr(sdata, element_type)
+        for name, element in elements.items():
+            transformations = _get_transformations(element)
+            if transformations is None:
+                continue
+                
+            if coordinate_system in transformations:
+                current_transform = transformations[coordinate_system]
+                if not isinstance(current_transform, Affine):
+                    # Convert to affine if not already affine
+                    affine_transform = current_transform.to_affine()
+                    transformations[coordinate_system] = affine_transform
+                    _set_transformations(element, transformations)
