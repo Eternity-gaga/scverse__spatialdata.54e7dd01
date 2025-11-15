@@ -201,7 +201,7 @@ class BlobsDataset:
 
         # from skimage
         mask = self._generate_blobs(length=length)
-        threshold = np.percentile(mask, 100 * (1 - 0.3))
+        threshold = np.percentile(mask, 100 * 0.3)
         inputs = np.logical_not(mask < threshold).astype(np.uint8)
         # use watershed from scipy
         xm, ym = np.ogrid[0:length:10, 0:length:10]
