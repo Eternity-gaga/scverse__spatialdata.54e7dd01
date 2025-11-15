@@ -76,7 +76,7 @@ class NgffBaseTransformation(ABC):
         pass
 
     @classmethod
-    def from_dict(cls, d: Transformation_t) -> "NgffBaseTransformation":
+    def from_dict(cls, d: Transformation_t) ->'NgffBaseTransformation':
         """
         Initialize a transformation from the Python dict of its json representation.
 
@@ -85,21 +85,15 @@ class NgffBaseTransformation(ABC):
         d
             the Python dict representing the transformation.
         """
-        # d = MappingProxyType(d)
-        type = d["type"]
-        # MappingProxyType is readonly
-        transformation = NGFF_TRANSFORMATIONS[type]._from_dict(d)
-        if "input" in d:
-            input_coordinate_system = d["input"]
-            if isinstance(input_coordinate_system, dict):
-                input_coordinate_system = NgffCoordinateSystem.from_dict(input_coordinate_system)
-            transformation.input_coordinate_system = input_coordinate_system
-        if "output" in d:
-            output_coordinate_system = d["output"]
-            if isinstance(output_coordinate_system, dict):
-                output_coordinate_system = NgffCoordinateSystem.from_dict(output_coordinate_system)
-            transformation.output_coordinate_system = output_coordinate_system
-        return transformation
+        if "type" not in d:
+            raise ValueError("Transformation dictionary must contain a 'type' key")
+    
+        transformation_type = d["type"]
+        if transformation_type not in NGFF_TRANSFORMATIONS:
+            raise ValueError(f"Unknown transformation type: {transformation_type}")
+    
+        transformation_class = NGFF_TRANSFORMATIONS[transformation_type]
+        return transformation_class._from_dict(d)
 
     @abstractmethod
     def to_dict(self) -> Transformation_t:
