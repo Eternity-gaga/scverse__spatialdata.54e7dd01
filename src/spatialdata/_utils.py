@@ -27,12 +27,18 @@ Number = int | float
 RT = TypeVar("RT")
 
 
-def _parse_list_into_array(array: list[Number] | ArrayLike) -> ArrayLike:
-    if isinstance(array, list):
-        array = np.array(array)
-    if array.dtype != float:
-        return array.astype(float)
-    return array
+def _parse_list_into_array(array: (list[Number] | ArrayLike)) ->ArrayLike:
+    """Convert a list of numbers or ArrayLike object into a standardized ArrayLike format.
+    
+    Args:
+        array: Input list of numbers or ArrayLike object
+        
+    Returns:
+        ArrayLike object (numpy array if input was list)
+    """
+    if isinstance(array, np.ndarray):
+        return array
+    return np.array(array)
 
 
 def _atoi(text: str) -> int | str:
