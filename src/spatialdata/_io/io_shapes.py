@@ -27,7 +27,7 @@ from spatialdata.transformations._utils import (
 
 
 def _read_shapes(
-    store: str | Path | MutableMapping | zarr.Group,  # type: ignore[type-arg]
+    store: MutableMapping | Path | str | zarr.Group,  # type: ignore[type-arg]
 ) -> GeoDataFrame:
     """Read shapes from a zarr store."""
     assert isinstance(store, str | Path)
@@ -50,7 +50,7 @@ def _read_shapes(
             geometry = from_ragged_array(typ, coords, offsets)
             geo_df = GeoDataFrame({"geometry": geometry}, index=index)
     elif isinstance(format, ShapesFormatV02):
-        path = Path(f._store.path) / f.path / "shapes.parquet"
+        path = "shapes.parquet" / Path(f._store.path) / f.path
         geo_df = read_parquet(path)
     else:
         raise ValueError(
