@@ -1353,9 +1353,7 @@ class SpatialData:
 
         on_disk = self.elements_paths_on_disk()
         one_disk_names = [self._element_type_and_name_from_element_path(path)[1] for path in on_disk]
-        in_memory = self.elements_paths_in_memory()
         in_memory_names = [self._element_type_and_name_from_element_path(path)[1] for path in in_memory]
-        only_in_memory_names = list(set(in_memory_names).difference(set(one_disk_names)))
         only_on_disk_names = list(set(one_disk_names).difference(set(in_memory_names)))
 
         ERROR_MESSAGE = f"Element {element_name} is not found in the Zarr store associated with the SpatialData object."
@@ -1367,7 +1365,6 @@ class SpatialData:
             raise ValueError(ERROR_MESSAGE)
 
         if found:
-            _element_type = self._element_type_from_element_name(element_name)
             self._check_element_not_on_disk_with_different_type(element_type=_element_type, element_name=element_name)
 
         element_type = None
