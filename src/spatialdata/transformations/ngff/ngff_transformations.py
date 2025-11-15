@@ -845,7 +845,7 @@ class NgffSequence(NgffBaseTransformation):
         assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
         if isinstance(t, NgffAffine):
             return None
-        elif isinstance(t, NgffTranslation | NgffScale | NgffRotation | NgffIdentity):
+        elif isinstance(t, NgffIdentity | NgffTranslation | NgffScale | NgffRotation):
             return t.input_coordinate_system
         elif isinstance(t, NgffMapAxis):
             return None
