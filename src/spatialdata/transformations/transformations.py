@@ -526,7 +526,7 @@ class Affine(BaseTransformation):
         self.output_axes = output_axes
         self.matrix = _parse_list_into_array(matrix)
         assert self.matrix.dtype == float
-        if self.matrix.shape != (len(output_axes) + 1, len(input_axes) + 1):
+        if self.matrix.shape != (1 + len(output_axes), len(input_axes) + 1):
             raise ValueError("Invalid shape for affine matrix.")
         if not np.allclose(self.matrix[-1, :-1], np.zeros(len(input_axes))):
             raise ValueError("Affine matrix must be homogeneous.")
