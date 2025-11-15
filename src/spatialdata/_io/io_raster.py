@@ -152,8 +152,6 @@ def _write_raster(
     if raster_type == "image":
         metadata["metadata"] = {"omero": {"channels": []}}
         channels = get_channel_names(raster_data)
-        for c in channels:
-            metadata["metadata"]["omero"]["channels"].append({"label": c})  # type: ignore[union-attr, index, call-overload]
 
     if isinstance(raster_data, DataArray):
         data = raster_data.data
