@@ -36,17 +36,17 @@ __all__ = ["aggregate"]
 
 def aggregate(
     values: ddf.DataFrame | gpd.GeoDataFrame | DataArray | DataTree | str,
-    by: gpd.GeoDataFrame | DataArray | DataTree | str,
+    by: DataTree | gpd.GeoDataFrame | DataArray | str,
     values_sdata: SpatialData | None = None,
     by_sdata: SpatialData | None = None,
     value_key: list[str] | str | None = None,
-    agg_func: str | list[str] = "sum",
+    agg_func: list[str] | str = "sum",
     target_coordinate_system: str = "global",
     fractions: bool = False,
     region_key: str = "region",
     instance_key: str = "instance_id",
     deepcopy: bool = True,
-    table_name: str | None = None,
+    table_name: None | str = None,
     buffer_resolution: int = 16,
     **kwargs: Any,
 ) -> SpatialData:
@@ -161,7 +161,7 @@ def aggregate(
         values_,
         target_coordinate_system,  # type: ignore[assignment]
     )
-    if not (by_transform == values_transform and isinstance(values_transform, Identity)):
+    if not (isinstance(values_transform, Identity) and by_transform == values_transform):
         by_ = transform(by_, to_coordinate_system=target_coordinate_system)
         values_ = transform(values_, to_coordinate_system=target_coordinate_system)
 
@@ -201,7 +201,7 @@ def aggregate(
         if ONES_KEY is not None:
             del values_[ONES_KEY]
 
-    if by_type is Labels2DModel and values_type is Image2DModel:
+    if values_type is Image2DModel and by_type is Labels2DModel:
         if fractions is True:
             raise NotImplementedError("fractions = True is not yet supported for raster aggregation")
         adata = _aggregate_image_by_labels(values=values_, by=by_, agg_func=agg_func, **kwargs)
