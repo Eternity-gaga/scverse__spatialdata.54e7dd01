@@ -201,8 +201,6 @@ class TablesFormatV01(SpatialDataFormat):
         region_key: None | str = None,
         instance_key: None | str = None,
     ) -> None:
-        if not isinstance(table, AnnData):
-            raise TypeError(f"`table` must be `anndata.AnnData`, was {type(table)}.")
         if region_key is not None and not isinstance(table.obs[region_key].dtype, CategoricalDtype):
             raise ValueError(
                 f"`table.obs[region_key]` must be of type `categorical`, not `{type(table.obs[region_key])}`."
