@@ -111,43 +111,58 @@ class ImageTilesDataset(Dataset):
     REGION_KEY = "region"
     IMAGE_KEY = "image"
 
-    def __init__(
-        self,
-        sdata: SpatialData,
-        regions_to_images: dict[str, str],
-        regions_to_coordinate_systems: dict[str, str],
-        tile_scale: float = 1.0,
-        tile_dim_in_units: float | None = None,
-        rasterize: bool = False,
-        return_annotations: str | list[str] | None = None,
-        table_name: str | None = None,
-        transform: Callable[[Any], Any] | None = None,
-        rasterize_kwargs: Mapping[str, Any] = MappingProxyType({}),
-    ):
-        from spatialdata import bounding_box_query
-        from spatialdata._core.operations.rasterize import rasterize as rasterize_fn
+    @dataset_index.setter
+    def dataset_index(self, dataset_index: pd.DataFrame) -> None:
+        self._dataset_index = dataset_index
 
-        self._validate(sdata, regions_to_images, regions_to_coordinate_systems, return_annotations, table_name)
-        self._preprocess(tile_scale, tile_dim_in_units, rasterize, table_name)
+    @dataset_table.setter
+    def dataset_table(self, dataset_table: AnnData) -> None:
+        self._dataset_table = dataset_table
 
-        if rasterize_kwargs is not None and len(rasterize_kwargs) > 0 and rasterize is False:
-            warnings.warn(
-                "rasterize_kwargs are passed to the rasterize function, but rasterize is set to False. The arguments "
-                "will be ignored. If you want to use the rasterize function, please set rasterize to True.",
-                UserWarning,
-                stacklevel=2,
+    @staticmethod
+    def _return_function(
+        idx: int,
+        tile: Any,
+        dataset_table: AnnData,
+        dataset_index: pd.DataFrame,
+        table_name: str | None,
+        return_annot: str | list[str] | None,
+    ) -> tuple[Any, Any] | SpatialData:
+        tile = ImageTilesDataset._ensure_single_scale(tile)
+        if return_annot is not None:
+            # table is always returned as array shape (1, len(return_annot))
+            # where return_table can be a single column or a list of columns
+            return_annot = [return_annot] if isinstance(return_annot, str) else return_annot
+            # return tuple of (tile, table)
+            if np.all([i in dataset_table.obs for i in return_annot]):
+                return tile, dataset_table.obs[return_annot].iloc[idx].values.reshape(1, -1)
+            if np.all([i in dataset_table.var_names for i in return_annot]):
+                if issparse(dataset_table.X):
+                    return tile, dataset_table[idx, return_annot].X.A
+                return tile, dataset_table[idx, return_annot].X
+            raise ValueError(
+                f"If `return_annot` is a `str`, it must be a column name in the table or a variable name in the table. "
+                f"If it is a `list` of `str`, each element should be as above, and they should all be entirely in obs "
+                f"or entirely in var. Got {return_annot}."
             )
-
-        self._crop_image: Callable[..., Any] = (
-            partial(
-                rasterize_fn,
-                **dict(rasterize_kwargs),
+        # return spatialdata consisting of the image tile and, if available, the associated table
+        if table_name:
+            table_row = dataset_table[idx].copy()
+            # let's reset the target annotation metadata to avoid a warning when constructing the SpatialData object
+            if TableModel.ATTRS_KEY in table_row.uns:
+                del table_row.uns[TableModel.ATTRS_KEY]
+            # TODO: add the shape used for constructing the tile; in the case of the label consider adding the circles
+            # or a crop of the label
+            return SpatialData(
+                images={dataset_index.iloc[idx][ImageTilesDataset.IMAGE_KEY]: tile},
+                tables={table_name: table_row},
             )
-            if rasterize
-            else bounding_box_query
-        )
-        self._return = self._get_return(return_annotations, table_name)
-        self.transform = transform
+        return SpatialData(images={dataset_index.iloc[idx][ImageTilesDataset.IMAGE_KEY]: tile})
+
+    @property
+    def dims(self) -> list[str]:
+        """Dimensions of the dataset."""
+        return self._dims
 
     def _validate(
         self,
@@ -220,6 +235,136 @@ class ImageTilesDataset(Dataset):
                     )
         self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
 
+    @property
+    def regions(self) -> list[str]:
+        """List of regions in the dataset."""
+        return self._regions
+
+    def __init__(
+        self,
+        sdata: SpatialData,
+        regions_to_images: dict[str, str],
+        regions_to_coordinate_systems: dict[str, str],
+        tile_scale: float = 1.0,
+        tile_dim_in_units: float | None = None,
+        rasterize: bool = False,
+        return_annotations: str | list[str] | None = None,
+        table_name: str | None = None,
+        transform: Callable[[Any], Any] | None = None,
+        rasterize_kwargs: Mapping[str, Any] = MappingProxyType({}),
+    ):
+        from spatialdata import bounding_box_query
+        from spatialdata._core.operations.rasterize import rasterize as rasterize_fn
+
+        self._validate(sdata, regions_to_images, regions_to_coordinate_systems, return_annotations, table_name)
+        self._preprocess(tile_scale, tile_dim_in_units, rasterize, table_name)
+
+        if rasterize_kwargs is not None and len(rasterize_kwargs) > 0 and rasterize is False:
+            warnings.warn(
+                "rasterize_kwargs are passed to the rasterize function, but rasterize is set to False. The arguments "
+                "will be ignored. If you want to use the rasterize function, please set rasterize to True.",
+                UserWarning,
+                stacklevel=2,
+            )
+
+        self._crop_image: Callable[..., Any] = (
+            partial(
+                rasterize_fn,
+                **dict(rasterize_kwargs),
+            )
+            if rasterize
+            else bounding_box_query
+        )
+        self._return = self._get_return(return_annotations, table_name)
+        self.transform = transform
+
+    @staticmethod
+    def _ensure_single_scale(data: DataArray | DataTree) -> DataArray:
+        if isinstance(data, DataArray):
+            return data
+        if isinstance(data, DataTree):
+            return next(iter(data["scale0"].ds.values()))
+        raise ValueError(f"Expected a DataArray or DataTree, got {type(data)}.")
+
+    def __len__(self) -> int:
+        return len(self.dataset_index)
+
+    @regions.setter
+    def regions(self, regions: list[str]) -> None:  # D102
+        self._regions = regions
+
+    @dims.setter
+    def dims(self, dims: list[str]) -> None:
+        self._dims = dims
+
+    @tiles_coords.setter
+    def tiles_coords(self, tiles: pd.DataFrame) -> None:
+        self._tiles_coords = tiles
+
+    def _get_return(
+        self,
+        return_annot: str | list[str] | None,
+        table_name: str | None,
+    ) -> Callable[[int, Any], tuple[Any, Any] | SpatialData]:
+        """Get function to return values from the table of the dataset."""
+        return partial(
+            ImageTilesDataset._return_function,
+            dataset_table=self.dataset_table if table_name else None,
+            dataset_index=self.dataset_index,
+            table_name=table_name,
+            return_annot=return_annot,
+        )
+
+    def __getitem__(self, idx: int) -> Any | SpatialData:
+        """Get item from the dataset."""
+        # get the row from the index
+        row = self.dataset_index.iloc[idx]
+        # get the tile coordinates
+        t_coords = self.tiles_coords.iloc[idx]
+
+        image = self.sdata[row["image"]]
+        tile = self._crop_image(
+            image,
+            axes=tuple(self.dims),
+            min_coordinate=t_coords[[f"min{i}" for i in self.dims]].values,
+            max_coordinate=t_coords[[f"max{i}" for i in self.dims]].values,
+            target_coordinate_system=row["cs"],
+        )
+        if self.transform is not None:
+            out = self._return(idx, tile)
+            return self.transform(out)
+        return self._return(idx, tile)
+
+    @coordinate_systems.setter
+    def coordinate_systems(self, coordinate_systems: list[str]) -> None:  # D102
+        self._coordinate_systems = coordinate_systems
+
+    @property
+    def tiles_coords(self) -> pd.DataFrame:
+        """DataFrame with the index of tiles.
+
+        It contains axis coordinates of the centroids, and extent of the tiles.
+        For example, for a 2D image, it contains the following columns:
+
+            - `x`: the x coordinate of the centroid.
+            - `y`: the y coordinate of the centroid.
+            - `extent`: the extent of the tile.
+            - `minx`: the minimum x coordinate of the tile.
+            - `miny`: the minimum y coordinate of the tile.
+            - `maxx`: the maximum x coordinate of the tile.
+            - `maxy`: the maximum y coordinate of the tile.
+        """
+        return self._tiles_coords
+
+    @sdata.setter
+    def sdata(self, sdata: SpatialData) -> None:  # D102
+        self._sdata = sdata
+
+    @property
+    def dataset_table(self) -> AnnData:
+        """AnnData table filtered by the `region` and `cs` present in the dataset."""
+        return self._dataset_table
+
     def _preprocess(
         self,
         tile_scale: float,
@@ -285,138 +430,15 @@ class ImageTilesDataset(Dataset):
         assert np.all([i in self.tiles_coords for i in dims_])
         self.dims = list(dims_)
 
-    @staticmethod
-    def _ensure_single_scale(data: DataArray | DataTree) -> DataArray:
-        if isinstance(data, DataArray):
-            return data
-        if isinstance(data, DataTree):
-            return next(iter(data["scale0"].ds.values()))
-        raise ValueError(f"Expected a DataArray or DataTree, got {type(data)}.")
-
-    @staticmethod
-    def _return_function(
-        idx: int,
-        tile: Any,
-        dataset_table: AnnData,
-        dataset_index: pd.DataFrame,
-        table_name: str | None,
-        return_annot: str | list[str] | None,
-    ) -> tuple[Any, Any] | SpatialData:
-        tile = ImageTilesDataset._ensure_single_scale(tile)
-        if return_annot is not None:
-            # table is always returned as array shape (1, len(return_annot))
-            # where return_table can be a single column or a list of columns
-            return_annot = [return_annot] if isinstance(return_annot, str) else return_annot
-            # return tuple of (tile, table)
-            if np.all([i in dataset_table.obs for i in return_annot]):
-                return tile, dataset_table.obs[return_annot].iloc[idx].values.reshape(1, -1)
-            if np.all([i in dataset_table.var_names for i in return_annot]):
-                if issparse(dataset_table.X):
-                    return tile, dataset_table[idx, return_annot].X.A
-                return tile, dataset_table[idx, return_annot].X
-            raise ValueError(
-                f"If `return_annot` is a `str`, it must be a column name in the table or a variable name in the table. "
-                f"If it is a `list` of `str`, each element should be as above, and they should all be entirely in obs "
-                f"or entirely in var. Got {return_annot}."
-            )
-        # return spatialdata consisting of the image tile and, if available, the associated table
-        if table_name:
-            table_row = dataset_table[idx].copy()
-            # let's reset the target annotation metadata to avoid a warning when constructing the SpatialData object
-            if TableModel.ATTRS_KEY in table_row.uns:
-                del table_row.uns[TableModel.ATTRS_KEY]
-            # TODO: add the shape used for constructing the tile; in the case of the label consider adding the circles
-            # or a crop of the label
-            return SpatialData(
-                images={dataset_index.iloc[idx][ImageTilesDataset.IMAGE_KEY]: tile},
-                tables={table_name: table_row},
-            )
-        return SpatialData(images={dataset_index.iloc[idx][ImageTilesDataset.IMAGE_KEY]: tile})
-
-    def _get_return(
-        self,
-        return_annot: str | list[str] | None,
-        table_name: str | None,
-    ) -> Callable[[int, Any], tuple[Any, Any] | SpatialData]:
-        """Get function to return values from the table of the dataset."""
-        return partial(
-            ImageTilesDataset._return_function,
-            dataset_table=self.dataset_table if table_name else None,
-            dataset_index=self.dataset_index,
-            table_name=table_name,
-            return_annot=return_annot,
-        )
-
-    def __len__(self) -> int:
-        return len(self.dataset_index)
-
-    def __getitem__(self, idx: int) -> Any | SpatialData:
-        """Get item from the dataset."""
-        # get the row from the index
-        row = self.dataset_index.iloc[idx]
-        # get the tile coordinates
-        t_coords = self.tiles_coords.iloc[idx]
-
-        image = self.sdata[row["image"]]
-        tile = self._crop_image(
-            image,
-            axes=tuple(self.dims),
-            min_coordinate=t_coords[[f"min{i}" for i in self.dims]].values,
-            max_coordinate=t_coords[[f"max{i}" for i in self.dims]].values,
-            target_coordinate_system=row["cs"],
-        )
-        if self.transform is not None:
-            out = self._return(idx, tile)
-            return self.transform(out)
-        return self._return(idx, tile)
-
-    @property
-    def regions(self) -> list[str]:
-        """List of regions in the dataset."""
-        return self._regions
-
-    @regions.setter
-    def regions(self, regions: list[str]) -> None:  # D102
-        self._regions = regions
-
     @property
     def sdata(self) -> SpatialData:
         """The original SpatialData object."""
         return self._sdata
 
-    @sdata.setter
-    def sdata(self, sdata: SpatialData) -> None:  # D102
-        self._sdata = sdata
-
     @property
     def coordinate_systems(self) -> list[str]:
         """List of coordinate systems in the dataset."""
         return self._coordinate_systems
-
-    @coordinate_systems.setter
-    def coordinate_systems(self, coordinate_systems: list[str]) -> None:  # D102
-        self._coordinate_systems = coordinate_systems
-
-    @property
-    def tiles_coords(self) -> pd.DataFrame:
-        """DataFrame with the index of tiles.
-
-        It contains axis coordinates of the centroids, and extent of the tiles.
-        For example, for a 2D image, it contains the following columns:
-
-            - `x`: the x coordinate of the centroid.
-            - `y`: the y coordinate of the centroid.
-            - `extent`: the extent of the tile.
-            - `minx`: the minimum x coordinate of the tile.
-            - `miny`: the minimum y coordinate of the tile.
-            - `maxx`: the maximum x coordinate of the tile.
-            - `maxy`: the maximum y coordinate of the tile.
-        """
-        return self._tiles_coords
-
-    @tiles_coords.setter
-    def tiles_coords(self, tiles: pd.DataFrame) -> None:
-        self._tiles_coords = tiles
 
     @property
     def dataset_index(self) -> pd.DataFrame:
@@ -430,28 +452,6 @@ class ImageTilesDataset(Dataset):
             - `image`: the name of the image.
         """
         return self._dataset_index
-
-    @dataset_index.setter
-    def dataset_index(self, dataset_index: pd.DataFrame) -> None:
-        self._dataset_index = dataset_index
-
-    @property
-    def dataset_table(self) -> AnnData:
-        """AnnData table filtered by the `region` and `cs` present in the dataset."""
-        return self._dataset_table
-
-    @dataset_table.setter
-    def dataset_table(self, dataset_table: AnnData) -> None:
-        self._dataset_table = dataset_table
-
-    @property
-    def dims(self) -> list[str]:
-        """Dimensions of the dataset."""
-        return self._dims
-
-    @dims.setter
-    def dims(self, dims: list[str]) -> None:
-        self._dims = dims
 
 
 def _get_tile_coords(
