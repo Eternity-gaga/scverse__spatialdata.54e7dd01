@@ -426,16 +426,6 @@ def set_channel_names(element: DataArray | DataTree, channel_names: str | list[s
     channel_names = channel_names if isinstance(channel_names, list) else [channel_names]
     model = get_model(element)
 
-    # get_model cannot be used due to circular import so get_axes_names is used instead
-    if model in [Image2DModel, Image3DModel]:
-        channel_names = _check_match_length_channels_c_dim(element, channel_names, model.dims.dims)  # type: ignore[union-attr]
-        if isinstance(element, DataArray):
-            element = element.assign_coords(c=channel_names)
-        else:
-            element = element.msi.assign_coords({"c": channel_names})
-    else:
-        raise TypeError("Element model does not support setting channel names, no `c` dimension found.")
-
     return element
 
 
