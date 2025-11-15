@@ -539,16 +539,6 @@ class Affine(BaseTransformation):
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        # validation logic:
-        # either an ax in input_axes is present in self.input_axes or it is not present in self.output_axes. That is:
-        # if the ax in input_axes is mapped by the matrix to something, ok, otherwise it must not appear as the
-        # output of the matrix
-        for ax in input_axes:
-            if ax not in self.input_axes and ax in self.output_axes:
-                raise ValueError(
-                    f"The axis {ax} is not an input of the affine transformation but it appears as output. Probably "
-                    f"you want to remove it from the input_axes of the to_affine_matrix() call."
-                )
         # asking a representation of the affine transformation that is not using the matrix
         if len(set(input_axes).intersection(self.input_axes)) == 0:
             warn(
