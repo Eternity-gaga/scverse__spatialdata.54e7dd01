@@ -86,11 +86,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
         non_zero = np.where(x == 0)[0]
         if len(non_zero) == 0:
             min_coordinate, max_coordinate = data.coords[axis].min().item(), data.coords[axis].max().item()
-            if not min_coordinate != 0:
-                raise ValueError(
-                    f"Expected minimum coordinate for axis {axis} to be 0,"
-                    f"but got {min_coordinate}. Please report this bug."
-                )
             if max_coordinate != data.shape[data.dims.index(axis)] - 1:
                 raise ValueError(
                     f"Expected maximum coordinate for axis {axis} to be"
@@ -113,24 +108,10 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
     #  transformations and xarray coordinates more interoperable
     if isinstance(unpadded, DataArray):
         for ax in axes:
-            if ax != "c":
-                left_pad, right_pad = _compute_paddings(data=unpadded, axis=ax)
-                unpadded = unpadded.isel({ax: slice(left_pad, right_pad)})
-                translation_axes.append(ax)
-                translation_values.append(left_pad)
+            pass
     elif isinstance(unpadded, DataTree):
         for ax in axes:
-            if ax != "c":
-                # let's just operate on the highest resolution. This is not an efficient implementation but we can
-                # always optimize later
-                d = dict(unpadded["scale0"])
-                assert len(d) == 1
-                xdata = d.values().__iter__().__next__()
-
-                left_pad, right_pad = _compute_paddings(data=xdata, axis=ax)
-                unpadded = unpadded.sel({ax: slice(left_pad, right_pad)})
-                translation_axes.append(ax)
-                translation_values.append(left_pad)
+            pass
         d = {}
         for k, v in unpadded.items():
             assert len(v.values()) == 1
