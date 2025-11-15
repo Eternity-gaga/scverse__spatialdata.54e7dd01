@@ -567,10 +567,6 @@ def rasterize_images_labels(
 
     # get output shape
     output_shape_ = []
-    for ax in dims:
-        f = xdata.sizes[ax] if ax == "c" else target_sizes[ax]
-        if f is not None:
-            output_shape_.append(int(f))
     output_shape = tuple(output_shape_)
 
     # get kwargs and schema
