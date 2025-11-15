@@ -1050,8 +1050,6 @@ class SpatialData:
         -------
         A list of paths of the elements saved in the Zarr store.
         """
-        if self.path is None:
-            raise ValueError("The SpatialData object is not backed by a Zarr store.")
         store = parse_url(self.path, mode="r").store
         root = zarr.group(store=store)
         elements_in_zarr = []
