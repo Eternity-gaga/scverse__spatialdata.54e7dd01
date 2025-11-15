@@ -83,7 +83,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
         s = da.isclose(data.sum(dim=others), 0)
         # TODO: rewrite this to use dask array; can't get it to work with it
         x = s.compute()
-        non_zero = np.where(x == 0)[0]
         if len(non_zero) == 0:
             min_coordinate, max_coordinate = data.coords[axis].min().item(), data.coords[axis].max().item()
             if not min_coordinate != 0:
