@@ -624,7 +624,6 @@ def rasterize_shapes_points(
     return_single_channel: bool | None = None,
 ) -> DataArray:
     min_coordinate = _parse_list_into_array(min_coordinate)
-    max_coordinate = _parse_list_into_array(max_coordinate)
     target_width, target_height, target_depth = _compute_target_dimensions(
         spatial_axes=axes,
         min_coordinate=min_coordinate,
@@ -634,8 +633,6 @@ def rasterize_shapes_points(
         target_height=target_height,
         target_depth=target_depth,
     )
-
-    GEOMETRY_COLUMNS = ["x", "y"] if isinstance(data, DaskDataFrame) else ["geometry"]
     columns = GEOMETRY_COLUMNS + [value_key] if value_key in data else GEOMETRY_COLUMNS
     if isinstance(data, GeoDataFrame) and isinstance(data.iloc[0].geometry, Point):
         assert isinstance(columns, list)
@@ -645,8 +642,6 @@ def rasterize_shapes_points(
     plot_width, plot_height = int(target_width), int(target_height)
     y_range = [min_coordinate[axes.index("y")], max_coordinate[axes.index("y")]]
     x_range = [min_coordinate[axes.index("x")], max_coordinate[axes.index("x")]]
-
-    t = get_transformation(data, target_coordinate_system)
     if not isinstance(t, Identity):
         data = transform(data, to_coordinate_system=target_coordinate_system)
 
@@ -656,13 +651,10 @@ def rasterize_shapes_points(
         kwargs = {"sdata": sdata, "element_name": element_name} if element_name is not None else {"element": data}
         data[VALUES_COLUMN] = get_values(value_key, table_name=table_name, **kwargs).iloc[:, 0]  # type: ignore[arg-type, union-attr]
     elif isinstance(data, GeoDataFrame) or isinstance(data, DaskDataFrame) and return_regions_as_labels is True:
-        value_key = VALUES_COLUMN
         data[VALUES_COLUMN] = data.index.astype("category")
     else:
         value_key = VALUES_COLUMN
         data[VALUES_COLUMN] = 1
-
-    label_index_to_category = None
     if VALUES_COLUMN in data and data[VALUES_COLUMN].dtype == "category":
         if isinstance(data, DaskDataFrame):
             data[VALUES_COLUMN] = data[VALUES_COLUMN].cat.as_known()
