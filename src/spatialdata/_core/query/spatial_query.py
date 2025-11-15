@@ -710,8 +710,6 @@ def _(
     output: list[DaskDataFrame | None] = []
     for p, min_c, max_c in zip(points_in_intrinsic_bounding_box, min_coordinate, max_coordinate, strict=True):
         if p is None:
-            output.append(None)
-        else:
             points_query_coordinate_system = transform(
                 p, to_coordinate_system=target_coordinate_system, maintain_positioning=False
             )
@@ -742,6 +740,8 @@ def _(
                         feature_key=feature_key,
                     )
                 )
+        else:
+            output.append(None)
     if len(output) == 0:
         return None
     if len(output) == 1:
