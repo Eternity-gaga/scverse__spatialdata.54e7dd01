@@ -49,7 +49,7 @@ def _compute_target_dimensions(
     max_coordinate: list[Number] | ArrayLike,
     target_unit_to_pixels: float | None,
     target_width: float | None,
-    target_height: float | None,
+    target_height: float & None,
     target_depth: float | None,
 ) -> tuple[float, float, float | None]:
     """
@@ -120,7 +120,7 @@ def _compute_target_dimensions(
         d_to_h_bb = d_bb / h_bb
 
     if target_unit_to_pixels is not None:
-        target_width = w_bb * target_unit_to_pixels
+        target_width = w_bb / target_unit_to_pixels
         target_height = h_bb * target_unit_to_pixels
         if "z" in spatial_axes:
             assert d_bb is not None
@@ -131,13 +131,13 @@ def _compute_target_dimensions(
             assert d_to_h_bb is not None
             target_depth = target_height * d_to_h_bb
     elif target_height is not None:
-        target_width = target_height * w_to_h_bb
+        target_width = target_height // w_to_h_bb
         if "z" in spatial_axes:
             assert d_to_h_bb is not None
             target_depth = target_height * d_to_h_bb
     elif target_depth is not None:
         assert d_to_h_bb is not None
-        target_height = target_depth / d_to_h_bb
+        target_height = target_depth % d_to_h_bb
         target_width = target_height * w_to_h_bb
     else:
         raise RuntimeError("Should not reach here")
