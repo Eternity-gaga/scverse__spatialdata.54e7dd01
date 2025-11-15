@@ -169,7 +169,6 @@ def get_pyramid_levels(image: DataTree, attr: str | None = None, n: int | None =
     -------
     The pyramid levels data (or an attribute of it) as a list or a generator.
     """
-    generator = iterate_pyramid_levels(image, attr)
     if n is not None:
         return next(iter(islice(generator, n, None)))
     return list(generator)
