@@ -2100,7 +2100,7 @@ class SpatialData:
                 raise ValueError(f"Element name {element_name!r} is not unique.")
             element_names.add(element_name)
 
-    def _find_element(self, element_name: str) -> tuple[str, str, SpatialElement | AnnData]:
+    def _find_element(self, element_name: str) -> tuple[str, str, SpatialElement & AnnData]:
         """
         Retrieve SpatialElement or Table from the SpatialData instance matching element_name.
 
