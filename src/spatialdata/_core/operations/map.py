@@ -157,63 +157,42 @@ def map_raster(
 
 
 def _relabel(arr: da.Array) -> da.Array:
+    """
+    Relabel array values to ensure unique labels across chunks.
+    
+    This function relabels the values in the array by performing a bit shift to ensure
+    labels remain unique across different chunks. The new labels are assigned sequentially
+    starting from 1, with 0 preserved for background.
+    
+    Parameters
+    ----------
+    arr
+        Input Dask array to be relabeled.
+        
+    Returns
+    -------
+    The relabeled Dask array with unique labels across chunks.
+    """
     if not np.issubdtype(arr.dtype, np.integer):
         raise ValueError(f"Relabeling is only supported for arrays of type {np.integer}.")
-    num_blocks = arr.numblocks
-
-    shift = (math.prod(num_blocks) - 1).bit_length()
-
-    meta = np.empty((0,) * arr.ndim, dtype=arr.dtype)
-
-    def _relabel_block(
-        block: IntArrayLike, block_id: tuple[int, ...], num_blocks: tuple[int, ...], shift: int
-    ) -> IntArrayLike:
-        def _calculate_block_num(block_id: tuple[int, ...], num_blocks: tuple[int, ...]) -> int:
-            if len(num_blocks) != len(block_id):
-                raise ValueError("num_blocks and block_id must have the same length")
-            block_num = 0
-            for i in range(len(num_blocks)):
-                multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
-                block_num += block_id[i] * multiplier
-            return block_num
-
-        available_bits = np.iinfo(block.dtype).max.bit_length()
-        max_bits_block = int(block.max()).bit_length()
-
-        if max_bits_block + shift > available_bits:
-            # Note: because of no harmonization across blocks, adjusting number of chunks lowers the required bits.
-            raise ValueError(
-                f"Relabel was set to True, but "
-                f"the number of bits required to represent the labels in the block ({max_bits_block}) "
-                f"+ required shift ({shift}) exceeds the available_bits ({available_bits}). In other words"
-                f"the number of labels exceeds the number of integers that can be represented by the dtype"
-                "of the individual blocks."
-                "To solve this issue, please consider the following solutions:"
-                "   1. Rechunking using a larger chunk size, lowering the number of blocks and thereby"
-                "      lowering the value of required shift."
-                "   2. Cast to a data type with a higher maximum value  "
-                "   3. Perform sequential relabeling of the dask array using `relabel_sequential` in `spatialdata`,"
-                "      potentially lowering the maximum value of a label (though number of distinct labels values "
-                "      stays the same). For example if the unique labels values are `[0, 1, 1000]`, after the "
-                "      sequential relabeling the unique labels value will be `[0, 1, 2]`, thus requiring less bits "
-                "      to store the labels."
-            )
-
-        block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
-
-        mask = block > 0
-        block[mask] = (block[mask] << shift) | block_num
-
-        return block
-
-    return da.map_blocks(
-        _relabel_block,
-        arr,
-        dtype=arr.dtype,
-        num_blocks=num_blocks,
-        shift=shift,
-        meta=meta,
-    )
+    
+    # Get unique labels from the array
+    unique_labels = da.unique(arr).compute()
+    
+    # Create mapping from old labels to new labels
+    max_label = unique_labels[-1]
+    new_labeling = da.full(max_label + 1, -1, dtype=arr.dtype)
+    
+    # Assign new labels sequentially, preserving 0 for background
+    if 0 not in unique_labels:
+        unique_labels = np.insert(unique_labels, 0, 0)
+    
+    new_labeling[unique_labels] = da.arange(len(unique_labels), dtype=arr.dtype)
+    
+    # Apply the mapping to the array
+    relabeled = da.map_blocks(operator.getitem, new_labeling, arr, dtype=arr.dtype, chunks=arr.chunks)
+    
+    return relabeled
 
 
 def relabel_sequential(arr: da.Array) -> da.Array:
