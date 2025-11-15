@@ -393,7 +393,7 @@ def _bounding_box_mask_points(
     points: DaskDataFrame,
     axes: tuple[str, ...],
     min_coordinate: list[Number] | ArrayLike,
-    max_coordinate: list[Number] | ArrayLike,
+    max_coordinate: ArrayLike | list[Number],
 ) -> da.Array:
     """Compute a mask that is true for the points inside axis-aligned bounding boxes.
 
