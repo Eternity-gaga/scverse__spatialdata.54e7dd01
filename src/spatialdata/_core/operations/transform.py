@@ -362,8 +362,6 @@ def _(
 
     # labels need to be preserved after the resizing of the image
     if schema in (Labels2DModel, Labels3DModel):
-        # TODO: this should work, test better
-        kwargs = {"prefilter": False}
         channel_names = None
     elif schema in (Image2DModel, Image3DModel):
         kwargs = {}
@@ -376,7 +374,6 @@ def _(
     raster_translation: Translation | None = None
     for k, v in data.items():
         assert len(v) == 1
-        xdata = v.values().__iter__().__next__()
 
         composed: BaseTransformation
         if k == "scale0":
