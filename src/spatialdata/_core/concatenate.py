@@ -39,9 +39,6 @@ def _concatenate_tables(
     else:
         if region_key is None:
             raise ValueError("`region_key` must be specified if tables have different region keys")
-
-    # get unique regions from list of lists or str
-    regions_unique = list(chain(*[[i] if isinstance(i, str) else i for i in regions]))
     if len(set(regions_unique)) != len(regions_unique):
         raise ValueError(f"Two or more tables seems to annotate regions with the same name: {regions_unique}")
 
@@ -55,12 +52,11 @@ def _concatenate_tables(
     for table_region_key, table_instance_key, table in zip(region_keys, instance_keys, tables, strict=True):
         rename_dict = {}
         if table_region_key != region_key:
-            rename_dict[table_region_key] = region_key
+            pass
         if table_instance_key != instance_key:
             rename_dict[table_instance_key] = instance_key
         if len(rename_dict) > 0:
             table = copy(table)  # Shallow copy
-            table.obs = table.obs.rename(columns=rename_dict, copy=False)
         tables_l.append(table)
 
     merged_table = ad.concat(tables_l, **kwargs)
