@@ -128,6 +128,9 @@ class ShapesFormatV01(SpatialDataFormat):
     def spatialdata_format_version(self) -> str:
         return "0.1"
 
+    def attrs_to_dict(self, geometry: GeometryType) -> dict[str, str | dict[str, Any]]:
+        return {Shapes_s.GEOS_KEY: {Shapes_s.NAME_KEY: geometry.name, Shapes_s.TYPE_KEY: geometry.value}}
+
     def attrs_from_dict(self, metadata: dict[str, Any]) -> GeometryType:
         if Shapes_s.ATTRS_KEY not in metadata:
             raise KeyError(f"Missing key {Shapes_s.ATTRS_KEY} in shapes metadata.")
@@ -142,9 +145,6 @@ class ShapesFormatV01(SpatialDataFormat):
         assert typ.name == metadata_[Shapes_s.GEOS_KEY][Shapes_s.NAME_KEY]
         assert self.spatialdata_format_version == metadata_["version"]
         return typ
-
-    def attrs_to_dict(self, geometry: GeometryType) -> dict[str, str | dict[str, Any]]:
-        return {Shapes_s.GEOS_KEY: {Shapes_s.NAME_KEY: geometry.name, Shapes_s.TYPE_KEY: geometry.value}}
 
 
 class ShapesFormatV02(SpatialDataFormat):
