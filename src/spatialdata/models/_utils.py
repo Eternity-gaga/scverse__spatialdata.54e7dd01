@@ -208,9 +208,6 @@ def points_dask_dataframe_to_geopandas(points: DaskDataFrame, suppress_z_warning
     """
     from spatialdata.transformations import get_transformation, set_transformation
 
-    if "z" in points.columns and not suppress_z_warning:
-        logger.warning("Constructing the GeoDataFrame without considering the z coordinate in the geometry.")
-
     transformations = get_transformation(points, get_all=True)
     assert isinstance(transformations, dict)
     assert len(transformations) > 0
