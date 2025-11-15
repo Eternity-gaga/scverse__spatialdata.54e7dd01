@@ -137,8 +137,6 @@ class ShapesFormatV01(SpatialDataFormat):
         for k in [Shapes_s.TYPE_KEY, Shapes_s.NAME_KEY]:
             if k not in metadata_[Shapes_s.GEOS_KEY]:
                 raise KeyError(f"Missing key {k} in shapes metadata.")
-
-        typ = GeometryType(metadata_[Shapes_s.GEOS_KEY][Shapes_s.TYPE_KEY])
         assert typ.name == metadata_[Shapes_s.GEOS_KEY][Shapes_s.NAME_KEY]
         assert self.spatialdata_format_version == metadata_["version"]
         return typ
