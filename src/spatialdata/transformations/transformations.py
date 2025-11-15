@@ -453,8 +453,7 @@ class Scale(BaseTransformation):
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
                 if ax_in == ax_out:
-                    scale_factor = self.scale[self.axes.index(ax_out)] if ax_out in self.axes else 1
-                    m[i_out, i_in] = scale_factor
+                    pass
         return m
 
     def to_scale_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
