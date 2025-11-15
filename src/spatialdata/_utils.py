@@ -314,9 +314,8 @@ def _error_message_add_element() -> None:
     )
 
 
-def _check_match_length_channels_c_dim(
-    data: DaskArray | DataArray | DataTree, c_coords: str | list[str], dims: tuple[str]
-) -> list[str]:
+def _check_match_length_channels_c_dim(data: (DaskArray | DataArray |
+    DataTree), c_coords: (str | list[str]), dims: tuple[str]) ->list[str]:
     """
     Check whether channel names `c_coords` are of equal length to the `c` dimension of the data.
 
@@ -334,15 +333,28 @@ def _check_match_length_channels_c_dim(
     c_coords
         The channel names as list
     """
-    c_index = dims.index("c")
-    c_length = (
-        data.shape[c_index] if isinstance(data, DataArray | DaskArray) else data["scale0"]["image"].shape[c_index]
-    )
+    # Convert c_coords to list if it's a string
     if isinstance(c_coords, str):
         c_coords = [c_coords]
-    if c_coords is not None and len(c_coords) != c_length:
+    
+    # Get the size of the 'c' dimension
+    c_dim_size = None
+    if isinstance(data, (DaskArray, DataArray)):
+        if 'c' in dims:
+            c_index = dims.index('c')
+            c_dim_size = data.shape[c_index]
+    elif isinstance(data, DataTree):
+        # For DataTree, we check the first scale level
+        first_scale = data['scale0']
+        first_data = first_scale.ds.values().__iter__().__next__()
+        if 'c' in dims:
+            c_index = dims.index('c')
+            c_dim_size = first_data.shape[c_index]
+    
+    # Check if channel names match the 'c' dimension size
+    if c_dim_size is not None and len(c_coords) != c_dim_size:
         raise ValueError(
-            f"The number of channel names `{len(c_coords)}` does not match the length of dimension 'c'"
-            f" with length {c_length}."
+            f"Length of channel names ({len(c_coords)}) does not match size of 'c' dimension ({c_dim_size})"
         )
+    
     return c_coords
