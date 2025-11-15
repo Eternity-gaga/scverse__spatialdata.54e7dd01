@@ -664,12 +664,12 @@ class Sequence(BaseTransformation):
                 print()
             # lhs hand side
             if not isinstance(t, Sequence):
-                lhs = t.to_affine_matrix(current_input_axes, current_output_axes)
-            else:
                 lhs, adjusted_current_output_axes = t._to_affine_matrix_wrapper(
                     current_input_axes, current_output_axes, _nested_sequence=True
                 )
                 current_output_axes = adjusted_current_output_axes
+            else:
+                lhs = t.to_affine_matrix(current_input_axes, current_output_axes)
             # # in the case of nested Sequence transformations, only the very last transformation in the outer sequence
             # # will force the output to be the one specified by the user. To identify the original call from the
             # # nested calls we use the _nested_sequence flag
