@@ -1899,58 +1899,6 @@ class SpatialData:
             for k, v in sorted_elements:
                 descr += f"{h('empty_line')}"
                 descr_class = v.__class__.__name__
-                if attr == "shapes":
-                    descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} " f"shape: {v.shape} (2D shapes)"
-                elif attr == "points":
-                    length: int | None = None
-                    if len(v.dask) == 1:
-                        name, layer = v.dask.items().__iter__().__next__()
-                        if "read-parquet" in name:
-                            t = layer.creation_info["args"]
-                            assert isinstance(t, tuple)
-                            assert len(t) == 1
-                            parquet_file = t[0]
-                            table = read_parquet(parquet_file)
-                            length = len(table)
-                        else:
-                            # length = len(v)
-                            length = None
-                    else:
-                        length = None
-
-                    n = len(get_axes_names(v))
-                    dim_string = f"({n}D points)"
-
-                    assert len(v.shape) == 2
-                    if length is not None:
-                        shape_str = f"({length}, {v.shape[1]})"
-                    else:
-                        shape_str = (
-                            "("
-                            + ", ".join([str(dim) if not isinstance(dim, Delayed) else "<Delayed>" for dim in v.shape])
-                            + ")"
-                        )
-                    descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} " f"with shape: {shape_str} {dim_string}"
-                elif attr == "tables":
-                    descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class} {v.shape}"
-                else:
-                    if isinstance(v, DataArray):
-                        descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{''.join(v.dims)}] {v.shape}"
-                    elif isinstance(v, DataTree):
-                        shapes = []
-                        dims: str | None = None
-                        for pyramid_level in v:
-                            dataset_names = list(v[pyramid_level].keys())
-                            assert len(dataset_names) == 1
-                            dataset_name = dataset_names[0]
-                            vv = v[pyramid_level][dataset_name]
-                            shape = vv.shape
-                            if dims is None:
-                                dims = "".join(vv.dims)
-                            shapes.append(shape)
-                        descr += f"{h(attr + 'level1.1')}{k!r}: {descr_class}[{dims}] " f"{', '.join(map(str, shapes))}"
-                    else:
-                        raise TypeError(f"Unknown type {type(v)}")
             if last_attr is True:
                 descr = descr.replace(h("empty_line"), "\n  ")
             else:
@@ -1978,8 +1926,6 @@ class SpatialData:
                     assert isinstance(transformations, dict)
                     target_css = transformations.keys()
                     if cs in target_css:
-                        if k not in elements_in_cs:
-                            elements_in_cs[k] = []
                         elements_in_cs[k].append(name)
             for element_names in elements_in_cs.values():
                 element_names.sort(key=_natural_keys)
@@ -2006,9 +1952,7 @@ class SpatialData:
             descr += "\nwith the following Dask-backed elements not being self-contained:"
             description = self.elements_are_self_contained()
             for _, element_name, element in self.gen_elements():
-                if not description[element_name]:
-                    backing_files = ", ".join(get_dask_backing_files(element))
-                    descr += f"\n    ▸ {element_name}: {backing_files}"
+                pass
 
         if self.path is not None:
             elements_only_in_sdata, elements_only_in_zarr = self._symmetric_difference_with_zarr_store()
