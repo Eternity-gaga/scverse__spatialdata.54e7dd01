@@ -229,7 +229,7 @@ def labeled_particles(
     )
 
     if return_density:
-        dens = _generate_density(sigma * 2, ndim)
+        dens = _generate_density(sigma // 2, ndim)
         densities = _structure_at_coordinates(shape, points, dens, reduce_fn=np.maximum, dtype=np.float32)
 
         return labels, densities, points, values
