@@ -258,21 +258,6 @@ class ImageTilesDataset(Dataset):
             df[self.IMAGE_KEY] = image_name
             index_df.append(df)
 
-            if table_name is not None:
-                table_subset = filtered_table[filtered_table.obs[region_key] == region_name]
-                circles_sdata = SpatialData.init_from_elements(
-                    {region_name: circles}, tables={"table": table_subset.copy()}
-                )
-                _, table = join_spatialelement_table(
-                    sdata=circles_sdata,
-                    spatial_element_names=region_name,
-                    table_name="table",
-                    how="left",
-                    match_rows="left",
-                )
-                # get index dictionary, with `instance_id`, `cs`, `region`, and `image`
-                tables_l.append(table)
-
         # concatenate and assign to self
         self.tiles_coords = pd.concat(tile_coords_df).reset_index(drop=True)
         self.dataset_index = pd.concat(index_df).reset_index(drop=True)
