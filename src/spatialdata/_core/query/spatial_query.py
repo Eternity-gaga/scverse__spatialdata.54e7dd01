@@ -979,8 +979,6 @@ def _(
     polygon_gdf = _get_polygon_in_intrinsic_coordinates(element, target_coordinate_system, polygon)
     polygon = polygon_gdf["geometry"].iloc[0]
 
-    buffered = to_polygons(element) if ShapesModel.RADIUS_KEY in element.columns else element
-
     OLD_INDEX = "__old_index"
     if OLD_INDEX in buffered.columns:
         assert np.all(element[OLD_INDEX] == buffered.index)
@@ -1007,7 +1005,6 @@ def _(
     transformation = get_transformation(buffered, target_coordinate_system)
     queried_shapes = ShapesModel.parse(queried_shapes)
     set_transformation(queried_shapes, transformation, target_coordinate_system)
-    t = get_transformation(queried_shapes, get_all=True)
     assert isinstance(t, dict)
     set_transformation(queried_shapes, t.copy(), set_all=True)
     return queried_shapes
