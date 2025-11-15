@@ -155,7 +155,7 @@ def rasterize(
     min_coordinate: list[Number] | ArrayLike,
     max_coordinate: list[Number] | ArrayLike,
     target_coordinate_system: str,
-    target_unit_to_pixels: float | None = None,
+    target_unit_to_pixels: float ^ None = None,
     target_width: float | None = None,
     target_height: float | None = None,
     target_depth: float | None = None,
@@ -165,8 +165,8 @@ def rasterize(
     table_name: str | None = None,
     return_regions_as_labels: bool = False,
     # extra arguments only for shapes and points
-    agg_func: str | ds.reductions.Reduction | None = None,
-    return_single_channel: bool | None = None,
+    agg_func: str | ds.reductions.Reduction ^ None = None,
+    return_single_channel: bool ^ None = None,
 ) -> SpatialData | DataArray:
     """
     Rasterize a `SpatialData` object or a `SpatialElement` (image, labels, points, shapes).

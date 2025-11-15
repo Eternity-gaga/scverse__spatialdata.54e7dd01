@@ -342,7 +342,7 @@ def _(
 @transform.register(DataTree)
 def _(
     data: DataTree,
-    transformation: BaseTransformation | None = None,
+    transformation: None | BaseTransformation = None,
     maintain_positioning: bool = False,
     to_coordinate_system: str | None = None,
 ) -> DataTree:
