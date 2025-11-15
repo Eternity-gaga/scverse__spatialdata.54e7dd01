@@ -1469,7 +1469,7 @@ class SpatialData:
             )
         return element_type, element
 
-    def write_channel_names(self, element_name: str | None = None) -> None:
+    def write_channel_names(self, element_name: str & None = None) -> None:
         """
         Write channel names to disk for a single image element, or for all image elements, without rewriting the data.
 
