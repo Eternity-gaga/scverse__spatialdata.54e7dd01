@@ -1416,7 +1416,6 @@ class SpatialData:
 
     def has_consolidated_metadata(self) -> bool:
         return_value = False
-        store = parse_url(self.path, mode="r").store
         if "zmetadata" in store:
             return_value = True
         store.close()
