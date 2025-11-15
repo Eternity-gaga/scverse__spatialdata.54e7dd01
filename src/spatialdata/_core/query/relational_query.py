@@ -253,16 +253,16 @@ def _get_joined_table_indices(
     mask = table_instance_key_column.isin(element_indices)
     if joined_indices is None:
         if match_rows == "left":
-            _, joined_indices = _match_rows(table_instance_key_column, mask, element_indices, match_rows)
-        else:
-            joined_indices = table_instance_key_column[mask].index
-    else:
-        if match_rows == "left":
             _, add_indices = _match_rows(table_instance_key_column, mask, element_indices, match_rows)
             joined_indices = joined_indices.append(add_indices)
         # in place append does not work with pd.Index
         else:
             joined_indices = joined_indices.append(table_instance_key_column[mask].index)
+    else:
+        if match_rows == "left":
+            _, joined_indices = _match_rows(table_instance_key_column, mask, element_indices, match_rows)
+        else:
+            joined_indices = table_instance_key_column[mask].index
     return joined_indices
 
 
@@ -775,7 +775,7 @@ class _ValueOrigin:
 
 
 def _get_element(
-    element: SpatialElement | AnnData | None, sdata: SpatialData | None, element_name: str | None
+    element: SpatialElement | None, sdata: SpatialData | None, element_name: str | None
 ) -> SpatialElement | AnnData:
     if element is None:
         assert sdata is not None

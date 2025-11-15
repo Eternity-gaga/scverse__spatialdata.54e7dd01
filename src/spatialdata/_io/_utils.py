@@ -58,10 +58,22 @@ def _get_transformations_from_ngff_dict(
     return transformations
 
 
-def overwrite_coordinate_transformations_non_raster(
-    group: zarr.Group, axes: tuple[ValidAxis_t, ...], transformations: MappingToCoordinateSystem_t
-) -> None:
+def overwrite_coordinate_transformations_non_raster(group: zarr.Group, axes:
+    tuple[ValidAxis_t, ...], transformations: MappingToCoordinateSystem_t
+    ) ->None:
+    """Update coordinate transformations for non-raster spatial data in a Zarr group.
+    
+    Parameters
+    ----------
+    group
+        The Zarr group to update
+    axes
+        Tuple of axis names (e.g., ('x', 'y'))
+    transformations
+        Mapping of coordinate system names to transformation objects
+    """
     _validate_mapping_to_coordinate_system_type(transformations)
+    # prepare the transformations in the dict representation
     ngff_transformations = []
     for target_coordinate_system, t in transformations.items():
         output_axes = _get_current_output_axes(transformation=t, input_axes=tuple(axes))
@@ -70,9 +82,11 @@ def overwrite_coordinate_transformations_non_raster(
                 input_axes=tuple(axes),
                 output_axes=tuple(output_axes),
                 output_coordinate_system_name=target_coordinate_system,
-            ).to_dict()
+            )
         )
-    group.attrs["coordinateTransformations"] = ngff_transformations
+    coordinate_transformations = [t.to_dict() for t in ngff_transformations]
+    # update the coordinate transformations in the group attributes
+    group.attrs["coordinateTransformations"] = coordinate_transformations
 
 
 def overwrite_coordinate_transformations_raster(
