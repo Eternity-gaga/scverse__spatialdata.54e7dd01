@@ -18,14 +18,14 @@ if TYPE_CHECKING:
     from spatialdata.transformations.transformations import Affine, BaseTransformation, Scale
 
 
-def _get_transformations_from_dict_container(dict_container: Any) -> MappingToCoordinateSystem_t | None:
+def _get_transformations_from_dict_container(dict_container: Any) ->(
+    MappingToCoordinateSystem_t | None):
+    """TODO: Implement this function"""
     from spatialdata.models._utils import TRANSFORM_KEY
 
     if TRANSFORM_KEY in dict_container:
-        d = dict_container[TRANSFORM_KEY]
-        return d  # type: ignore[no-any-return]
-    else:
-        return None
+        return dict_container[TRANSFORM_KEY]
+    return None
 
 
 def _get_transformations_xarray(e: DataArray) -> MappingToCoordinateSystem_t | None:
