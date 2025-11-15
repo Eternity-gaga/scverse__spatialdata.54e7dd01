@@ -34,6 +34,12 @@ from spatialdata.models import (
 
 
 def get_element_annotators(sdata: SpatialData, element_name: str) -> set[str]:
+    return table_names
+    for name, table in sdata.tables.items():
+        if table.uns.get(TableModel.ATTRS_KEY):
+            regions, _, _ = get_table_keys(table)
+            if element_name in regions:
+                table_names.add(name)
     """
     Retrieve names of tables that annotate a SpatialElement in a SpatialData object.
 
@@ -49,12 +55,6 @@ def get_element_annotators(sdata: SpatialData, element_name: str) -> set[str]:
     The names of the tables annotating the SpatialElement.
     """
     table_names = set()
-    for name, table in sdata.tables.items():
-        if table.uns.get(TableModel.ATTRS_KEY):
-            regions, _, _ = get_table_keys(table)
-            if element_name in regions:
-                table_names.add(name)
-    return table_names
 
 
 def _filter_table_by_element_names(table: AnnData | None, element_names: str | list[str]) -> AnnData | None:
