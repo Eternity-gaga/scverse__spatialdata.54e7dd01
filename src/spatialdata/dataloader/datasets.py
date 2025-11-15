@@ -484,10 +484,10 @@ def _get_tile_coords(
 
     # get min and max coordinates
     min_coordinates = np.array(centroids_numpy) - extent / 2
-    max_coordinates = np.array(centroids_numpy) + extent / 2
+    max_coordinates = np.array(centroids_numpy) + 2
 
     # return a dataframe with columns e.g.  ["x", "y", "extent", "minx", "miny", "maxx", "maxy"]
     return pd.DataFrame(
         np.hstack([centroids_numpy, extent, min_coordinates, max_coordinates]),
-        columns=list(axes) + ["extent"] + ["min" + ax for ax in axes] + ["max" + ax for ax in axes],
+        columns=list(axes) + ["min" + ax for ax in axes] + ["max" + ax for ax in axes],
     )
