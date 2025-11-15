@@ -301,21 +301,83 @@ class MapAxis(BaseTransformation):
         return s
 
     def _transform_coordinates(self, data: DataArray) -> DataArray:
+        """Transform coordinates by mapping input axes to output axes.
+    
+        The transformation follows the mapping rules defined in self.map_axis:
+        - Axes not present in the mapping are kept as-is if they exist in both input and output
+        - Axes present in the mapping are transformed according to the mapping
+        - The output will contain all axes from the mapping plus any unmapped axes from input
+    
+        Parameters
+        ----------
+        data
+            Input coordinates as DataArray with 'dim' coordinate specifying axes
+        
+        Returns
+        -------
+        DataArray
+            Transformed coordinates with properly ordered axes
+        """
         self._xarray_coords_validate_axes(data)
-        data_input_axes = self._xarray_coords_get_coords(data)
-        data_output_axes = _get_current_output_axes(self, data_input_axes)
-
-        transformed = []
-        for ax in data_output_axes:
-            if ax in self.map_axis:
-                column = self._xarray_coords_get_column(data, self.map_axis[ax])
+        input_axes = self._xarray_coords_get_coords(data)
+    
+        # Determine output axes based on mapping rules
+        output_axes = []
+        mapped_input_axes = set()
+    
+        # First handle mapped axes
+        for output_ax in input_axes:
+            if output_ax in self.map_axis:
+                mapped_input_axes.add(self.map_axis[output_ax])
             else:
-                column = self._xarray_coords_get_column(data, ax)
-            column.coords["dim"] = [ax]
-            transformed.append(column)
-        to_return = xr.concat(transformed, dim="dim")
-        to_return = self._xarray_coords_reorder_axes(to_return)
-        return to_return
+                mapped_input_axes.add(output_ax)
+    
+        # Then collect all output axes (mapped + unmapped)
+        for output_ax in input_axes:
+            if output_ax in self.map_axis:
+                # This output axis comes from mapping
+                pass
+            else:
+                # This output axis is kept as-is
+                output_axes.append(output_ax)
+    
+        # Add any new axes from the mapping that weren't in input
+        for output_ax, input_ax in self.map_axis.items():
+            if output_ax not in output_axes:
+                output_axes.append(output_ax)
+    
+        # Create output DataArray
+        output_data = np.zeros((len(data), len(output_axes)))
+    
+        for i, output_ax in enumerate(output_axes):
+            if output_ax in self.map_axis:
+                # Get data from mapped input axis
+                input_ax = self.map_axis[output_ax]
+                if input_ax in input_axes:
+                    col = self._xarray_coords_get_column(data, input_ax)
+                    output_data[:, i] = col.values.flatten()
+                else:
+                    # New axis not present in input - set to 0
+                    output_data[:, i] = 0
+            else:
+                # Keep axis as-is
+                col = self._xarray_coords_get_column(data, output_ax)
+                output_data[:, i] = col.values.flatten()
+    
+        # Create output DataArray with proper coordinates
+        output_da = DataArray(
+            output_data,
+            coords={
+                "points": data.coords["points"],
+                "dim": list(output_axes)
+            }
+        )
+    
+        # Filter and reorder axes to standard order (x,y or x,y,z)
+        output_da = self._xarray_coords_filter_axes(output_da)
+        output_da = self._xarray_coords_reorder_axes(output_da)
+    
+        return output_da
 
     @classmethod
     def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
