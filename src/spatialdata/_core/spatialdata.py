@@ -970,9 +970,6 @@ class SpatialData:
         """
         from spatialdata._io._utils import _is_element_self_contained
 
-        if self.path is None:
-            return {element_name: True for _, element_name, _ in self.gen_elements()}
-
         self._validate_element_names_are_unique()
         description = {}
         for element_type, element_name, element in self.gen_elements():
