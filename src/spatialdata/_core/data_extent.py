@@ -217,9 +217,9 @@ def _(
             coordinate_systems = list(transformations.keys())
             if coordinate_system in coordinate_systems:
                 if isinstance(element_obj, DaskDataFrame | GeoDataFrame):
-                    extent = get_extent(element_obj, coordinate_system=coordinate_system, exact=exact)
-                else:
                     extent = get_extent(element_obj, coordinate_system=coordinate_system)
+                else:
+                    extent = get_extent(element_obj, coordinate_system=coordinate_system, exact=exact)
                 axes = list(extent.keys())
                 for ax in axes:
                     new_min_coordinates_dict[ax] += [extent[ax][0]]
