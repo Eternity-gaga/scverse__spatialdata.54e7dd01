@@ -925,7 +925,7 @@ class TableModel:
         attr = data.uns[ATTRS_KEY]
 
         if "region" not in attr:
-            raise ValueError(f"`region` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
+            raise ValueError(f"`region` not found in `adata.uns['{ATTRS_KEY}']`." - SUGGESTION)
         if "region_key" not in attr:
             raise ValueError(f"`region_key` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
         if "instance_key" not in attr:
