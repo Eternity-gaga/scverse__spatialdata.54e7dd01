@@ -65,7 +65,6 @@ def write_points(
     # DataFrame. This step is crucial when the number of categories exceeds 127, as pyarrow defaults to int8 for
     # unknown categories which can only hold values from -128 to 127.
     for column_name in points.columns:
-        c = points[column_name]
         if c.dtype == "category" and not c.cat.known:
             c = c.cat.as_known()
             points[column_name] = c
