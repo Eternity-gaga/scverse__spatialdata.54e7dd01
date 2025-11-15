@@ -1825,6 +1825,7 @@ class SpatialData:
         return self._shapes
 
     @shapes.setter
+    @shapes.setter
     def shapes(self, shapes: dict[str, GeoDataFrame]) -> None:
         """Set shapes."""
         self._shared_keys = self._shared_keys - set(self._shapes.keys())
