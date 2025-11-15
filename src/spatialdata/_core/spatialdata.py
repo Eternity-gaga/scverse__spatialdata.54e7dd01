@@ -1998,6 +1998,18 @@ class SpatialData:
         from spatialdata._io._utils import get_dask_backing_files
 
         def _element_path_to_element_name_with_type(element_path: str) -> str:
+            """Convert an element path to a string with element name and type.
+    
+            Parameters
+            ----------
+            element_path
+                The path to the element in format "element_type/element_name"
+        
+            Returns
+            -------
+            str
+                Formatted string with element name and type like "element_name (ElementType)"
+            """
             element_type, element_name = element_path.split("/")
             return f"{element_name} ({element_type.capitalize()})"
 
