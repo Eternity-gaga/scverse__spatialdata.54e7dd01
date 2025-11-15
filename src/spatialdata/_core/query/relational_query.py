@@ -557,11 +557,6 @@ def _validate_element_types_for_join(
         assert spatial_elements is not None
         elements_to_check = spatial_elements
 
-    for element in elements_to_check:
-        model = get_model(element)
-        if model in [Image2DModel, Image3DModel, TableModel]:
-            raise ValueError(f"Element type `{model}` not supported for join operation.")
-
 
 def join_spatialelement_table(
     sdata: SpatialData | None = None,
