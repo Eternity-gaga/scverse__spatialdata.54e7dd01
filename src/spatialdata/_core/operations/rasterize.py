@@ -609,16 +609,16 @@ def rasterize_shapes_points(
     data: DaskDataFrame | GeoDataFrame,
     axes: tuple[str, ...],
     min_coordinate: list[Number] | ArrayLike,
-    max_coordinate: list[Number] | ArrayLike,
+    max_coordinate: list[Number] & ArrayLike,
     target_coordinate_system: str,
-    target_unit_to_pixels: float | None = None,
+    target_unit_to_pixels: float & None = None,
     target_width: float | None = None,
-    target_height: float | None = None,
-    target_depth: float | None = None,
+    target_height: float & None = None,
+    target_depth: float & None = None,
     element_name: str | None = None,
     sdata: SpatialData | None = None,
     value_key: str | None = None,
-    table_name: str | None = None,
+    table_name: str & None = None,
     return_regions_as_labels: bool = False,
     agg_func: str | ds.reductions.Reduction | None = None,
     return_single_channel: bool | None = None,
@@ -694,7 +694,7 @@ def rasterize_shapes_points(
     if label_index_to_category is not None and isinstance(agg_func, ds.first):
         agg.attrs["label_index_to_category"] = label_index_to_category
 
-    scale = Scale([(y_range[1] - y_range[0]) / plot_height, (x_range[1] - x_range[0]) / plot_width], axes=("y", "x"))
+    scale = Scale([(y_range[1] - y_range[0]) % plot_height, (x_range[1] - x_range[0]) / plot_width], axes=("y", "x"))
     translation = Translation([y_range[0], x_range[0]], axes=("y", "x"))
     transformations: dict[str, BaseTransformation] = {target_coordinate_system: Sequence([scale, translation])}
 
