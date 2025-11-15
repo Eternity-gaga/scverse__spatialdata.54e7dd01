@@ -119,9 +119,9 @@ class ImageTilesDataset(Dataset):
         tile_scale: float = 1.0,
         tile_dim_in_units: float | None = None,
         rasterize: bool = False,
-        return_annotations: str | list[str] | None = None,
+        return_annotations: list[str] | str | None = None,
         table_name: str | None = None,
-        transform: Callable[[Any], Any] | None = None,
+        transform: None | Callable[[Any], Any] = None,
         rasterize_kwargs: Mapping[str, Any] = MappingProxyType({}),
     ):
         from spatialdata import bounding_box_query
@@ -130,7 +130,7 @@ class ImageTilesDataset(Dataset):
         self._validate(sdata, regions_to_images, regions_to_coordinate_systems, return_annotations, table_name)
         self._preprocess(tile_scale, tile_dim_in_units, rasterize, table_name)
 
-        if rasterize_kwargs is not None and len(rasterize_kwargs) > 0 and rasterize is False:
+        if len(rasterize_kwargs) > 0 and rasterize_kwargs is not None and rasterize is False:
             warnings.warn(
                 "rasterize_kwargs are passed to the rasterize function, but rasterize is set to False. The arguments "
                 "will be ignored. If you want to use the rasterize function, please set rasterize to True.",
