@@ -303,27 +303,45 @@ def _(
 
 
 @transform.register(DataArray)
-def _(
-    data: DataArray,
-    transformation: BaseTransformation | None = None,
-    maintain_positioning: bool = False,
-    to_coordinate_system: str | None = None,
-) -> DataArray:
+def _(data: DataArray, transformation: (BaseTransformation | None)=None,
+    maintain_positioning: bool=False, to_coordinate_system: (str | None)=None
+    ) ->DataArray:
+    """TODO: Implement this function"""
     transformation, to_coordinate_system = _validate_target_coordinate_systems(
         data, transformation, maintain_positioning, to_coordinate_system
     )
-    schema = get_model(data)
+    
+    from spatialdata.models._utils import TRANSFORM_KEY
     from spatialdata.transformations import get_transformation
-
-    kwargs = {"prefilter": False, "order": 0}
-    axes = get_axes_names(data)
+    from spatialdata.transformations.transformations import Identity
+    
+    # Get channel names if present
+    channel_names = get_channel_names(data) if "c" in data.dims else None
+    
+    # Transform the raster data
     transformed_dask, raster_translation = _transform_raster(
-        data=data.data, axes=axes, transformation=transformation, **kwargs
+        data=data.data,
+        axes=data.dims,
+        transformation=transformation,
+        order=0 if data.attrs.get("_is_label", False) else 1
     )
-    c_coords = data.indexes["c"].values if "c" in data.indexes else None
-    # mypy thinks that schema could be ShapesModel, PointsModel, ...
-    transformed_data = schema.parse(transformed_dask, dims=axes, c_coords=c_coords)  # type: ignore[call-arg]
-    assert isinstance(transformed_data, DataArray)
+    
+    # Create new DataArray with transformed data
+    transformed_data = DataArray(
+        transformed_dask,
+        dims=data.dims,
+        name=data.name,
+        attrs={TRANSFORM_KEY: {DEFAULT_COORDINATE_SYSTEM: Identity()}}
+    )
+    
+    # Copy over channel coordinates if present
+    if channel_names is not None:
+        transformed_data = transformed_data.assign_coords(c=channel_names)
+    
+    # Copy other attributes
+    transformed_data.attrs.update(data.attrs)
+    
+    # Handle transformations
     old_transformations = get_transformation(data, get_all=True)
     assert isinstance(old_transformations, dict)
     _set_transformation_for_transformed_elements(
@@ -334,8 +352,7 @@ def _(
         maintain_positioning=maintain_positioning,
         to_coordinate_system=to_coordinate_system,
     )
-    transformed_data = compute_coordinates(transformed_data)
-    schema().validate(transformed_data)
+    
     return transformed_data
 
 
