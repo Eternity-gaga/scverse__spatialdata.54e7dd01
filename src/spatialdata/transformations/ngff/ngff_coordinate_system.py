@@ -173,7 +173,7 @@ class NgffCoordinateSystem:
         """compute a hash the object"""
         return hash(frozenset(self.to_dict()))
 
-    def has_axis(self, name: str) -> bool:
+    def has_axis(self, name: str) ->bool:
         """
         Check the coordinate system has an axis of the given name.
 
