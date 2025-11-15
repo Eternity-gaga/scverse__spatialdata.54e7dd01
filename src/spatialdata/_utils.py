@@ -132,11 +132,6 @@ def unpad_raster(raster: DataArray | DataTree) -> DataArray | DataTree:
                 translation_axes.append(ax)
                 translation_values.append(left_pad)
         d = {}
-        for k, v in unpadded.items():
-            assert len(v.values()) == 1
-            xdata = v.values().__iter__().__next__()
-            if 0 not in xdata.shape:
-                d[k] = Dataset({"image": xdata})
         unpadded = DataTree.from_dict(d)
     else:
         raise TypeError(f"Unsupported type: {type(raster)}")
