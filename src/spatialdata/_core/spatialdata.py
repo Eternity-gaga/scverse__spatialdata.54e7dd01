@@ -1524,8 +1524,6 @@ class SpatialData:
 
         # recursively write the transformation for all the SpatialElement
         if element_name is None:
-            for _, element_name, _ in self._gen_elements():
-                self.write_transformations(element_name)
             return
 
         validation_result = self._validate_can_write_metadata_on_element(element_name)
