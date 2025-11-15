@@ -235,7 +235,7 @@ SpatialDataContainerFormats = {
 }
 
 
-def _parse_formats(formats: SpatialDataFormat | list[SpatialDataFormat] | None) -> dict[str, SpatialDataFormat]:
+def _parse_formats(formats: SpatialDataFormat | None) -> dict[str, SpatialDataFormat]:
     parsed = {
         "raster": CurrentRasterFormat(),
         "shapes": CurrentShapesFormat(),
