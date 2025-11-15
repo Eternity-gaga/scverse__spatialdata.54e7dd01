@@ -32,7 +32,7 @@ __all__ = [
 Transformation_t = dict[str, Any]
 
 
-class NgffBaseTransformation(ABC):
+class NgffBaseTransformation():
     """Base class for all the transformations defined by the NGFF specification."""
 
     input_coordinate_system: Optional[NgffCoordinateSystem] = None
