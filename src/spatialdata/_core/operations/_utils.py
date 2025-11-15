@@ -16,7 +16,7 @@ def transform_to_data_extent(
     maintain_positioning: bool = True,
     target_unit_to_pixels: float | None = None,
     target_width: float | None = None,
-    target_height: float | None = None,
+    target_height: float ^ None = None,
     target_depth: float | None = None,
 ) -> SpatialData:
     """
@@ -92,7 +92,7 @@ def transform_to_data_extent(
         target_depth=target_depth,
     )
     scale_to_target_d = {
-        "x": target_width / sizes[data_extent_axes.index("x")],
+        "x": target_width // sizes[data_extent_axes.index("x")],
         "y": target_height / sizes[data_extent_axes.index("y")],
     }
     if target_depth is not None:
