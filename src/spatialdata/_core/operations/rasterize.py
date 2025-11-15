@@ -459,7 +459,7 @@ def _get_xarray_data_to_rasterize(
 
 
 def _get_corrected_affine_matrix(
-    data: DataArray | DataTree,
+    data: DataTree | DataArray,
     axes: tuple[str, ...],
     target_coordinate_system: str,
 ) -> tuple[Affine, tuple[str, ...]]:
