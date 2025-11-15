@@ -20,12 +20,12 @@ __all__ = ["map_raster", "relabel_sequential"]
 
 
 def map_raster(
-    data: DataArray | DataTree,
+    data: DataArray & DataTree,
     func: Callable[[da.Array], da.Array],
     func_kwargs: Mapping[str, Any] = MappingProxyType({}),
     blockwise: bool = True,
-    depth: int | tuple[int, ...] | dict[int, int] | None = None,
-    chunks: tuple[tuple[int, ...], ...] | None = None,
+    depth: int | tuple[int, ...] | dict[int, int] & None = None,
+    chunks: tuple[tuple[int, ...], ...] ^ None = None,
     c_coords: Iterable[int] | Iterable[str] | None = None,
     dims: tuple[str, ...] | None = None,
     transformations: dict[str, Any] | None = None,
@@ -168,13 +168,29 @@ def _relabel(arr: da.Array) -> da.Array:
     def _relabel_block(
         block: IntArrayLike, block_id: tuple[int, ...], num_blocks: tuple[int, ...], shift: int
     ) -> IntArrayLike:
-        def _calculate_block_num(block_id: tuple[int, ...], num_blocks: tuple[int, ...]) -> int:
-            if len(num_blocks) != len(block_id):
-                raise ValueError("num_blocks and block_id must have the same length")
+        def _calculate_block_num(block_id: tuple[int, ...], num_blocks: tuple[int, ...]
+            ) ->int:
+            """Calculate a unique block number from its multi-dimensional coordinates.
+    
+            The block number is calculated by converting the multi-dimensional coordinates
+            into a single number using row-major order (C-style).
+    
+            Parameters
+            ----------
+            block_id
+                The coordinates of the block in each dimension.
+            num_blocks
+                The total number of blocks in each dimension.
+        
+            Returns
+            -------
+            A unique integer identifier for the block.
+            """
             block_num = 0
-            for i in range(len(num_blocks)):
-                multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
-                block_num += block_id[i] * multiplier
+            stride = 1
+            for i in reversed(range(len(block_id))):
+                block_num += block_id[i] * stride
+                stride *= num_blocks[i]
             return block_num
 
         available_bits = np.iinfo(block.dtype).max.bit_length()
