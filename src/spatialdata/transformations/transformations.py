@@ -346,16 +346,17 @@ class MapAxis(BaseTransformation):
 
 
 class Translation(BaseTransformation):
-    def __init__(self, translation: Union[list[Number], ArrayLike], axes: tuple[ValidAxis_t, ...]) -> None:
-        from spatialdata._utils import _parse_list_into_array
 
-        self.translation = _parse_list_into_array(translation)
+    def to_translation_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(axes)
-        self.axes = axes
-        assert len(self.translation) == len(self.axes)
-
-    def inverse(self) -> BaseTransformation:
-        return Translation(-self.translation, self.axes)
+        v = []
+        for ax in axes:
+            if ax not in self.axes:
+                v.append(0.0)
+            else:
+                i = self.axes.index(ax)
+                v.append(self.translation[i])
+        return np.array(v)
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
         self.validate_axes(input_axes)
@@ -370,20 +371,13 @@ class Translation(BaseTransformation):
                     if ax_out in self.axes:
                         m[i_out, -1] = self.translation[self.axes.index(ax_out)]
         return m
+    def __init__(self, translation: Union[list[Number], ArrayLike], axes: tuple[ValidAxis_t, ...]) -> None:
+        from spatialdata._utils import _parse_list_into_array
 
-    def to_translation_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
+        self.translation = _parse_list_into_array(translation)
         self.validate_axes(axes)
-        v = []
-        for ax in axes:
-            if ax not in self.axes:
-                v.append(0.0)
-            else:
-                i = self.axes.index(ax)
-                v.append(self.translation[i])
-        return np.array(v)
-
-    def _repr_transformation_description(self, indent: int = 0) -> str:
-        return f"({', '.join(self.axes)})\n{self._indent(indent)}{self.translation}"
+        self.axes = axes
+        assert len(self.translation) == len(self.axes)
 
     def _transform_coordinates(self, data: DataArray) -> DataArray:
         self._xarray_coords_validate_axes(data)
@@ -404,6 +398,19 @@ class Translation(BaseTransformation):
         assert input_axes == output_axes
         return Translation(translation=t.translation, axes=input_axes)
 
+    def inverse(self) -> BaseTransformation:
+        return Translation(-self.translation, self.axes)
+
+    def __eq__(self, other: Any) -> bool:
+        return (
+            isinstance(other, Translation)
+            and np.allclose(self.translation, other.translation)
+            and self.axes == other.axes
+        )
+
+    def _repr_transformation_description(self, indent: int = 0) -> str:
+        return f"({', '.join(self.axes)})\n{self._indent(indent)}{self.translation}"
+
     def to_ngff(
         self,
         input_axes: tuple[ValidAxis_t, ...],
@@ -423,13 +430,6 @@ class Translation(BaseTransformation):
             input_coordinate_system=input_cs, output_coordinate_system=output_cs, translation=new_translation_vector
         )
         return ngff_transformation
-
-    def __eq__(self, other: Any) -> bool:
-        return (
-            isinstance(other, Translation)
-            and np.allclose(self.translation, other.translation)
-            and self.axes == other.axes
-        )
 
 
 class Scale(BaseTransformation):
