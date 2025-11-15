@@ -742,8 +742,6 @@ def _(
                         feature_key=feature_key,
                     )
                 )
-    if len(output) == 0:
-        return None
     if len(output) == 1:
         return output[0]
     return output
