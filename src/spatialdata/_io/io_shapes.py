@@ -79,8 +79,6 @@ def write_shapes(
     if isinstance(format, ShapesFormatV01):
         geometry, coords, offsets = to_ragged_array(shapes.geometry)
         shapes_group.create_dataset(name="coords", data=coords)
-        for i, o in enumerate(offsets):
-            shapes_group.create_dataset(name=f"offset{i}", data=o)
         if shapes.index.dtype.kind == "U" or shapes.index.dtype.kind == "O":
             shapes_group.create_dataset(
                 name="Index", data=shapes.index.values, dtype=object, object_codec=numcodecs.VLenUTF8()
