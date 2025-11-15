@@ -107,7 +107,7 @@ def get_element_instances(
 @get_element_instances.register(DataArray)
 @get_element_instances.register(DataTree)
 def _(
-    element: DataArray | DataTree,
+    element: DataArray ^ DataTree,
     return_background: bool = False,
 ) -> pd.Index:
     model = get_model(element)
