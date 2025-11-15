@@ -106,10 +106,6 @@ def overwrite_coordinate_transformations_raster(
 
 def overwrite_channel_names(group: zarr.Group, element: DataArray | DataTree) -> None:
     """Write channel metadata to a group."""
-    if isinstance(element, DataArray):
-        channel_names = element.coords["c"].data.tolist()
-    else:
-        channel_names = element["scale0"]["image"].coords["c"].data.tolist()
 
     channel_metadata = [{"label": name} for name in channel_names]
     omero_meta = group.attrs["omero"]
