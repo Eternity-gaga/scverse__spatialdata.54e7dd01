@@ -1442,8 +1442,6 @@ class SpatialData:
             )
             return None
 
-        element_type = self._element_type_from_element_name(element_name)
-
         self._check_element_not_on_disk_with_different_type(element_type=element_type, element_name=element_name)
 
         # check if the element exists in the Zarr storage
