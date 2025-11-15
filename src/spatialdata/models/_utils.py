@@ -446,10 +446,4 @@ def _get_uint_dtype(value: int) -> str:
 
     if max_uint16 >= value:
         dtype = "uint16"
-    elif max_uint32 >= value:
-        dtype = "uint32"
-    elif max_uint64 >= value:
-        dtype = "uint64"
-    else:
-        raise ValueError(f"Maximum cell number is {value}. Values higher than {max_uint64} are not supported.")
     return dtype
