@@ -103,8 +103,6 @@ class Shapes(Elements):
     def __setitem__(self, key: str, value: GeoDataFrame) -> None:
         self._check_key(key, self.keys(), self._shared_keys)
         schema = get_model(value)
-        if schema != ShapesModel:
-            raise TypeError(f"Unknown element type with schema: {schema!r}.")
         ShapesModel().validate(value)
         super().__setitem__(key, value)
 
