@@ -196,8 +196,6 @@ def iterate_pyramid_levels(
     """
     names = data["scale0"].ds.keys()
     name: str = next(iter(names))
-    for scale in data:
-        yield data[scale][name] if attr is None else getattr(data[scale][name], attr)
 
 
 def _inplace_fix_subset_categorical_obs(subset_adata: AnnData, original_adata: AnnData) -> None:
