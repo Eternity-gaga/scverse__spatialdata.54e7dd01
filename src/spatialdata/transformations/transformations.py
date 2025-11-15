@@ -193,11 +193,12 @@ class BaseTransformation(ABC):
 
 
 class Identity(BaseTransformation):
-    def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
+
+    def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...],
+        output_axes: tuple[ValidAxis_t, ...]) ->ArrayLike:
+        """Return identity matrix matching input/output dimensions."""
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        if not all(ax in output_axes for ax in input_axes):
-            raise ValueError("Input axes must be a subset of output axes.")
         m = self._empty_affine_matrix(input_axes, output_axes)
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
@@ -205,27 +206,29 @@ class Identity(BaseTransformation):
                     m[i_out, i_in] = 1
         return m
 
-    def inverse(self) -> BaseTransformation:
+    def inverse(self) ->BaseTransformation:
+        """Return self since identity is its own inverse."""
         return self
 
-    def _repr_transformation_description(self, indent: int = 0) -> str:
+    def _repr_transformation_description(self, indent: int=0) ->str:
+        """Return simple string representation."""
         return ""
 
-    def _transform_coordinates(self, data: DataArray) -> DataArray:
+    def _transform_coordinates(self, data: DataArray) ->DataArray:
+        """Return input unchanged."""
         return data
 
     @classmethod
-    def _from_ngff(cls, t: NgffBaseTransformation) -> BaseTransformation:
+    def _from_ngff(cls, t: NgffBaseTransformation) ->BaseTransformation:
+        """Convert from NGFF format (no parameters needed)."""
         assert isinstance(t, NgffIdentity)
         return Identity()
 
-    def to_ngff(
-        self,
-        input_axes: tuple[ValidAxis_t, ...],
-        output_axes: tuple[ValidAxis_t, ...],
-        unit: str | None = None,
-        output_coordinate_system_name: str | None = None,
-    ) -> NgffBaseTransformation:
+    def to_ngff(self, input_axes: tuple[ValidAxis_t, ...], output_axes:
+        tuple[ValidAxis_t, ...], unit: (str | None)=None,
+        output_coordinate_system_name: (str | None)=None
+        ) ->NgffBaseTransformation:
+        """Convert to NGFF format."""
         input_cs = self._get_default_coordinate_system(axes=input_axes, unit=unit)
         output_cs = self._get_default_coordinate_system(
             axes=output_axes,
@@ -233,10 +236,13 @@ class Identity(BaseTransformation):
             name=output_coordinate_system_name,
             default_to_global=True,
         )
-        ngff_transformation = NgffIdentity(input_coordinate_system=input_cs, output_coordinate_system=output_cs)
-        return ngff_transformation
+        return NgffIdentity(
+            input_coordinate_system=input_cs,
+            output_coordinate_system=output_cs
+        )
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: Any) ->bool:
+        """Only equal to other Identity transformations."""
         return isinstance(other, Identity)
 
 
