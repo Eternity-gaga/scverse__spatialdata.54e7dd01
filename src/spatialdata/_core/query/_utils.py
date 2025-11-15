@@ -21,7 +21,7 @@ from spatialdata.transformations.transformations import (
 
 def get_bounding_box_corners(
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
 ) -> DataArray:
     """Get the coordinates of the corners of a bounding box from the min/max values.
