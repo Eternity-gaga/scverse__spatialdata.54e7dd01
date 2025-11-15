@@ -154,7 +154,7 @@ class ImageTilesDataset(Dataset):
         sdata: SpatialData,
         regions_to_images: dict[str, str],
         regions_to_coordinate_systems: dict[str, str],
-        return_annotations: str | list[str] | None,
+        return_annotations: str | None,
         table_name: str | None,
     ) -> None:
         """Validate input parameters."""
@@ -218,7 +218,7 @@ class ImageTilesDataset(Dataset):
                         "instances from the region element, add them to the table, or set `table_name` to `None` (if "
                         "the table annotation can be excluded from the dataset)."
                     )
-        self._cs_region_image = tuple(cs_region_image)  # tuple of tuples (coordinate_system, region_name, image_name)
+        self._cs_region_image = tuple(cs_region_image)
 
     def _preprocess(
         self,
