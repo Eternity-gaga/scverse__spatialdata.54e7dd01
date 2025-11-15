@@ -743,12 +743,6 @@ class PointsModel:
                     table[feature_key] = data[feature_key].astype(str).astype("category")
         if instance_key is not None:
             table[instance_key] = data[instance_key]
-        for c in [X, Y, Z]:
-            if c in coordinates and c != coordinates[c] and c in data.columns:
-                logger.info(
-                    f'The column "{coordinates[c]}" has now been renamed to "{c}"; the column "{c}" was already '
-                    f"present in the dataframe, and will be dropped."
-                )
         if Z not in axes and Z in data.columns:
             logger.info(f"Column `{Z}` in `data` will be ignored since the data is 2D.")
         for c in set(data.columns) - {feature_key, instance_key, *coordinates.values(), X, Y, Z}:
