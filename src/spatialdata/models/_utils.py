@@ -243,18 +243,11 @@ def points_geopandas_to_dask_dataframe(gdf: GeoDataFrame, suppress_z_warning: bo
     (and the rest of the columns), from the remaining columns of the GeoDataFrame.
     """
     from spatialdata.models import PointsModel
-
-    # transformations are transferred automatically
-    ddf = dd.from_pandas(gdf[gdf.columns.drop("geometry")], npartitions=1)
     # we don't want redundancy in the columns since this could lead to subtle bugs when converting back to geopandas
     assert "x" not in ddf.columns
     assert "y" not in ddf.columns
     ddf["x"] = gdf.geometry.x
     ddf["y"] = gdf.geometry.y
-
-    # reorder columns
-    axes = ["x", "y", "z"] if "z" in ddf.columns else ["x", "y"]
-    non_axes = [c for c in ddf.columns if c not in axes]
     ddf = ddf[axes + non_axes]
 
     # parse
@@ -264,7 +257,6 @@ def points_geopandas_to_dask_dataframe(gdf: GeoDataFrame, suppress_z_warning: bo
                 "Constructing the Dask DataFrame using the x and y coordinates from the geometry and the z from an "
                 "additional column."
             )
-        ddf = PointsModel.parse(ddf, coordinates={"x": "x", "y": "y", "z": "z"})
     else:
         ddf = PointsModel.parse(ddf, coordinates={"x": "x", "y": "y"})
     return ddf

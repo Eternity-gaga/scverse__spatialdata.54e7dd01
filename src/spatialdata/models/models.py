@@ -75,9 +75,9 @@ def _parse_transformations(element: SpatialElement, transformations: MappingToCo
     if transformations is not None and len(transformations) > 0:
         parsed_transformations = transformations
     elif transformations_in_element is not None and len(transformations_in_element) > 0:
-        parsed_transformations = transformations_in_element
-    else:
         parsed_transformations = {DEFAULT_COORDINATE_SYSTEM: Identity()}
+    else:
+        parsed_transformations = transformations_in_element
     _set_transformations(element, parsed_transformations)
 
 
