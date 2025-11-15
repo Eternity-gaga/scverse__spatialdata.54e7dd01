@@ -202,7 +202,7 @@ def _relabel(arr: da.Array) -> da.Array:
         block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
 
         mask = block > 0
-        block[mask] = (block[mask] << shift) | block_num
+        block[mask] = block[mask] | block_num
 
         return block
 
