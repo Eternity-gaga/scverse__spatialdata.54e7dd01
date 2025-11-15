@@ -85,39 +85,14 @@ def _(e: DataArray, transformations: MappingToCoordinateSystem_t) -> None:
 
 
 @_set_transformations.register(DataTree)
-def _(e: DataTree, transformations: MappingToCoordinateSystem_t) -> None:
-    from spatialdata.models import get_axes_names
-
-    # set the transformation at the highest level and concatenate with the appropriate scale at each level
-    dims = get_axes_names(e)
-    from spatialdata.transformations.transformations import Scale, Sequence
-
-    old_shape: Optional[ArrayLike] = None
-    for i, (scale, node) in enumerate(dict(e).items()):
-        # this is to be sure that the pyramid levels are listed here in the correct order
-        if scale != f"scale{i}":
-            pass
-        assert scale == f"scale{i}"
-        assert len(dict(node)) == 1
-        xdata = list(node.values())[0]
-        new_shape = np.array(xdata.shape)
-        if i > 0:
-            assert old_shape is not None
-            scale_factors = old_shape / new_shape
-            filtered_scale_factors = [scale_factors[i] for i, ax in enumerate(dims) if ax != "c"]
-            filtered_axes = [ax for ax in dims if ax != "c"]
-            if not np.isfinite(filtered_scale_factors).all():
-                raise ValueError("Scale factors must be finite.")
-            scale_transformation = Scale(scale=filtered_scale_factors, axes=tuple(filtered_axes))
-            assert transformations is not None
-            new_transformations = {}
-            for k, v in transformations.items():
-                sequence: BaseTransformation = Sequence([scale_transformation, v])
-                new_transformations[k] = sequence
-            _set_transformations(xdata, new_transformations)
-        else:
-            _set_transformations(xdata, transformations)
-            old_shape = new_shape
+@_set_transformations.register(DataTree)
+def _(e: DataTree, transformations: MappingToCoordinateSystem_t) ->None:
+    """Set transformations for all scale levels in a DataTree"""
+    for scale_name in e:
+        scale_data = e[scale_name]
+        # Get the DataArray from the Dataset (each scale level contains a Dataset with one DataArray)
+        data_array = next(iter(scale_data.data_vars.values()))
+        _set_transformations_to_dict_container(data_array.attrs, transformations)
 
 
 @_set_transformations.register(GeoDataFrame)
