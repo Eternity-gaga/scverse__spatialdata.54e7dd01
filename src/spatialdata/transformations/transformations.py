@@ -165,8 +165,6 @@ class BaseTransformation(ABC):
     @staticmethod
     def _xarray_coords_validate_axes(data: DataArray) -> None:
         axes = BaseTransformation._xarray_coords_get_coords(data)
-        if axes not in [("x", "y"), ("x", "y", "z")]:
-            raise ValueError(f"Invalid axes: {axes}")
 
     @staticmethod
     def _xarray_coords_filter_axes(data: DataArray, axes: Optional[tuple[ValidAxis_t, ...]] = None) -> DataArray:
