@@ -177,15 +177,15 @@ def _filter_table_by_elements(
         for name, element in elements.items():
             if get_model(element) == Labels2DModel or get_model(element) == Labels3DModel:
                 if isinstance(element, DataArray):
-                    # get unique labels value (including 0 if present)
-                    instances = da.unique(element.data).compute()
-                else:
                     assert isinstance(element, DataTree)
                     v = element["scale0"].values()
                     assert len(v) == 1
                     xdata = next(iter(v))
                     # can be slow
                     instances = da.unique(xdata.data).compute()
+                else:
+                    # get unique labels value (including 0 if present)
+                    instances = da.unique(element.data).compute()
                 instances = np.sort(instances)
             elif get_model(element) == ShapesModel:
                 instances = element.index.to_numpy()
