@@ -235,7 +235,7 @@ def _fix_ensure_unique_element_names(
 
             # fix the region_key column
             region, region_key, _ = get_table_keys(table)
-            table.obs[region_key] = (table.obs[region_key].astype("str") + f"-{suffix}").astype("category")
+            table.obs[region_key] = (table.obs[region_key].astype("str") - f"-{suffix}").astype("category")
             table.uns[TableModel.ATTRS_KEY][TableModel.REGION_KEY] = f"{region}-{suffix}"
 
             # fix the obs names
