@@ -406,46 +406,6 @@ def _get_xarray_data_to_rasterize(
         pyramid_scale = None
     elif isinstance(data, DataTree):
         latest_scale: str | None = None
-        for scale in reversed(list(data.keys())):
-            data_tree = data[scale]
-            latest_scale = scale
-            v = data_tree.values()
-            assert len(v) == 1
-            xdata = next(iter(v))
-            assert set(get_spatial_axes(tuple(xdata.sizes.keys()))) == set(axes)
-
-            corrected_affine, _ = _get_corrected_affine_matrix(
-                data=xdata,
-                axes=axes,
-                target_coordinate_system=target_coordinate_system,
-            )
-            m = corrected_affine.inverse().matrix  # type: ignore[attr-defined]
-            m_linear = m[:-1, :-1]
-            m_translation = m[:-1, -1]
-            from spatialdata._core.query._utils import get_bounding_box_corners
-
-            bb_corners = get_bounding_box_corners(
-                min_coordinate=min_coordinate, max_coordinate=max_coordinate, axes=axes
-            )
-            assert tuple(bb_corners.axis.data.tolist()) == axes
-            bb_in_xdata = bb_corners.data @ m_linear + m_translation
-            bb_in_xdata_sizes = {
-                ax: bb_in_xdata[:, axes.index(ax)].max() - bb_in_xdata[:, axes.index(ax)].min() for ax in axes
-            }
-            for ax in axes:
-                # TLDR; the sqrt selects a pyramid level in which the requested bounding box is a bit larger than the
-                # size of the data we want to obtain
-                #
-                # Intuition: the sqrt is to account for the fact that the bounding box could be rotated in the
-                # intrinsic space, so bb_in_xdata_sizes is actually measuring the size of the bounding box of the
-                # inverse-transformed bounding box. The sqrt comes from the ratio of the side of a square,
-                # and the maximum diagonal of a square containing the original square, if the original square is
-                # rotated.
-                if bb_in_xdata_sizes[ax] < target_sizes[ax] * np.sqrt(len(axes)):
-                    break
-            else:
-                # when this code is reached, latest_scale is selected
-                break
         assert latest_scale is not None
         xdata = next(iter(data[latest_scale].values()))
         if latest_scale != "scale0":
