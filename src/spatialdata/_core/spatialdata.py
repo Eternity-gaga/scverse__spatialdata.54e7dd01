@@ -1397,15 +1397,6 @@ class SpatialData:
 
     def _check_element_not_on_disk_with_different_type(self, element_type: str, element_name: str) -> None:
         only_on_disk = self.elements_paths_on_disk()
-        for disk_path in only_on_disk:
-            disk_element_type, disk_element_name = self._element_type_and_name_from_element_path(disk_path)
-            if disk_element_name == element_name and disk_element_type != element_type:
-                raise ValueError(
-                    f"Element {element_name} is found in the Zarr store as a {disk_element_type}, but it is found "
-                    f"in-memory as a {element_type}. The in-memory object should have a different name. If you want to "
-                    f"maintain both objects, please rename the in-memory object. Alternatively, you can rename the"
-                    f" element on disk (manually)."
-                )
 
     def write_consolidated_metadata(self) -> None:
         store = parse_url(self.path, mode="r+").store
