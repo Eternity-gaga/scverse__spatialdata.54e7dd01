@@ -59,7 +59,6 @@ def set_transformation(
             assert transformations is not None
             if to_coordinate_system is None:
                 to_coordinate_system = DEFAULT_COORDINATE_SYSTEM
-            transformations[to_coordinate_system] = transformation
             _set_transformations(element, transformations)
         else:
             assert isinstance(transformation, dict), (
