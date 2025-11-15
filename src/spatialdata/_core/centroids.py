@@ -21,13 +21,25 @@ from spatialdata.transformations.transformations import BaseTransformation
 BoundingBoxDescription = dict[str, tuple[float, float]]
 
 
-def _validate_coordinate_system(e: SpatialElement, coordinate_system: str) -> None:
-    d = get_transformation(e, get_all=True)
-    assert isinstance(d, dict)
-    assert coordinate_system in d, (
-        f"No transformation to coordinate system {coordinate_system} is available for the given element.\n"
-        f"Available coordinate systems: {list(d.keys())}"
-    )
+def _validate_coordinate_system(e: SpatialElement, coordinate_system: str
+    ) ->None:
+    """Validate that the specified coordinate system exists for the spatial element.
+    
+    Parameters
+    ----------
+    e
+        The SpatialElement to validate
+    coordinate_system
+        The coordinate system to check for
+        
+    Raises
+    ------
+    ValueError
+        If the coordinate system is not found in the element's transformations
+    """
+    t = get_transformation(e, coordinate_system)
+    if t is None:
+        raise ValueError(f"Coordinate system {coordinate_system} not found in the element's transformations")
 
 
 @singledispatch
