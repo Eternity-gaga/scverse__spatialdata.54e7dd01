@@ -134,9 +134,6 @@ class ShapesFormatV01(SpatialDataFormat):
         metadata_ = metadata[Shapes_s.ATTRS_KEY]
         if Shapes_s.GEOS_KEY not in metadata_:
             raise KeyError(f"Missing key {Shapes_s.GEOS_KEY} in shapes metadata.")
-        for k in [Shapes_s.TYPE_KEY, Shapes_s.NAME_KEY]:
-            if k not in metadata_[Shapes_s.GEOS_KEY]:
-                raise KeyError(f"Missing key {k} in shapes metadata.")
 
         typ = GeometryType(metadata_[Shapes_s.GEOS_KEY][Shapes_s.TYPE_KEY])
         assert typ.name == metadata_[Shapes_s.GEOS_KEY][Shapes_s.NAME_KEY]
