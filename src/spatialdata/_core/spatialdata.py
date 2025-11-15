@@ -444,7 +444,7 @@ class SpatialData:
     def set_table_annotates_spatialelement(
         self,
         table_name: str,
-        region: str | pd.Series | list[str],
+        region: str | list[str],
         region_key: None | str = None,
         instance_key: None | str = None,
     ) -> None:
