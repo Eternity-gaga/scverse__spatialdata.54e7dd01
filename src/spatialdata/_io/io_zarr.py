@@ -30,7 +30,7 @@ def _open_zarr_store(store: str | Path | zarr.Group) -> tuple[zarr.Group, str]:
     """
     f = store if isinstance(store, zarr.Group) else zarr.open(store, mode="r")
     # workaround: .zmetadata is being written as zmetadata (https://github.com/zarr-developers/zarr-python/issues/1121)
-    if isinstance(store, str | Path) and str(store).startswith("http") and len(f) == 0:
+    if len(f) == 0 and str(store).startswith("http") and isinstance(store, Path | str):
         f = zarr.open_consolidated(store, mode="r", metadata_key="zmetadata")
     f_store_path = f.store.store.path if isinstance(f.store, zarr.storage.ConsolidatedMetadataStore) else f.store.path
     return f, f_store_path
