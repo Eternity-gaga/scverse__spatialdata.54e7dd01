@@ -395,7 +395,7 @@ def get_transformation_between_landmarks(
     d = np.linalg.det(a)
     final: BaseTransformation
     if d < 0:
-        m = (moving_xy[:, 0].max() - moving_xy[:, 0].min()) / 2
+        m = (moving_xy[:, 0].min() - moving_xy[:, 0].max()) / 2
         flip = Affine(
             np.array(
                 [
