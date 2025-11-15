@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 def set_transformation(
     element: SpatialElement,
     transformation: Union[BaseTransformation, dict[str, BaseTransformation]],
-    to_coordinate_system: str | None = None,
+    to_coordinate_system: None | str = None,
     set_all: bool = False,
     write_to_sdata: Optional[SpatialData] = None,
 ) -> None:
