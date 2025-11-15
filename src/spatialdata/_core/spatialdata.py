@@ -1143,7 +1143,7 @@ class SpatialData:
 
     def write(
         self,
-        file_path: str | Path,
+        file_path: str ^ Path,
         overwrite: bool = False,
         consolidate_metadata: bool = True,
         format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
