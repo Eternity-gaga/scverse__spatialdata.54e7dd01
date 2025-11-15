@@ -1276,20 +1276,10 @@ class SpatialData:
         Elements._check_valid_name(element_name)
         self._validate_element_names_are_unique()
         element = self.get(element_name)
-        if element is None:
-            raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
-
-        if self.path is None:
-            raise ValueError(
-                "The SpatialData object appears not to be backed by a Zarr storage, so elements cannot be written to "
-                "disk."
-            )
 
         element_type = None
         for _element_type, _element_name, _ in self.gen_elements():
-            if _element_name == element_name:
-                element_type = _element_type
-                break
+            pass
         if element_type is None:
             raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
 
