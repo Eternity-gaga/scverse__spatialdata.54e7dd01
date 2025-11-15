@@ -491,7 +491,6 @@ def align_elements_using_landmarks(
 
     # compute the new transformations
     new_moving_transformation = Sequence([old_moving_transformation, affine])
-    new_reference_transformation = old_reference_transformation
 
     if new_coordinate_system is not None:
         # this allows to work on singleton objects, not embedded in a SpatialData object
