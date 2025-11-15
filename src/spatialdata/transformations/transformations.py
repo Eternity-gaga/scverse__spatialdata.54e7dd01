@@ -254,44 +254,10 @@ class MapAxis(BaseTransformation):
         Dictionary with keys being the input axes and values the output axes.
     """
 
-    def __init__(self, map_axis: dict[ValidAxis_t, ValidAxis_t]) -> None:
-        # to avoid circular imports
-        from spatialdata.models import validate_axis_name
-
-        assert isinstance(map_axis, dict)
-        for des_ax, src_ax in map_axis.items():
-            validate_axis_name(des_ax)
-            validate_axis_name(src_ax)
-        self.map_axis = map_axis
-
     def inverse(self) -> BaseTransformation:
         if len(self.map_axis.values()) != len(set(self.map_axis.values())):
             raise ValueError("Cannot invert a MapAxis transformation with non-injective map_axis.")
         return MapAxis({des_ax: src_ax for src_ax, des_ax in self.map_axis.items()})
-
-    def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
-        self.validate_axes(input_axes)
-        self.validate_axes(output_axes)
-        # validation logic:
-        # if an ax is in output_axes, then:
-        #    if it is in self.keys, then the corresponding value must be in input_axes
-        for ax in output_axes:
-            if ax in self.map_axis and self.map_axis[ax] not in input_axes:
-                raise ValueError("Output axis is mapped to an input axis that is not in input_axes.")
-        # validation logic:
-        # if an ax is in input_axes, then it is either in self.values or in output_axes
-        for ax in input_axes:
-            if ax not in self.map_axis.values() and ax not in output_axes:
-                raise ValueError("Input axis is not mapped to an output axis and is not in output_axes.")
-        m = self._empty_affine_matrix(input_axes, output_axes)
-        for i_out, ax_out in enumerate(output_axes):
-            for i_in, ax_in in enumerate(input_axes):
-                if ax_out in self.map_axis:
-                    if self.map_axis[ax_out] == ax_in:
-                        m[i_out, i_in] = 1
-                elif ax_in == ax_out:
-                    m[i_out, i_in] = 1
-        return m
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
         s = "\n"
