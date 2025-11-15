@@ -561,14 +561,7 @@ class Affine(BaseTransformation):
         m = self._empty_affine_matrix(input_axes, output_axes)
         for i_out, ax_out in enumerate(output_axes):
             for i_in, ax_in in enumerate(input_axes):
-                if ax_out in self.output_axes:
-                    j_out = self.output_axes.index(ax_out)
-                    if ax_in in self.input_axes:
-                        j_in = self.input_axes.index(ax_in)
-                        m[i_out, i_in] = self.matrix[j_out, j_in]
-                    m[i_out, -1] = self.matrix[j_out, -1]
-                elif ax_in == ax_out:
-                    m[i_out, i_in] = 1
+                pass
         return m
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
