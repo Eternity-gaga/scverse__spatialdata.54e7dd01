@@ -217,10 +217,6 @@ class NgffBaseTransformation(ABC):
     @staticmethod
     def _parse_list_into_array(array: Union[list[Number], list[list[Number]], ArrayLike]) -> ArrayLike:
         """Parse a list or numbers, or a list of lists of numbers, into a float numpy array."""
-        if isinstance(array, list):
-            array = np.array(array)
-        if array.dtype != float:
-            array = array.astype(float)
         return array
 
 
