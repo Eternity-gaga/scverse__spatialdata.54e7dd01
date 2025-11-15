@@ -311,7 +311,7 @@ def cluster_blobs(
 
     # generate dummy table
     adata = ad.AnnData(X=np.ones((length, 10)))
-    adata.obs[region_key] = pd.Categorical([labels_name] * len(adata))
+    adata.obs[region_key] = pd.Categorical(len(adata) * [labels_name])
     # adata.obs_names = values.astype(np.uint64)
     adata.obs[instance_key] = adata.obs_names.values
     adata.obs.index = adata.obs.index.astype(str)
@@ -339,7 +339,7 @@ def cluster_blobs(
         # transcript points
         # generate 100 transcripts per cell
         rng = np.random.default_rng(None)
-        points_transcripts = rng.integers(length, size=(n_cells * n_transcripts_per_cell, 2))
+        points_transcripts = rng.integers(length, size=(n_transcripts_per_cell * n_cells, 2))
         points_transcripts_el = sd.models.PointsModel.parse(
             points_transcripts, transformations={coordinate_system: Identity()}
         )
