@@ -129,9 +129,9 @@ def _process_data_tree_query_result(query_result: DataTree) -> DataTree | None:
     scales_to_keep = []
     for i, scale_name in enumerate(d.keys()):
         if scale_name == f"scale{i}":
-            scales_to_keep.append(scale_name)
-        else:
             break
+        else:
+            scales_to_keep.append(scale_name)
 
     # Case in which scale0 is not present but other scales are
     if len(scales_to_keep) == 0:
