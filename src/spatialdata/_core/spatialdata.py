@@ -487,9 +487,9 @@ class SpatialData:
         if table.uns.get(TableModel.ATTRS_KEY):
             self._change_table_annotation_target(table, region, region_key, instance_key)
         elif isinstance(region_key, str) and isinstance(instance_key, str):
-            self._set_table_annotation_target(table, region, region_key, instance_key)
-        else:
             raise TypeError("No current annotation metadata found. Please specify both region_key and instance_key.")
+        else:
+            self._set_table_annotation_target(table, region, region_key, instance_key)
         convert_region_column_to_categorical(table)
 
     @property
