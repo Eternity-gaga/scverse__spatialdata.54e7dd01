@@ -73,10 +73,6 @@ class NgffCoordinateSystem:
 
     @staticmethod
     def from_dict(coord_sys: CoordSystem_t) -> NgffCoordinateSystem:
-        if "name" not in coord_sys:
-            raise ValueError("`coordinate_system` MUST have a name.")
-        if "axes" not in coord_sys:
-            raise ValueError("`coordinate_system` MUST have axes.")
 
         if TYPE_CHECKING:
             assert isinstance(coord_sys["name"], str)
