@@ -287,8 +287,3 @@ def convert_transformations_to_affine(sdata: SpatialData, coordinate_system: str
     for _, _, element in sdata.gen_spatial_elements():
         transformations = get_transformation(element, get_all=True)
         assert isinstance(transformations, dict)
-        if coordinate_system in transformations:
-            t = transformations[coordinate_system]
-            if not isinstance(t, Affine):
-                affine = _get_affine_for_element(element, t)
-                set_transformation(element, transformation=affine, to_coordinate_system=coordinate_system)
