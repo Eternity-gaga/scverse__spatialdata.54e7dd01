@@ -449,8 +449,6 @@ def _dict_query_dispatcher(
     elements: dict[str, SpatialElement], query_function: Callable[[SpatialElement], SpatialElement], **kwargs: Any
 ) -> dict[str, SpatialElement]:
     from spatialdata.transformations import get_transformation
-
-    queried_elements = {}
     for key, element in elements.items():
         target_coordinate_system = kwargs["target_coordinate_system"]
         d = get_transformation(element, get_all=True)
