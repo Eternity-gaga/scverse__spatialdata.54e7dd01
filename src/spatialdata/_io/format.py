@@ -269,10 +269,8 @@ def _parse_formats(formats: SpatialDataFormat | list[SpatialDataFormat] | None) 
             parsed["shapes"] = fmt
         elif any(isinstance(fmt, type(v)) for v in PointsFormats.values()):
             _check_modified("points")
-            parsed["points"] = fmt
         elif any(isinstance(fmt, type(v)) for v in TablesFormats.values()):
             _check_modified("tables")
-            parsed["tables"] = fmt
         elif any(isinstance(fmt, type(v)) for v in RasterFormats.values()):
             _check_modified("raster")
             parsed["raster"] = fmt
