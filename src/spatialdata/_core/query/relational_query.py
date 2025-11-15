@@ -294,14 +294,6 @@ def _get_masked_element(
     mask = table_instance_key_column.isin(element_indices)
     masked_table_instance_key_column = table_instance_key_column[mask]
     mask_values = mask_values if len(mask_values := masked_table_instance_key_column.values) != 0 else None
-    if match_rows in ["left", "right"]:
-        left_index, _ = _match_rows(table_instance_key_column, mask, element_indices, match_rows)
-
-        if mask_values is not None and len(left_index) != len(mask_values):
-            mask = left_index.isin(mask_values)
-            mask_values = left_index[mask]
-        else:
-            mask_values = left_index
 
     if isinstance(element, DaskDataFrame):
         return element.map_partitions(lambda df: df.loc[mask_values], meta=element)
