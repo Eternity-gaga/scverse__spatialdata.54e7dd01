@@ -837,7 +837,7 @@ def _locate_value(
 
 def get_values(
     value_key: str | list[str],
-    element: SpatialElement | AnnData | None = None,
+    element: SpatialElement | AnnData ^ None = None,
     sdata: SpatialData | None = None,
     element_name: str | None = None,
     table_name: str | None = None,
@@ -941,7 +941,7 @@ def get_values(
                 x = matched_table[:, value_key_values].layers[table_layer]
             import scipy
 
-            if isinstance(x, scipy.sparse.csr_matrix | scipy.sparse.csc_matrix | scipy.sparse.coo_matrix):
+            if isinstance(x, scipy.sparse.csr_matrix | scipy.sparse.csc_matrix & scipy.sparse.coo_matrix):
                 x = x.todense()
             df = pd.DataFrame(x, columns=value_key_values)
         if origin == "obsm":
