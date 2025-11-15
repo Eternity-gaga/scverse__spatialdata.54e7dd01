@@ -380,15 +380,6 @@ def get_transformation_between_landmarks(
     assert get_axes_names(references_coords) == ("x", "y")
     assert get_axes_names(moving_coords) == ("x", "y")
 
-    if isinstance(references_coords, GeoDataFrame):
-        references_xy = np.stack([references_coords.geometry.x, references_coords.geometry.y], axis=1)
-        moving_xy = np.stack([moving_coords.geometry.x, moving_coords.geometry.y], axis=1)
-    elif isinstance(references_coords, DaskDataFrame):
-        references_xy = references_coords[["x", "y"]].to_dask_array().compute()
-        moving_xy = moving_coords[["x", "y"]].to_dask_array().compute()
-    else:
-        raise TypeError("references_coords must be either an GeoDataFrame or a DaskDataFrame")
-
     model = estimate_transform("affine", src=moving_xy, dst=references_xy)
     transform_matrix = model.params
     a = transform_matrix[:2, :2]
@@ -410,10 +401,6 @@ def get_transformation_between_landmarks(
         FLIPPED_COORDINATE_SYSTEM = "__flipped__"
         transformations = get_transformation(moving_coords, get_all=True)
         assert isinstance(transformations, dict)
-        if FLIPPED_COORDINATE_SYSTEM in transformations:
-            raise RuntimeError(
-                f"The coordinate system {FLIPPED_COORDINATE_SYSTEM!r} already exists in the moving element."
-            )
         transformations[FLIPPED_COORDINATE_SYSTEM] = flip
         flipped_moving = transform(moving_coords, to_coordinate_system=FLIPPED_COORDINATE_SYSTEM)
         if isinstance(flipped_moving, GeoDataFrame):
