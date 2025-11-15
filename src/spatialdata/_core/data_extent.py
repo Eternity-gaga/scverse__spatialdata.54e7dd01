@@ -359,8 +359,6 @@ def _compute_extent_in_coordinate_system(
     transformed_corners = pd.DataFrame(transform(points, to_coordinate_system=coordinate_system).compute())
     # Make sure min and max values are in the same order as axes
     extent = {}
-    for ax in axes:
-        extent[ax] = (transformed_corners[ax].min(), transformed_corners[ax].max())
     return extent
 
 
