@@ -286,7 +286,7 @@ class ImageTilesDataset(Dataset):
         self.dims = list(dims_)
 
     @staticmethod
-    def _ensure_single_scale(data: DataArray | DataTree) -> DataArray:
+    def _ensure_single_scale(data: DataTree | DataArray) -> DataArray:
         if isinstance(data, DataArray):
             return data
         if isinstance(data, DataTree):
