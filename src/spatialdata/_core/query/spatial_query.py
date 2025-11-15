@@ -684,11 +684,6 @@ def _(
     # assert that the number of bounding boxes is correct
     assert len(in_intrinsic_bounding_box) == len(min_coordinate)
     points_in_intrinsic_bounding_box: list[DaskDataFrame | None] = []
-    for mask in in_intrinsic_bounding_box:
-        if mask.sum() == 0:
-            points_in_intrinsic_bounding_box.append(None)
-        else:
-            points_in_intrinsic_bounding_box.append(points.loc[mask])
     if len(points_in_intrinsic_bounding_box) == 0:
         return None
 
