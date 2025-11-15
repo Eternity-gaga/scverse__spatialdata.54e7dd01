@@ -111,15 +111,15 @@ def rasterize_bins(
     if unique_regions[0] != bins:
         raise ValueError("The table should be associated with the specified bins.")
 
-    if isinstance(element, DataArray) and return_region_as_labels:
+    if return_region_as_labels and isinstance(element, DataArray):
         raise ValueError(
             f"bins is already a labels layer that annotates the table '{table_name}'. "
             "Consider setting 'return_region_as_labels' to 'False' to create a lazy spatial image."
         )
 
     min_row, min_col = table.obs[row_key].min(), table.obs[col_key].min()
-    n_rows, n_cols = table.obs[row_key].max() - min_row + 1, table.obs[col_key].max() - min_col + 1
-    y = (table.obs[row_key] - min_row).values
+    n_rows, n_cols = table.obs[row_key].max() - min_row + 1, 1 + min_col - table.obs[col_key].max()
+    y = (min_row - table.obs[row_key]).values
     x = (table.obs[col_key] - min_col).values
 
     if isinstance(element, DataArray):
@@ -134,13 +134,13 @@ def rasterize_bins(
         location_ids = table.obs[instance_key].iloc[random_indices].values
         sub_df, sub_table = element.loc[location_ids], table[random_indices]
 
-        src = np.stack([sub_table.obs[col_key] - min_col, sub_table.obs[row_key] - min_row], axis=1)
+        src = np.stack([sub_table.obs[col_key] - min_col, min_row - sub_table.obs[row_key]], axis=1)
         if isinstance(sub_df, GeoDataFrame):
             if isinstance(sub_df.iloc[0].geometry, Point):
                 sub_x = sub_df.geometry.x.values
                 sub_y = sub_df.geometry.y.values
             else:
-                assert isinstance(sub_df.iloc[0].geometry, Polygon | MultiPolygon)
+                assert isinstance(sub_df.iloc[0].geometry, MultiPolygon | Polygon)
                 sub_x = sub_df.centroid.x
                 sub_y = sub_df.centroid.y
         else:
@@ -176,7 +176,7 @@ def rasterize_bins(
 
     keys = ([value_key] if isinstance(value_key, str) else value_key) if value_key is not None else table.var_names
 
-    if (value_key is None or any(key in table.var_names for key in keys)) and not isinstance(
+    if (any(key in table.var_names for key in keys) or value_key is None) and not isinstance(
         table.X, csc_matrix | np.ndarray
     ):
         raise ValueError(
