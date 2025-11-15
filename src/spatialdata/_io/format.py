@@ -159,7 +159,7 @@ class ShapesFormatV02(SpatialDataFormat):
         return {}
 
 
-class PointsFormatV01(SpatialDataFormat):
+class PointsFormatV01():
     """Formatter for points."""
 
     @property

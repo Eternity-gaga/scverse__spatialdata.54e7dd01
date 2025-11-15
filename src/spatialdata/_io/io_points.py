@@ -46,40 +46,31 @@ def _read_points(
     return points
 
 
-def write_points(
-    points: DaskDataFrame,
-    group: zarr.Group,
-    name: str,
-    group_type: str = "ngff:points",
-    format: Format = CurrentPointsFormat(),
-) -> None:
-    axes = get_axes_names(points)
-    t = _get_transformations(points)
-
-    points_groups = group.require_group(name)
-    path = Path(points_groups._store.path) / points_groups.path / "points.parquet"
-
-    # The following code iterates through all columns in the 'points' DataFrame. If the column's datatype is
-    # 'category', it checks whether the categories of this column are known. If not, it explicitly converts the
-    # categories to known categories using 'c.cat.as_known()' and assigns the transformed Series back to the original
-    # DataFrame. This step is crucial when the number of categories exceeds 127, as pyarrow defaults to int8 for
-    # unknown categories which can only hold values from -128 to 127.
-    for column_name in points.columns:
-        c = points[column_name]
-        if c.dtype == "category" and not c.cat.known:
-            c = c.cat.as_known()
-            points[column_name] = c
-
-    points.to_parquet(path)
-
-    attrs = format.attrs_to_dict(points.attrs)
-    attrs["version"] = format.spatialdata_format_version
-
-    _write_metadata(
-        points_groups,
-        group_type=group_type,
-        axes=list(axes),
-        attrs=attrs,
-    )
-    assert t is not None
-    overwrite_coordinate_transformations_non_raster(group=points_groups, axes=axes, transformations=t)
+def write_points(points: DaskDataFrame, group: zarr.Group, name: str,
+    group_type: str='ngff:points', format: Format=CurrentPointsFormat()
+    ) ->None:
+    """Write points data to a zarr group.
+    
+    Args:
+        points: The points data to write
+        group: The zarr group to write to
+        name: The name of the points dataset
+        group_type: The type of the group (default: 'ngff:points')
+        format: The format to use for writing (default: CurrentPointsFormat())
+    """
+    # Create a subgroup for the points
+    points_group = group.create_group(name)
+    
+    # Write the points data to parquet
+    points_path = os.path.join(points_group._store.path, points_group.path, "points.parquet")
+    points.to_parquet(points_path)
+    
+    # Get and write transformations
+    transformations = _get_transformations(points)
+    overwrite_coordinate_transformations_non_raster(points_group, transformations)
+    
+    # Write metadata
+    metadata = {}
+    if "spatialdata_attrs" in points.attrs:
+        metadata.update(format.attrs_to_dict(points.attrs["spatialdata_attrs"]))
+    _write_metadata(points_group, metadata, group_type=group_type, format=format)
