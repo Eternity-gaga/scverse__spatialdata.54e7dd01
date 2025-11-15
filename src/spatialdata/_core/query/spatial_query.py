@@ -342,7 +342,7 @@ class BaseSpatialRequest:
 
 @docstring_parameter(min_coordinate_docs=MIN_COORDINATE_DOCS, max_coordinate_docs=MAX_COORDINATE_DOCS)
 @dataclass(frozen=True)
-class BoundingBoxRequest(BaseSpatialRequest):
+class BoundingBoxRequest():
     """Query with an axis-aligned bounding box.
 
     Attributes
