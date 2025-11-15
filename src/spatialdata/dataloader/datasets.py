@@ -454,40 +454,36 @@ class ImageTilesDataset(Dataset):
         self._dims = dims
 
 
-def _get_tile_coords(
-    circles: GeoDataFrame,
-    cs: str,
-    rasterize: bool,
-    tile_scale: float | None = None,
-    tile_dim_in_units: float | None = None,
-) -> pd.DataFrame:
+def _get_tile_coords(circles: GeoDataFrame, cs: str, rasterize: bool,
+    tile_scale: (float | None)=None, tile_dim_in_units: (float | None)=None
+    ) ->pd.DataFrame:
     """Get the (transformed) centroid of the region and the extent."""
-    transform(circles, to_coordinate_system=cs)
+    # Get centroids in target coordinate system
+    centroids = get_centroids(circles)
+    transformed_centroids = transform(centroids, to_coordinate_system=cs)
+    
+    # Get radii (circles are stored with radius in 'radius' column)
+    radii = circles['radius'].values
+    
+    # Calculate tile dimensions
     if tile_dim_in_units is not None:
-        circles.radius = tile_dim_in_units / 2
+        tile_size = tile_dim_in_units
     else:
-        circles.radius *= tile_scale
-    # if rasterize is True, the tile dim is determined from the diameter of the circles in cs; else we need to
-    # transform the circles to the intrinsic coordinate system of the element
-    if not rasterize:
-        transformation = get_transformation(circles, to_coordinate_system=cs)
-        assert isinstance(transformation, BaseTransformation)
-        back_transformation = transformation.inverse()
-        set_transformation(circles, back_transformation, to_coordinate_system="intrinsic_of_element")
-        transform(circles, to_coordinate_system="intrinsic_of_element")
-
-    # extent, aka the tile size
-    extent = (circles.radius * 2).values.reshape(-1, 1)
-    centroids_points = get_centroids(circles, coordinate_system=cs)
-    axes = get_axes_names(centroids_points)
-    centroids_numpy = centroids_points.compute().values
-
-    # get min and max coordinates
-    min_coordinates = np.array(centroids_numpy) - extent / 2
-    max_coordinates = np.array(centroids_numpy) + extent / 2
-
-    # return a dataframe with columns e.g.  ["x", "y", "extent", "minx", "miny", "maxx", "maxy"]
-    return pd.DataFrame(
-        np.hstack([centroids_numpy, extent, min_coordinates, max_coordinates]),
-        columns=list(axes) + ["extent"] + ["min" + ax for ax in axes] + ["max" + ax for ax in axes],
-    )
+        tile_size = 2 * radii * tile_scale
+    
+    # Get axes names (e.g., ['x', 'y'])
+    axes = get_axes_names(transformed_centroids)
+    
+    # Calculate min and max coordinates for each dimension
+    coords = {}
+    for i, ax in enumerate(axes):
+        center = transformed_centroids[:, i]
+        half_size = tile_size / 2
+        coords[f'min{ax}'] = center - half_size
+        coords[f'max{ax}'] = center + half_size
+        coords[ax] = center
+    
+    # Add extent column
+    coords['extent'] = tile_size
+    
+    return pd.DataFrame(coords)
