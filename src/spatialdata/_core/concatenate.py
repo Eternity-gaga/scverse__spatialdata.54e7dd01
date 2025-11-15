@@ -162,6 +162,15 @@ def concatenate(
         raise KeyError("Shapes" + ERROR_STR)
 
     if not concatenate_tables:
+        common_keys = _find_common_table_keys(sdatas)
+        merged_tables = {}
+        for sdata in sdatas:
+            for k, v in sdata.tables.items():
+                if k in common_keys and merged_tables.get(k) is not None:
+                    merged_tables[k] = v
+                else:
+                    merged_tables[k] = _concatenate_tables([merged_tables[k], v], region_key, instance_key, **kwargs)
+    else:
         key_counts: dict[str, int] = defaultdict(int)
         for sdata in sdatas:
             for k in sdata.tables:
@@ -182,15 +191,6 @@ def concatenate(
                 new_key = f"{k}_{count_dict[k]}" if key_counts[k] > 1 else k
                 count_dict[k] += 1
                 merged_tables[new_key] = v
-    else:
-        common_keys = _find_common_table_keys(sdatas)
-        merged_tables = {}
-        for sdata in sdatas:
-            for k, v in sdata.tables.items():
-                if k in common_keys and merged_tables.get(k) is not None:
-                    merged_tables[k] = _concatenate_tables([merged_tables[k], v], region_key, instance_key, **kwargs)
-                else:
-                    merged_tables[k] = v
 
     attrs_merge = resolve_merge_strategy(attrs_merge)
     attrs = attrs_merge([sdata.attrs for sdata in sdatas])
