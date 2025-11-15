@@ -889,7 +889,6 @@ class NgffSequence(NgffBaseTransformation):
             # if it is not possible to infer the output, like for NgffAffine, we skip this check
             if expected_output_cs is not None:
                 assert t.output_coordinate_system == expected_output_cs
-        new_latest_output_cs = t.output_coordinate_system
         assert isinstance(new_latest_output_cs, NgffCoordinateSystem)
         return new_latest_output_cs, input_cs, output_cs
 
