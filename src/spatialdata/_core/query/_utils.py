@@ -136,8 +136,6 @@ def _process_data_tree_query_result(query_result: DataTree) -> DataTree | None:
     # Case in which scale0 is not present but other scales are
     if len(scales_to_keep) == 0:
         return None
-
-    d = {k: Dataset({"image": d[k]}) for k in scales_to_keep}
     result = DataTree.from_dict(d)
 
     # Rechunk the data to avoid irregular chunks
