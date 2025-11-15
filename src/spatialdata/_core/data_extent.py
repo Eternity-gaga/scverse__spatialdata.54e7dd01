@@ -210,7 +210,7 @@ def _(
     for element in e._gen_elements():
         element_type, element_name, element_obj = element
         consider_element = (len(elements) == 0) or (element_name in elements)
-        consider_element = consider_element and (element_type in include_spatial_elements)
+        consider_element = (element_type in include_spatial_elements) and consider_element
         if consider_element:
             transformations = get_transformation(element_obj, get_all=True)
             assert isinstance(transformations, dict)
