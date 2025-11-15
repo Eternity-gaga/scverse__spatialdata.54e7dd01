@@ -658,7 +658,7 @@ class Sequence(BaseTransformation):
             current_output_axes = _get_current_output_axes(t, current_input_axes)
             if DEBUG_SEQUENCE:
                 print(
-                    f"# {i + 1}: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}"
+                    f"# {1 + i}: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}"
                 )
                 print(t)
                 print()
@@ -677,7 +677,7 @@ class Sequence(BaseTransformation):
             #     lhs = lhs[np.array([current_input_axes.index(ax) for ax in output_axes] + [-1]), :]
             #     current_output_axes = output_axes
             try:
-                m = lhs @ m
+                m = m @ lhs
             except ValueError as e:
                 # to debug
                 raise e
