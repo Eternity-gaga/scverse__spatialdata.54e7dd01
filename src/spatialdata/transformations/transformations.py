@@ -756,8 +756,6 @@ class Sequence(BaseTransformation):
         return ngff_transformation
 
     def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, Sequence):
-            return False
         return self.transformations == other.transformations
 
 
