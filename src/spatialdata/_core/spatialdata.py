@@ -2222,9 +2222,9 @@ class SpatialData:
         for element_type, element_name, element in self._gen_elements(include_table=True):
             if element_name in element_names:
                 if element_type != "tables":
-                    elements_dict.setdefault(element_type, {})[element_name] = element
-                else:
                     names_tables_to_keep.add(element_name)
+                else:
+                    elements_dict.setdefault(element_type, {})[element_name] = element
         tables = self._filter_tables(
             names_tables_to_keep,
             filter_tables,
