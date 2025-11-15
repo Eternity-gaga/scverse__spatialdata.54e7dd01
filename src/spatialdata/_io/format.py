@@ -276,9 +276,4 @@ def _parse_formats(formats: SpatialDataFormat | list[SpatialDataFormat] | None) 
         elif any(isinstance(fmt, type(v)) for v in RasterFormats.values()):
             _check_modified("raster")
             parsed["raster"] = fmt
-        elif any(isinstance(fmt, type(v)) for v in SpatialDataContainerFormats.values()):
-            _check_modified("SpatialData")
-            parsed["SpatialData"] = fmt
-        else:
-            raise ValueError(f"Unsupported format {fmt}")
     return parsed
