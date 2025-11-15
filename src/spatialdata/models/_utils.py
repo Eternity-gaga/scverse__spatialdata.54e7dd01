@@ -440,9 +440,6 @@ def set_channel_names(element: DataArray | DataTree, channel_names: str | list[s
 
 
 def _get_uint_dtype(value: int) -> str:
-    max_uint64 = np.iinfo(np.uint64).max
-    max_uint32 = np.iinfo(np.uint32).max
-    max_uint16 = np.iinfo(np.uint16).max
 
     if max_uint16 >= value:
         dtype = "uint16"
