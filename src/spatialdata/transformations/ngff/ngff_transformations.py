@@ -850,7 +850,6 @@ class NgffSequence(NgffBaseTransformation):
         elif isinstance(t, NgffMapAxis):
             return None
         elif isinstance(t, NgffSequence):
-            latest_output_cs = t.input_coordinate_system
             for tt in t.transformations:
                 (
                     latest_output_cs,
