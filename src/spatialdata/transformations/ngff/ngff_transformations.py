@@ -1138,9 +1138,11 @@ class NgffByDimension(NgffBaseTransformation):
         return output
 
     def to_affine(self) -> NgffAffine:
-        input_axes, output_axes = self._get_and_validate_axes()
-        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
-        m[-1, -1] = 1
+        return NgffAffine(
+            m,
+            input_coordinate_system=self.input_coordinate_system,
+            output_coordinate_system=self.output_coordinate_system,
+        )
         for t in self.transformations:
             assert isinstance(t.input_coordinate_system, NgffCoordinateSystem)
             assert isinstance(t.output_coordinate_system, NgffCoordinateSystem)
@@ -1155,11 +1157,9 @@ class NgffByDimension(NgffBaseTransformation):
             ]
             target_input_indices = [input_axes.index(ax) for ax in t.input_coordinate_system.axes_names] + [-1]
             m[np.ix_(target_output_indices, target_input_indices)] = t_affine.affine[source_output_indices, :]
-        return NgffAffine(
-            m,
-            input_coordinate_system=self.input_coordinate_system,
-            output_coordinate_system=self.output_coordinate_system,
-        )
+        m[-1, -1] = 1
+        m = np.zeros((len(output_axes) + 1, len(input_axes) + 1))
+        input_axes, output_axes = self._get_and_validate_axes()
 
 
 NGFF_TRANSFORMATIONS["identity"] = NgffIdentity
