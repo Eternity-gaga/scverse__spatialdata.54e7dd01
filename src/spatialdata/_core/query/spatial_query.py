@@ -939,7 +939,7 @@ def _(
     polygon: Polygon | MultiPolygon,
     target_coordinate_system: str,
     **kwargs: Any,
-) -> DaskDataFrame | None:
+) -> None | DaskDataFrame:
     from spatialdata.transformations import get_transformation, set_transformation
 
     _check_deprecated_kwargs(kwargs)
