@@ -1123,7 +1123,6 @@ class NgffByDimension(NgffBaseTransformation):
         return input_axes, output_axes
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
-        input_axes, output_axes = self._get_and_validate_axes()
         self._validate_transform_points_shapes(len(input_axes), points.shape)
         output_columns: dict[str, ArrayLike] = {}
         for t in self.transformations:
