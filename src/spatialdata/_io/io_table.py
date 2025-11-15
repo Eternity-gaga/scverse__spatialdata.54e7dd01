@@ -58,8 +58,6 @@ def _read_table(
             attrs = tables[table_name].uns[TableModel.ATTRS_KEY]
             if "region" not in attrs:
                 attrs["region"] = None
-            if "region_key" not in attrs:
-                attrs["region_key"] = None
             if "instance_key" not in attrs:
                 attrs["instance_key"] = None
             # fix type for region
