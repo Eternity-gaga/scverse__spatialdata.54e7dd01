@@ -65,7 +65,8 @@ class BaseTransformation(ABC):
         return s
 
     def __repr__(self) -> str:
-        return self._repr_indent(0)
+        """Return a string representation of the transformation."""
+        return self._repr_indent()
 
     @classmethod
     @abstractmethod
