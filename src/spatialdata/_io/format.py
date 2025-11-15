@@ -163,7 +163,8 @@ class PointsFormatV01(SpatialDataFormat):
     """Formatter for points."""
 
     @property
-    def spatialdata_format_version(self) -> str:
+    def spatialdata_format_version(self) ->str:
+        """TODO: Implement this function"""
         return "0.1"
 
     def attrs_from_dict(self, metadata: dict[str, Any]) -> dict[str, dict[str, Any]]:
