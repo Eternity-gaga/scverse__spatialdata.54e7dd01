@@ -1508,7 +1508,7 @@ class SpatialData:
         else:
             raise ValueError(f"Can't set channel names for element of type '{element_type}'.")
 
-    def write_transformations(self, element_name: str | None = None) -> None:
+    def write_transformations(self, element_name: (str | None)=None) ->None:
         """
         Write transformations to disk for a single element, or for all elements, without rewriting the data.
 
@@ -1518,48 +1518,40 @@ class SpatialData:
             The name of the element to write. If None, write the transformations of all elements.
         """
         from spatialdata._core._elements import Elements
+        from spatialdata.transformations.operations import get_transformation
+        from spatialdata._io._utils import overwrite_transformations
 
         if element_name is not None:
             Elements._check_valid_name(element_name)
 
         # recursively write the transformation for all the SpatialElement
         if element_name is None:
-            for _, element_name, _ in self._gen_elements():
+            for element_name in list(
+                chain(
+                    self.images.keys(),
+                    self.labels.keys(),
+                    self.points.keys(),
+                    self.shapes.keys(),
+                )
+            ):
                 self.write_transformations(element_name)
             return
 
         validation_result = self._validate_can_write_metadata_on_element(element_name)
         if validation_result is None:
             return
+
         element_type, element = validation_result
 
-        from spatialdata.transformations.operations import get_transformation
-
-        transformations = get_transformation(element, get_all=True)
-        assert isinstance(transformations, dict)
-
-        # Mypy does not understand that path is not None so we have a conditional
-        assert self.path is not None
-        _, _, element_group = self._get_groups_for_element(
-            zarr_path=Path(self.path), element_type=element_type, element_name=element_name
-        )
-        axes = get_axes_names(element)
-        if isinstance(element, DataArray | DataTree):
-            from spatialdata._io._utils import (
-                overwrite_coordinate_transformations_raster,
+        # Mypy does not understand that path is not None so we have the check in the conditional
+        if self.path is not None:
+            _, _, element_group = self._get_groups_for_element(
+                zarr_path=Path(self.path), element_type=element_type, element_name=element_name
             )
 
-            overwrite_coordinate_transformations_raster(group=element_group, axes=axes, transformations=transformations)
-        elif isinstance(element, DaskDataFrame | GeoDataFrame | AnnData):
-            from spatialdata._io._utils import (
-                overwrite_coordinate_transformations_non_raster,
-            )
-
-            overwrite_coordinate_transformations_non_raster(
-                group=element_group, axes=axes, transformations=transformations
-            )
-        else:
-            raise ValueError(f"Unknown element type {type(element)}")
+            transformations = get_transformation(element, get_all=True)
+            assert isinstance(transformations, dict)
+            overwrite_transformations(element_group, transformations)
 
     def _element_type_from_element_name(self, element_name: str) -> str:
         self._validate_element_names_are_unique()
