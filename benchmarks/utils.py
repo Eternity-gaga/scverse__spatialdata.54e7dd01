@@ -283,69 +283,51 @@ def run_benchmark():
 
 # TODO: merge functionality of this cluster_blobs with the one in SpatialData https://github.com/scverse/spatialdata/issues/796
 @lru_cache
-def cluster_blobs(
-    length=512,
-    n_cells=None,
-    region_key="region_key",
-    instance_key="instance_key",
-    image_name="blobs_image",
-    labels_name="blobs_labels",
-    points_name="blobs_points",
-    n_transcripts_per_cell=None,
-    table_name="table",
-    coordinate_system="global",
-):
+def cluster_blobs(length=512, n_cells=None, region_key='region_key',
+    instance_key='instance_key', image_name='blobs_image', labels_name=
+    'blobs_labels', points_name='blobs_points', n_transcripts_per_cell=None,
+    table_name='table', coordinate_system='global'):
     """Faster `spatialdata.datasets.make_blobs` using napari.datasets code."""
     if n_cells is None:
-        n_cells = length
-    # cells
-    labels, density, points, values = labeled_particles((length, length), return_density=True, n=n_cells)
-
-    im_el = Image2DModel.parse(
-        data=density[None, ...],
-        dims="cyx",
-        transformations={coordinate_system: Identity()},
+        n_cells = 144
+    shape = (length, length)
+    
+    # Generate labels, densities, points and values
+    labels, densities, points, values = labeled_particles(
+        shape=shape,
+        dtype=_smallest_dtype(n_cells),
+        n=n_cells,
+        return_density=True
     )
-    label_el = sd.models.Labels2DModel.parse(labels, dims="yx", transformations={coordinate_system: Identity()})
-    points_cells_el = sd.models.PointsModel.parse(points, transformations={coordinate_system: Identity()})
-
-    # generate dummy table
-    adata = ad.AnnData(X=np.ones((length, 10)))
-    adata.obs[region_key] = pd.Categorical([labels_name] * len(adata))
-    # adata.obs_names = values.astype(np.uint64)
-    adata.obs[instance_key] = adata.obs_names.values
-    adata.obs.index = adata.obs.index.astype(str)
-    adata.obs.index.name = instance_key
-    # del adata.uns[TableModel.ATTRS_KEY]
-    table = TableModel.parse(
-        adata,
-        region=labels_name,
-        region_key=region_key,
-        instance_key=instance_key,
+    
+    # Create SpatialData elements
+    image = Image2DModel.parse(densities, transformations={coordinate_system: Identity()}, dims=('y', 'x'))
+    labels = sd.Labels2DModel.parse(labels, transformations={coordinate_system: Identity()}, dims=('y', 'x'))
+    
+    # Create points dataframe
+    points_df = pd.DataFrame(points, columns=['y', 'x'])
+    points_df[instance_key] = values
+    points = sd.PointsModel.parse(points_df, coordinates={'y': points_df['y'], 'x': points_df['x']}, transformations={coordinate_system: Identity()})
+    
+    # Create table
+    obs = pd.DataFrame({instance_key: values, region_key: [labels_name] * len(values)})
+    obs.index = obs[instance_key].astype(str)
+    adata = ad.AnnData(obs=obs, dtype=np.float32)
+    
+    if n_transcripts_per_cell is not None:
+        rng = np.random.default_rng(0)
+        n_genes = 10
+        X = np.zeros((len(values), n_genes), dtype=np.float32)
+        for i in range(len(values)):
+            X[i] = rng.poisson(n_transcripts_per_cell, size=n_genes)
+        adata.X = X
+    
+    table = TableModel.parse(adata, region=labels_name, region_key=region_key, instance_key=instance_key)
+    
+    # Create SpatialData object
+    return SpatialData(
+        images={image_name: image},
+        labels={labels_name: labels},
+        points={points_name: points},
+        tables={table_name: table}
     )
-
-    sdata = SpatialData(
-        images={
-            image_name: im_el,
-        },
-        labels={
-            labels_name: label_el,
-        },
-        points={points_name: points_cells_el},
-        tables={table_name: table},
-    )
-
-    if n_transcripts_per_cell:
-        # transcript points
-        # generate 100 transcripts per cell
-        rng = np.random.default_rng(None)
-        points_transcripts = rng.integers(length, size=(n_cells * n_transcripts_per_cell, 2))
-        points_transcripts_el = sd.models.PointsModel.parse(
-            points_transcripts, transformations={coordinate_system: Identity()}
-        )
-        sdata["transcripts_" + points_name] = points_transcripts_el
-
-    # if shapes_name:
-    #     sdata[shapes_name] = sd.to_circles(sdata[labels_name])
-    # add_regionprop_features(sdata, labels_layer=labels_name, table_layer=table_name)
-    return sdata
