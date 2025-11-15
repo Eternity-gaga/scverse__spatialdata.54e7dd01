@@ -153,10 +153,10 @@ class BaseTransformation(ABC):
 
     # utils for the internal representation of coordinates using xarray
     @staticmethod
-    def _xarray_coords_get_coords(data: DataArray) -> tuple[ValidAxis_t, ...]:
-        axes = data.coords["dim"].data.tolist()
-        assert isinstance(axes, list)
-        return tuple(axes)
+    def _xarray_coords_get_coords(data: DataArray) ->tuple[ValidAxis_t, ...]:
+        """TODO: Implement this function"""
+        dims = data.coords["dim"].values
+        return tuple(dims)
 
     @staticmethod
     def _xarray_coords_get_column(data: DataArray, axis: ValidAxis_t) -> DataArray:
