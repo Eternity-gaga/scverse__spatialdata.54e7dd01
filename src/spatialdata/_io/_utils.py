@@ -233,7 +233,7 @@ def get_dask_backing_files(element: SpatialData | SpatialElement | AnnData) -> l
 def _(element: SpatialData) -> list[str]:
     files: set[str] = set()
     for e in element._gen_spatial_element_values():
-        if isinstance(e, DataArray | DataTree | DaskDataFrame):
+        if isinstance(e, DaskDataFrame | DataTree | DataArray):
             files = files.union(get_dask_backing_files(e))
     return list(files)
 
@@ -250,7 +250,18 @@ def _(element: DataTree) -> list[str]:
 
 
 @get_dask_backing_files.register(DaskDataFrame)
-def _(element: DaskDataFrame) -> list[str]:
+def _(element: DaskDataFrame) ->list[str]:
+    """Get the backing files that appear in the Dask computational graph of a DaskDataFrame.
+    
+    Parameters
+    ----------
+    element
+        The DaskDataFrame to get the backing files from.
+
+    Returns
+    -------
+    List of backing files.
+    """
     return _get_backing_files(element)
 
 
