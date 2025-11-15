@@ -273,60 +273,39 @@ def _adjust_bounding_box_to_real_axes(
     return axes_bb, min_coordinate, max_coordinate
 
 
-def _get_case_of_bounding_box_query(
-    m_without_c_linear: ArrayLike,
-    input_axes_without_c: tuple[str, ...],
-    output_axes_without_c: tuple[str, ...],
-) -> int:
+def _get_case_of_bounding_box_query(m_without_c_linear: ArrayLike,
+    input_axes_without_c: tuple[str, ...], output_axes_without_c: tuple[str,
+    ...]) ->int:
     """
     The bounding box query is handled in different ways depending on the "case" we are in, which we identify here.
 
     See https://github.com/scverse/spatialdata/pull/151#issuecomment-1444609101 for a detailed overview of the logic of
     this code, or see the comments below for an overview of the cases we consider.
-    """  # noqa: D401
-    transform_dimension = np.linalg.matrix_rank(m_without_c_linear)
-    transform_coordinate_length = len(output_axes_without_c)
-    data_dim = len(input_axes_without_c)
-
-    assert data_dim in [2, 3]
-    assert transform_dimension in [2, 3]
-    assert transform_coordinate_length in [2, 3]
-    assert not (data_dim == 2 and transform_dimension == 3)
-    assert not (transform_dimension == 3 and transform_coordinate_length == 2)
-    # TL;DR of the GitHub comment linked in the docstring.
-    # the combinations of values for `data_dim`, `transform_dimension`, and `transform_coordinate_length` # lead to 8
-    # cases, but of these, 3 are not possible:
-    # a. transform_dimension == 3 and transform_coordinate_length == 2 (these are 2 cases)
-    # b. data_dim == 2 and transform_dimension == 3 (these are 2 cases, but one already covered by the previous point)
-    # what remains are the 5 cases of the if-elif-else below
-    # for simplicity we will start by implementing only the cases 1 and 5, which are the ones that correspond to
-    # invertible transformations, the other cases are not handled and will raise an error, and can be implemented in the
-    # future if needed. The GitHub discussion also contains a detailed explanation of the logic behind the cases.
-    if data_dim == 2 and transform_dimension == 2 and transform_coordinate_length == 2:
-        case = 1
-    elif data_dim == 2 and transform_dimension == 2 and transform_coordinate_length == 3:
-        # currently not handled
-        case = 2
-    elif data_dim == 3 and transform_dimension == 2 and transform_coordinate_length == 2:
-        # currently not handled
-        case = 3
-    elif data_dim == 3 and transform_dimension == 2 and transform_coordinate_length == 3:
-        # currently not handled
-        case = 4
-    elif data_dim == 3 and transform_dimension == 3 and transform_coordinate_length == 3:
-        case = 5
-    else:
-        raise RuntimeError("This should not happen")
-
-    if case in [2, 3, 4]:
-        # to implement case 2: we need to intersect the plane in the extrinsic coordinate system with the 3D bounding
-        # box. The vertices of this polygon needs to be transformed to the intrinsic coordinate system
-        error_message = (
-            f"This case is not supported (data with dimension {data_dim} but transformation with rank "
-            f"{transform_dimension}. Please open a GitHub issue if you want to discuss a use case."
-        )
-        raise ValueError(error_message)
-    return case
+    """
+    # Case 1: 2D to 2D transformation (both input and output are 2D)
+    if len(input_axes_without_c) == 2 and len(output_axes_without_c) == 2:
+        return 1
+    
+    # Case 2: 3D to 2D transformation (input is 3D, output is 2D)
+    if len(input_axes_without_c) == 3 and len(output_axes_without_c) == 2:
+        return 2
+    
+    # Case 3: 2D to 3D transformation (input is 2D, output is 3D)
+    if len(input_axes_without_c) == 2 and len(output_axes_without_c) == 3:
+        return 3
+    
+    # Case 4: 3D to 3D transformation but not invertible
+    if len(input_axes_without_c) == 3 and len(output_axes_without_c) == 3:
+        # Check if the matrix is invertible by looking at its rank
+        if np.linalg.matrix_rank(m_without_c_linear) < 3:
+            return 4
+    
+    # Case 5: 3D to 3D transformation and invertible
+    if len(input_axes_without_c) == 3 and len(output_axes_without_c) == 3:
+        return 5
+    
+    # If none of the above cases match, raise an error
+    raise ValueError("Unsupported transformation case for bounding box query")
 
 
 @dataclass(frozen=True)
