@@ -592,13 +592,9 @@ def _(
     max_values = intrinsic_bounding_box_corners.max(dim="corner")
 
     min_values_np = min_values.data
-    max_values_np = max_values.data
 
     if min_values_np.ndim == 1:
-        min_values_np = min_values_np[np.newaxis, :]
         max_values_np = max_values_np[np.newaxis, :]
-
-    slices, translation_vectors = _create_slices_and_translation(min_values_np, max_values_np)
 
     if min_values.ndim == 2:  # Multiple boxes
         selection: list[dict[str, Any]] | dict[str, Any] = [
@@ -610,7 +606,6 @@ def _(
         ]
         translation_vectors = translation_vectors.tolist()
     else:  # Single box
-        selection = {axis: slice(slices[0, axis_idx, 0], slices[0, axis_idx, 1]) for axis_idx, axis in enumerate(axes)}
         translation_vectors = translation_vectors[0].tolist()
 
     if return_request_only:
