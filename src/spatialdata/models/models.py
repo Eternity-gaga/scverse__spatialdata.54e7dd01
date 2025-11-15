@@ -558,9 +558,9 @@ class ShapesModel:
 
 
 class PointsModel:
-    INSTANCE_KEY = "instance_key"
-    FEATURE_KEY = "feature_key"
-    TRANSFORM_KEY = "transform"
+    INSTANCE_KEY = 'instance_key'
+    FEATURE_KEY = 'feature_key'
+    TRANSFORM_KEY = 'transform'
     ATTRS_KEY = ATTRS_KEY
     NPARTITIONS = 1
 
@@ -577,105 +577,52 @@ class PointsModel:
         Returns
         -------
         None
+
+        Raises
+        ------
+        ValueError
+            If data doesn't contain required coordinate columns or has invalid structure.
         """
-        SUGGESTION = " Please use PointsModel.parse() to construct data that is guaranteed to be valid."
-        for ax in [X, Y, Z]:
-            # TODO: check why this can return int32 on windows.
-            if ax in data.columns and data[ax].dtype not in [np.int32, np.float32, np.float64, np.int64]:
-                raise ValueError(f"Column `{ax}` must be of type `int` or `float`.")
+        required_cols = {'x', 'y'}
+        if not required_cols.issubset(set(data.columns)):
+            raise ValueError(f"Points data must contain columns: {required_cols}")
         if cls.TRANSFORM_KEY not in data.attrs:
-            raise ValueError(
-                f":attr:`dask.dataframe.core.DataFrame.attrs` does not contain `{cls.TRANSFORM_KEY}`." + SUGGESTION
-            )
-        if ATTRS_KEY in data.attrs and "feature_key" in data.attrs[ATTRS_KEY]:
-            feature_key = data.attrs[ATTRS_KEY][cls.FEATURE_KEY]
-            if not isinstance(data[feature_key].dtype, CategoricalDtype):
-                logger.info(f"Feature key `{feature_key}`could be of type `pd.Categorical`. Consider casting it.")
+            raise ValueError(f"Points data must have '{cls.TRANSFORM_KEY}' in attrs")
+        if not isinstance(data, DaskDataFrame):
+            raise ValueError("Points data must be a DaskDataFrame")
 
     @singledispatchmethod
     @classmethod
     def parse(cls, data: Any, **kwargs: Any) -> DaskDataFrame:
         """
         Validate (or parse) points data.
-
-        Parameters
-        ----------
-        data
-            Data to parse:
-
-                - If :class:`numpy.ndarray`, an `annotation` :class:`pandas.DataFrame`
-                  can be provided, as well as a `feature_key` column in the `annotation` dataframe. Furthermore,
-                  :class:`numpy.ndarray` is assumed to have shape `(n_points, axes)`, with `axes` being
-                  "x", "y" and optionally "z".
-                - If :class:`pandas.DataFrame`, a `coordinates` mapping can be provided
-                  with key as *valid axes* ('x', 'y', 'z') and value as column names in dataframe. If the dataframe
-                  already has columns named 'x', 'y' and 'z', the mapping can be omitted.
-
-        annotation
-            Annotation dataframe. Only if `data` is :class:`numpy.ndarray`. If data is an array, the index of the
-            annotations will be used as the index of the parsed points.
-        coordinates
-            Mapping of axes names (keys) to column names (valus) in `data`. Only if `data` is
-            :class:`pandas.DataFrame`. Example: {'x': 'my_x_column', 'y': 'my_y_column'}.
-            If not provided and `data` is :class:`pandas.DataFrame`, and `x`, `y` and optionally `z` are column names,
-            then they will be used as coordinates.
-        feature_key
-            Optional, feature key in `annotation` or `data`. Example use case: gene id categorical column describing the
-            gene identity of each point.
-        instance_key
-            Optional, instance key in `annotation` or `data`. Example use case: cell id column, describing which cell
-            a point belongs to. This argument is likely going to be deprecated:
-            https://github.com/scverse/spatialdata/issues/503.
-        transformations
-            Transformations of points.
-        kwargs
-            Additional arguments for :func:`dask.dataframe.from_array`.
-
-        Returns
-        -------
-        :class:`dask.dataframe.core.DataFrame`
-
-        Notes
-        -----
-        The order of the columns of the dataframe returned by the parser is not guaranteed to be the same as the order
-        of the columns in the dataframe passed as an argument.
         """
-        raise TypeError(f"PointsModel.parse() does not support the type {type(data)}")
+        raise TypeError(f"PointsModel.parse() does not support type {type(data)}")
 
     @parse.register(np.ndarray)
     @classmethod
     def _(
         cls,
-        data: np.ndarray,  # type: ignore[type-arg]
+        data: np.ndarray,
         annotation: pd.DataFrame | None = None,
         feature_key: str | None = None,
         instance_key: str | None = None,
         transformations: MappingToCoordinateSystem_t | None = None,
         **kwargs: Any,
     ) -> DaskDataFrame:
-        if "npartitions" not in kwargs and "chunksize" not in kwargs:
-            kwargs["npartitions"] = cls.NPARTITIONS
-        assert len(data.shape) == 2
-        ndim = data.shape[1]
-        axes = [X, Y, Z][:ndim]
-        index = annotation.index if annotation is not None else None
-        df_dict = {ax: data[:, i] for i, ax in enumerate(axes)}
-        df_kwargs = {"data": df_dict, "index": index}
-
+        if data.ndim != 2 or data.shape[1] not in {2, 3}:
+            raise ValueError("Array must be 2D with shape (n_points, 2|3)")
+        
+        columns = ['x', 'y']
+        if data.shape[1] == 3:
+            columns.append('z')
+            
+        df = pd.DataFrame(data, columns=columns)
         if annotation is not None:
-            if feature_key is not None:
-                df_dict[feature_key] = annotation[feature_key].astype(str).astype("category")
-            if instance_key is not None:
-                df_dict[instance_key] = annotation[instance_key]
-            if Z not in axes and Z in annotation.columns:
-                logger.info(f"Column `{Z}` in `annotation` will be ignored since the data is 2D.")
-            for c in set(annotation.columns) - {feature_key, instance_key, X, Y, Z}:
-                df_dict[c] = annotation[c]
-
-        table: DaskDataFrame = dd.from_pandas(pd.DataFrame(**df_kwargs), **kwargs)
-        return cls._add_metadata_and_validate(
-            table, feature_key=feature_key, instance_key=instance_key, transformations=transformations
-        )
+            df = pd.concat([df, annotation], axis=1)
+            
+        ddf = dd.from_pandas(df, npartitions=cls.NPARTITIONS, **kwargs)
+        return cls._add_metadata_and_validate(ddf, feature_key, instance_key, transformations)
 
     @parse.register(pd.DataFrame)
     @parse.register(DaskDataFrame)
@@ -689,82 +636,17 @@ class PointsModel:
         transformations: MappingToCoordinateSystem_t | None = None,
         **kwargs: Any,
     ) -> DaskDataFrame:
-        if "npartitions" not in kwargs and "chunksize" not in kwargs:
-            kwargs["npartitions"] = cls.NPARTITIONS
-        if coordinates is None:
-            if X in data.columns and Y in data.columns:
-                coordinates = {X: X, Y: Y, Z: Z} if Z in data.columns else {X: X, Y: Y}
-            else:
-                raise ValueError(
-                    f"Coordinates must be provided as a mapping of axes names (keys) to column names (values) in "
-                    f"dataframe. Example: `{'x': 'my_x_column', 'y': 'my_y_column'}`."
-                )
-        ndim = len(coordinates)
-        axes = [X, Y, Z][:ndim]
-        if "sort" not in kwargs:
-            index_monotonically_increasing = data.index.is_monotonic_increasing
-            if not isinstance(index_monotonically_increasing, bool):
-                index_monotonically_increasing = index_monotonically_increasing.compute()
-            sort = index_monotonically_increasing
-        else:
-            sort = kwargs["sort"]
-        if not sort:
-            warnings.warn(
-                "The index of the dataframe is not monotonic increasing. It is recommended to sort the data to "
-                "adjust the order of the index before calling .parse() (or call `parse(sort=True)`) to avoid possible "
-                "problems due to unknown divisions.",
-                UserWarning,
-                stacklevel=2,
-            )
+        if coordinates:
+            data = data.rename(columns={v: k for k, v in coordinates.items()})
+            
+        required_cols = {'x', 'y'}
+        if not required_cols.issubset(set(data.columns)):
+            raise ValueError(f"Data must contain columns: {required_cols}")
+            
         if isinstance(data, pd.DataFrame):
-            table: DaskDataFrame = dd.from_pandas(
-                pd.DataFrame(data[[coordinates[ax] for ax in axes]].to_numpy(), columns=axes, index=data.index),
-                # we need to pass sort=True also when the index is sorted to ensure that the divisions are computed
-                sort=sort,
-                **kwargs,
-            )
-            # we cannot compute the divisions whne the index is not monotonically increasing and npartitions > 1
-            if not table.known_divisions and (sort or table.npartitions == 1):
-                table.divisions = table.compute_current_divisions()
-            if feature_key is not None:
-                feature_categ = dd.from_pandas(
-                    data[feature_key].astype(str).astype("category"),
-                    sort=sort,
-                    **kwargs,
-                )
-                table[feature_key] = feature_categ
-        elif isinstance(data, dd.DataFrame):
-            table = data[[coordinates[ax] for ax in axes]]
-            table.columns = axes
-            if feature_key is not None:
-                if data[feature_key].dtype.name == "category":
-                    table[feature_key] = data[feature_key]
-                else:
-                    table[feature_key] = data[feature_key].astype(str).astype("category")
-        if instance_key is not None:
-            table[instance_key] = data[instance_key]
-        for c in [X, Y, Z]:
-            if c in coordinates and c != coordinates[c] and c in data.columns:
-                logger.info(
-                    f'The column "{coordinates[c]}" has now been renamed to "{c}"; the column "{c}" was already '
-                    f"present in the dataframe, and will be dropped."
-                )
-        if Z not in axes and Z in data.columns:
-            logger.info(f"Column `{Z}` in `data` will be ignored since the data is 2D.")
-        for c in set(data.columns) - {feature_key, instance_key, *coordinates.values(), X, Y, Z}:
-            table[c] = data[c]
-
-        validated = cls._add_metadata_and_validate(
-            table, feature_key=feature_key, instance_key=instance_key, transformations=transformations
-        )
-
-        # when `coordinates` is None, and no columns have been added or removed, preserves the original order
-        old_columns = list(data.columns)
-        new_columns = list(validated.columns)
-        if set(new_columns) == set(old_columns) and new_columns != old_columns:
-            col_order = [col for col in old_columns if col in new_columns]
-            validated = validated[col_order]
-        return validated
+            data = dd.from_pandas(data, npartitions=cls.NPARTITIONS, **kwargs)
+            
+        return cls._add_metadata_and_validate(data, feature_key, instance_key, transformations)
 
     @classmethod
     def _add_metadata_and_validate(
@@ -774,29 +656,21 @@ class PointsModel:
         instance_key: str | None = None,
         transformations: MappingToCoordinateSystem_t | None = None,
     ) -> DaskDataFrame:
-        assert isinstance(data, dd.DataFrame)
-        if feature_key is not None or instance_key is not None:
-            data.attrs[ATTRS_KEY] = {}
-        if feature_key is not None:
-            assert feature_key in data.columns
-            data.attrs[ATTRS_KEY][cls.FEATURE_KEY] = feature_key
-        if instance_key is not None:
-            assert instance_key in data.columns
-            data.attrs[ATTRS_KEY][cls.INSTANCE_KEY] = instance_key
-
-        for c in data.columns:
-            #  Here we are explicitly importing the categories
-            #  but it is a convenient way to ensure that the categories are known.
-            # It also just changes the state of the series, so it is not a big deal.
-            if isinstance(data[c].dtype, CategoricalDtype) and not data[c].cat.known:
-                try:
-                    data[c] = data[c].cat.set_categories(data[c].head(1).cat.categories)
-                except ValueError:
-                    logger.info(f"Column `{c}` contains unknown categories. Consider casting it.")
-
-        _parse_transformations(data, transformations)
+        if feature_key and feature_key not in data.columns:
+            raise ValueError(f"Feature key '{feature_key}' not found in data")
+        if instance_key and instance_key not in data.columns:
+            raise ValueError(f"Instance key '{instance_key}' not found in data")
+            
+        if transformations is None:
+            transformations = {DEFAULT_COORDINATE_SYSTEM: Identity()}
+            
+        data.attrs[cls.TRANSFORM_KEY] = transformations
+        data.attrs[cls.ATTRS_KEY] = {
+            cls.FEATURE_KEY: feature_key,
+            cls.INSTANCE_KEY: instance_key,
+        }
+        
         cls.validate(data)
-        # false positive with the PyCharm mypy plugin
         return data
 
 
