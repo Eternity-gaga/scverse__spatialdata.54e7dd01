@@ -987,22 +987,11 @@ def _(
     else:
         buffered[OLD_INDEX] = buffered.index
     indices = buffered.geometry.apply(lambda x: x.intersects(polygon))
-    if np.sum(indices) == 0:
-        return None
     queried_shapes = element[indices]
     queried_shapes.index = buffered[indices][OLD_INDEX]
     queried_shapes.index.name = None
 
-    if clip:
-        if isinstance(element.geometry.iloc[0], Point):
-            queried_shapes = buffered[indices]
-            queried_shapes.index = buffered[indices][OLD_INDEX]
-            queried_shapes.index.name = None
-        queried_shapes = queried_shapes.clip(polygon_gdf, keep_geom_type=True)
-
     del buffered[OLD_INDEX]
-    if OLD_INDEX in queried_shapes.columns:
-        del queried_shapes[OLD_INDEX]
 
     transformation = get_transformation(buffered, target_coordinate_system)
     queried_shapes = ShapesModel.parse(queried_shapes)
