@@ -806,45 +806,28 @@ class TableModel:
     INSTANCE_KEY = "instance_key"
     ATTRS_KEY = ATTRS_KEY
 
-    def _validate_set_region_key(self, data: AnnData, region_key: str | None = None) -> None:
+    def validate(
+        self,
+        data: AnnData,
+    ) -> AnnData:
         """
-        Validate the region key in table.uns or set a new region key as the region key column.
+        Validate the data.
 
         Parameters
         ----------
         data
-            The AnnData table.
-        region_key
-            The region key to be validated and set in table.uns.
+            The data to validate.
 
-
-        Raises
-        ------
-        ValueError
-            If no region_key is found in table.uns and no region_key is provided as an argument.
-        ValueError
-            If the specified region_key in table.uns is not present as a column in table.obs.
-        ValueError
-            If the specified region key column is not present in table.obs.
+        Returns
+        -------
+        The validated data.
         """
-        attrs = data.uns.get(ATTRS_KEY)
-        if attrs is None:
-            data.uns[ATTRS_KEY] = attrs = {}
-        table_region_key = attrs.get(self.REGION_KEY_KEY)
-        if not region_key:
-            if not table_region_key:
-                raise ValueError(
-                    "No region_key in table.uns and no region_key provided as argument. Please specify 'region_key'."
-                )
-            if data.obs.get(attrs[TableModel.REGION_KEY_KEY]) is None:
-                raise ValueError(
-                    f"Specified region_key in table.uns '{table_region_key}' is not "
-                    f"present as column in table.obs. Please specify region_key."
-                )
-        else:
-            if region_key not in data.obs:
-                raise ValueError(f"'{region_key}' column not present in table.obs")
-            attrs[self.REGION_KEY_KEY] = region_key
+        if ATTRS_KEY not in data.uns:
+            return data
+
+        self._validate_table_annotation_metadata(data)
+
+        return data
 
     def _validate_set_instance_key(self, data: AnnData, instance_key: str | None = None) -> None:
         """
@@ -891,92 +874,6 @@ class TableModel:
                 attrs[self.INSTANCE_KEY] = instance_key
             else:
                 raise ValueError(f"Instance key column '{instance_key}' not found in table.obs.")
-
-    def _validate_table_annotation_metadata(self, data: AnnData) -> None:
-        """
-        Validate annotation metadata.
-
-        Parameters
-        ----------
-        data
-            The AnnData object containing the table annotation data.
-
-        Raises
-        ------
-        ValueError
-            If any of the required metadata keys are not found in the `adata.uns` dictionary or the `adata.obs`
-            dataframe.
-
-            - If "region" is not found in `adata.uns['ATTRS_KEY']`.
-            - If "region_key" is not found in `adata.uns['ATTRS_KEY']`.
-            - If "instance_key" is not found in `adata.uns['ATTRS_KEY']`.
-            - If `attr[self.REGION_KEY_KEY]` is not found in `adata.obs`, with attr = adata.uns['ATTRS_KEY']
-            - If `attr[self.INSTANCE_KEY]` is not found in `adata.obs`.
-            - If the regions in `adata.uns['ATTRS_KEY']['self.REGION_KEY']` and the unique values of
-                `attr[self.REGION_KEY_KEY]` do not match.
-
-        Notes
-        -----
-        This does not check whether the annotation target of the table is present in a given SpatialData object. Rather
-        it is an internal validation of the annotation metadata of the table.
-
-        """
-        SUGGESTION = " Please use TableModel.parse() to construct data that is guaranteed to be valid."
-        attr = data.uns[ATTRS_KEY]
-
-        if "region" not in attr:
-            raise ValueError(f"`region` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
-        if "region_key" not in attr:
-            raise ValueError(f"`region_key` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
-        if "instance_key" not in attr:
-            raise ValueError(f"`instance_key` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
-
-        if attr[self.REGION_KEY_KEY] not in data.obs:
-            raise ValueError(f"`{attr[self.REGION_KEY_KEY]}` not found in `adata.obs`. Please create the column.")
-        if attr[self.INSTANCE_KEY] not in data.obs:
-            raise ValueError(f"`{attr[self.INSTANCE_KEY]}` not found in `adata.obs`. Please create the column.")
-        if (dtype := data.obs[attr[self.INSTANCE_KEY]].dtype) not in [
-            int,
-            np.int16,
-            np.uint16,
-            np.int32,
-            np.uint32,
-            np.int64,
-            np.uint64,
-            "O",
-        ] or (dtype == "O" and (val_dtype := type(data.obs[attr[self.INSTANCE_KEY]].iloc[0])) is not str):
-            dtype = dtype if dtype != "O" else val_dtype
-            raise TypeError(
-                f"Only int, np.int16, np.int32, np.int64, uint equivalents or string allowed as dtype for "
-                f"instance_key column in obs. Dtype found to be {dtype}"
-            )
-        expected_regions = attr[self.REGION_KEY] if isinstance(attr[self.REGION_KEY], list) else [attr[self.REGION_KEY]]
-        found_regions = data.obs[attr[self.REGION_KEY_KEY]].unique().tolist()
-        if len(set(expected_regions).symmetric_difference(set(found_regions))) > 0:
-            raise ValueError(f"Regions in the AnnData object and `{attr[self.REGION_KEY_KEY]}` do not match.")
-
-    def validate(
-        self,
-        data: AnnData,
-    ) -> AnnData:
-        """
-        Validate the data.
-
-        Parameters
-        ----------
-        data
-            The data to validate.
-
-        Returns
-        -------
-        The validated data.
-        """
-        if ATTRS_KEY not in data.uns:
-            return data
-
-        self._validate_table_annotation_metadata(data)
-
-        return data
 
     @classmethod
     def parse(
@@ -1046,6 +943,109 @@ class TableModel:
         adata.uns[cls.ATTRS_KEY] = attr
         cls().validate(adata)
         return convert_region_column_to_categorical(adata)
+
+    def _validate_set_region_key(self, data: AnnData, region_key: str | None = None) -> None:
+        """
+        Validate the region key in table.uns or set a new region key as the region key column.
+
+        Parameters
+        ----------
+        data
+            The AnnData table.
+        region_key
+            The region key to be validated and set in table.uns.
+
+
+        Raises
+        ------
+        ValueError
+            If no region_key is found in table.uns and no region_key is provided as an argument.
+        ValueError
+            If the specified region_key in table.uns is not present as a column in table.obs.
+        ValueError
+            If the specified region key column is not present in table.obs.
+        """
+        attrs = data.uns.get(ATTRS_KEY)
+        if attrs is None:
+            data.uns[ATTRS_KEY] = attrs = {}
+        table_region_key = attrs.get(self.REGION_KEY_KEY)
+        if not region_key:
+            if not table_region_key:
+                raise ValueError(
+                    "No region_key in table.uns and no region_key provided as argument. Please specify 'region_key'."
+                )
+            if data.obs.get(attrs[TableModel.REGION_KEY_KEY]) is None:
+                raise ValueError(
+                    f"Specified region_key in table.uns '{table_region_key}' is not "
+                    f"present as column in table.obs. Please specify region_key."
+                )
+        else:
+            if region_key not in data.obs:
+                raise ValueError(f"'{region_key}' column not present in table.obs")
+            attrs[self.REGION_KEY_KEY] = region_key
+
+    def _validate_table_annotation_metadata(self, data: AnnData) -> None:
+        """
+        Validate annotation metadata.
+
+        Parameters
+        ----------
+        data
+            The AnnData object containing the table annotation data.
+
+        Raises
+        ------
+        ValueError
+            If any of the required metadata keys are not found in the `adata.uns` dictionary or the `adata.obs`
+            dataframe.
+
+            - If "region" is not found in `adata.uns['ATTRS_KEY']`.
+            - If "region_key" is not found in `adata.uns['ATTRS_KEY']`.
+            - If "instance_key" is not found in `adata.uns['ATTRS_KEY']`.
+            - If `attr[self.REGION_KEY_KEY]` is not found in `adata.obs`, with attr = adata.uns['ATTRS_KEY']
+            - If `attr[self.INSTANCE_KEY]` is not found in `adata.obs`.
+            - If the regions in `adata.uns['ATTRS_KEY']['self.REGION_KEY']` and the unique values of
+                `attr[self.REGION_KEY_KEY]` do not match.
+
+        Notes
+        -----
+        This does not check whether the annotation target of the table is present in a given SpatialData object. Rather
+        it is an internal validation of the annotation metadata of the table.
+
+        """
+        SUGGESTION = " Please use TableModel.parse() to construct data that is guaranteed to be valid."
+        attr = data.uns[ATTRS_KEY]
+
+        if "region" not in attr:
+            raise ValueError(f"`region` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
+        if "region_key" not in attr:
+            raise ValueError(f"`region_key` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
+        if "instance_key" not in attr:
+            raise ValueError(f"`instance_key` not found in `adata.uns['{ATTRS_KEY}']`." + SUGGESTION)
+
+        if attr[self.REGION_KEY_KEY] not in data.obs:
+            raise ValueError(f"`{attr[self.REGION_KEY_KEY]}` not found in `adata.obs`. Please create the column.")
+        if attr[self.INSTANCE_KEY] not in data.obs:
+            raise ValueError(f"`{attr[self.INSTANCE_KEY]}` not found in `adata.obs`. Please create the column.")
+        if (dtype := data.obs[attr[self.INSTANCE_KEY]].dtype) not in [
+            int,
+            np.int16,
+            np.uint16,
+            np.int32,
+            np.uint32,
+            np.int64,
+            np.uint64,
+            "O",
+        ] or (dtype == "O" and (val_dtype := type(data.obs[attr[self.INSTANCE_KEY]].iloc[0])) is not str):
+            dtype = dtype if dtype != "O" else val_dtype
+            raise TypeError(
+                f"Only int, np.int16, np.int32, np.int64, uint equivalents or string allowed as dtype for "
+                f"instance_key column in obs. Dtype found to be {dtype}"
+            )
+        expected_regions = attr[self.REGION_KEY] if isinstance(attr[self.REGION_KEY], list) else [attr[self.REGION_KEY]]
+        found_regions = data.obs[attr[self.REGION_KEY_KEY]].unique().tolist()
+        if len(set(expected_regions).symmetric_difference(set(found_regions))) > 0:
+            raise ValueError(f"Regions in the AnnData object and `{attr[self.REGION_KEY_KEY]}` do not match.")
 
 
 Schema_t: TypeAlias = (
