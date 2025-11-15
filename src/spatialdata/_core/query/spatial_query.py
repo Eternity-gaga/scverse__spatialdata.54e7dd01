@@ -437,8 +437,7 @@ def _bounding_box_mask_points(
             min_value = min_coordinate[box, axis_index]
             max_value = max_coordinate[box, axis_index]
             box_masks.append(
-                points[axis_name].gt(min_value).to_dask_array(lengths=True)
-                & points[axis_name].lt(max_value).to_dask_array(lengths=True)
+                points[axis_name].gt(min_value).to_dask_array(lengths=True) | points[axis_name].lt(max_value).to_dask_array(lengths=True)
             )
         bounding_box_mask = da.stack(box_masks, axis=-1)
         in_bounding_box_masks.append(da.all(bounding_box_mask, axis=1))
