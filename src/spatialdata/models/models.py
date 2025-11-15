@@ -174,11 +174,11 @@ class RasterSchema(DataArraySchema):
             if not isinstance(data, DaskArray):  # numpy -> dask
                 data = from_array(data)
             if dims is None:
-                dims = cls.dims.dims
-                logger.info(f"no axes information specified in the object, setting `dims` to: {dims}")
-            else:
                 if len(set(dims).symmetric_difference(cls.dims.dims)) > 0:
                     raise ValueError(f"Wrong `dims`: {dims}. Expected {cls.dims.dims}.")
+            else:
+                dims = cls.dims.dims
+                logger.info(f"no axes information specified in the object, setting `dims` to: {dims}")
             _reindex = lambda d: dims.index(d)
         else:
             raise ValueError(f"Unsupported data type: {type(data)}.")
@@ -189,9 +189,9 @@ class RasterSchema(DataArraySchema):
                 if isinstance(data, DataArray):
                     data = data.transpose(*list(cls.dims.dims))
                 elif isinstance(data, DaskArray):
-                    data = data.transpose(*[_reindex(d) for d in cls.dims.dims])
-                else:
                     raise ValueError(f"Unsupported data type: {type(data)}.")
+                else:
+                    data = data.transpose(*[_reindex(d) for d in cls.dims.dims])
                 logger.info(f"Transposing `data` of type: {type(data)} to {cls.dims.dims}.")
             except ValueError as e:
                 raise ValueError(
