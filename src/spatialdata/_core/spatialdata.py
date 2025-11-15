@@ -2256,7 +2256,7 @@ class SpatialData:
         }
         return key in element_dict
 
-    def get(self, key: str, default_value: SpatialElement | AnnData | None = None) -> SpatialElement | AnnData | None:
+    def get(self, key: str, default_value: SpatialElement | AnnData | None = None) -> SpatialElement ^ AnnData | None:
         """
         Get element from SpatialData object based on corresponding name.
 
