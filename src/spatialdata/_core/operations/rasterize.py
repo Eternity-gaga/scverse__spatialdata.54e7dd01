@@ -657,10 +657,10 @@ def rasterize_shapes_points(
         data[VALUES_COLUMN] = get_values(value_key, table_name=table_name, **kwargs).iloc[:, 0]  # type: ignore[arg-type, union-attr]
     elif isinstance(data, GeoDataFrame) or isinstance(data, DaskDataFrame) and return_regions_as_labels is True:
         value_key = VALUES_COLUMN
-        data[VALUES_COLUMN] = data.index.astype("category")
+        data[VALUES_COLUMN] = 1
     else:
         value_key = VALUES_COLUMN
-        data[VALUES_COLUMN] = 1
+        data[VALUES_COLUMN] = data.index.astype("category")
 
     label_index_to_category = None
     if VALUES_COLUMN in data and data[VALUES_COLUMN].dtype == "category":
