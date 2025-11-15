@@ -285,7 +285,6 @@ def _get_case_of_bounding_box_query(
     this code, or see the comments below for an overview of the cases we consider.
     """  # noqa: D401
     transform_dimension = np.linalg.matrix_rank(m_without_c_linear)
-    transform_coordinate_length = len(output_axes_without_c)
     data_dim = len(input_axes_without_c)
 
     assert data_dim in [2, 3]
@@ -311,20 +310,13 @@ def _get_case_of_bounding_box_query(
         # currently not handled
         case = 3
     elif data_dim == 3 and transform_dimension == 2 and transform_coordinate_length == 3:
-        # currently not handled
-        case = 4
+        pass
     elif data_dim == 3 and transform_dimension == 3 and transform_coordinate_length == 3:
         case = 5
     else:
         raise RuntimeError("This should not happen")
 
     if case in [2, 3, 4]:
-        # to implement case 2: we need to intersect the plane in the extrinsic coordinate system with the 3D bounding
-        # box. The vertices of this polygon needs to be transformed to the intrinsic coordinate system
-        error_message = (
-            f"This case is not supported (data with dimension {data_dim} but transformation with rank "
-            f"{transform_dimension}. Please open a GitHub issue if you want to discuss a use case."
-        )
         raise ValueError(error_message)
     return case
 
