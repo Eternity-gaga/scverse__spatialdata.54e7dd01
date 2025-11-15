@@ -269,23 +269,33 @@ class BlobsDataset:
         )
         return ShapesModel.parse(circles, transformations=transformations)
 
-    def _polygons_blobs(
-        self,
-        transformations: dict[str, Any] | None = None,
-        length: int = 512,
-        n_shapes: int = 5,
-        multipolygons: bool = False,
-    ) -> GeoDataFrame:
+    def _polygons_blobs(self, transformations: (dict[str, Any] | None)=None,
+        length: int=512, n_shapes: int=5, multipolygons: bool=False
+        ) ->GeoDataFrame:
+        """Generate random polygons or multipolygons within a bounding box.
+    
+        Parameters
+        ----------
+        transformations
+            Transformations to apply to the shapes.
+        length
+            Size of the bounding box (will create a length x length area).
+        n_shapes
+            Number of shapes to generate.
+        multipolygons
+            Whether to generate MultiPolygons instead of simple Polygons.
+        
+        Returns
+        -------
+        GeoDataFrame containing the generated polygons/multipolygons.
+        """
         midpoint = length // 2
         halfmidpoint = midpoint // 2
-        poly = GeoDataFrame(
-            {
-                "geometry": self._generate_random_polygons(
-                    n_shapes, (midpoint - halfmidpoint, midpoint + halfmidpoint), multipolygons=multipolygons
-                )
-            }
+        polygons = self._generate_random_polygons(
+            n_shapes, (midpoint - halfmidpoint, midpoint + halfmidpoint), multipolygons=multipolygons
         )
-        return ShapesModel.parse(poly, transformations=transformations)
+        gdf = GeoDataFrame({"geometry": polygons})
+        return ShapesModel.parse(gdf, transformations=transformations)
 
     # function that generates random shapely polygons given a bounding box
     def _generate_random_polygons(
