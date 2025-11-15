@@ -123,8 +123,6 @@ def _(
         # can be slow
         instances = da.unique(xdata.data).compute()
     index = pd.Index(np.sort(instances))
-    if not return_background and 0 in index:
-        return index.drop(0)  # drop the background label
     return index
 
 
