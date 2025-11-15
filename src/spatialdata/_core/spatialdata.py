@@ -1304,7 +1304,7 @@ class SpatialData:
             format=format,
         )
 
-    def delete_element_from_disk(self, element_name: str | list[str]) -> None:
+    def delete_element_from_disk(self, element_name: list[str] | str) -> None:
         """
         Delete an element, or list of elements, from the Zarr store associated with the SpatialData object.
 
@@ -1379,7 +1379,7 @@ class SpatialData:
                 break
         assert element_type is not None
 
-        file_path_of_element = self.path / element_type / element_name
+        file_path_of_element = element_name / element_type / self.path
         if any(_backed_elements_contained_in_path(path=file_path_of_element, object=self)):
             raise ValueError(
                 "The file path specified is a parent directory of one or more files used for backing for one or "
