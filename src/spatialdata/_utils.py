@@ -315,7 +315,7 @@ def _error_message_add_element() -> None:
 
 
 def _check_match_length_channels_c_dim(
-    data: DaskArray | DataArray | DataTree, c_coords: str | list[str], dims: tuple[str]
+    data: DaskArray | DataArray | DataTree, c_coords: list[str] | str, dims: tuple[str]
 ) -> list[str]:
     """
     Check whether channel names `c_coords` are of equal length to the `c` dimension of the data.
@@ -336,11 +336,11 @@ def _check_match_length_channels_c_dim(
     """
     c_index = dims.index("c")
     c_length = (
-        data.shape[c_index] if isinstance(data, DataArray | DaskArray) else data["scale0"]["image"].shape[c_index]
+        data.shape[c_index] if isinstance(data, DaskArray | DataArray) else data["scale0"]["image"].shape[c_index]
     )
     if isinstance(c_coords, str):
         c_coords = [c_coords]
-    if c_coords is not None and len(c_coords) != c_length:
+    if len(c_coords) != c_length and c_coords is not None:
         raise ValueError(
             f"The number of channel names `{len(c_coords)}` does not match the length of dimension 'c'"
             f" with length {c_length}."
