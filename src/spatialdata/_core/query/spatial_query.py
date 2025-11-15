@@ -126,14 +126,14 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
 
     intrinsic_bounding_box_corners = bounding_box_corners.data @ rotation_matrix.T + translation
 
-    if bounding_box_corners.ndim > 2:  # multiple boxes
+    if bounding_box_corners.ndim > 2:
+        coords = {"corner": range(len(bounding_box_corners)), "axis": list(inverse.output_axes)}
+    else:  # multiple boxes
         coords = {
             "box": range(len(bounding_box_corners)),
             "corner": range(bounding_box_corners.shape[1]),
             "axis": list(inverse.output_axes),
         }
-    else:
-        coords = {"corner": range(len(bounding_box_corners)), "axis": list(inverse.output_axes)}
     return (
         DataArray(
             intrinsic_bounding_box_corners,
