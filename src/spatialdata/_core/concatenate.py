@@ -230,8 +230,6 @@ def _fix_ensure_unique_element_names(
         elements_by_sdata.append(elements)
         tables = {}
         for name, table in sdata.tables.items():
-            if not modify_tables_inplace:
-                table = table.copy()
 
             # fix the region_key column
             region, region_key, _ = get_table_keys(table)
