@@ -233,44 +233,36 @@ def _get_axes_of_tranformation(
     return m_without_c, input_axes_without_c, output_axes_without_c
 
 
-def _adjust_bounding_box_to_real_axes(
-    axes_bb: tuple[str, ...],
-    min_coordinate: ArrayLike,
-    max_coordinate: ArrayLike,
-    axes_out_without_c: tuple[str, ...],
-) -> tuple[tuple[str, ...], ArrayLike, ArrayLike]:
+def _adjust_bounding_box_to_real_axes(axes_bb: tuple[str, ...],
+    min_coordinate: ArrayLike, max_coordinate: ArrayLike,
+    axes_out_without_c: tuple[str, ...]) ->tuple[tuple[str, ...], ArrayLike,
+    ArrayLike]:
     """
     Adjust the bounding box to the real axes of the transformation.
 
     The bounding box is defined by the user and its axes may not coincide with the axes of the transformation.
     """
-    # the following variable `axis` is the index of the axis in the variable min_coordinates that corresponds to the
-    # named axes ('x', 'y', ...). We need it to know at which index to remove/add new named axes
-    axis = min_coordinate.ndim - 1
-    if set(axes_bb) != set(axes_out_without_c):
-        axes_only_in_bb = set(axes_bb) - set(axes_out_without_c)
-        axes_only_in_output = set(axes_out_without_c) - set(axes_bb)
-
-        # let's remove from the bounding box whose axes that are not in the output axes (e.g. querying 2D points with a
-        # 3D bounding box)
-        indices_to_remove_from_bb = [axes_bb.index(ax) for ax in axes_only_in_bb]
-        axes_bb = tuple(ax for ax in axes_bb if ax not in axes_only_in_bb)
-        min_coordinate = np.delete(min_coordinate, indices_to_remove_from_bb, axis=axis)
-        max_coordinate = np.delete(max_coordinate, indices_to_remove_from_bb, axis=axis)
-
-        # if there are axes in the output axes that are not in the bounding box, we need to add them to the bounding box
-        # with a range that includes everything (e.g. querying 3D points with a 2D bounding box)
-        M = np.finfo(np.float32).max - 1
-        for ax in axes_only_in_output:
-            axes_bb = axes_bb + (ax,)
-            min_coordinate = np.insert(min_coordinate, min_coordinate.shape[axis], -M, axis=axis)
-            max_coordinate = np.insert(max_coordinate, max_coordinate.shape[axis], M, axis=axis)
-    else:
-        indices = [axes_bb.index(ax) for ax in axes_out_without_c]
-        min_coordinate = np.take(min_coordinate, indices, axis=axis)
-        max_coordinate = np.take(max_coordinate, indices, axis=axis)
-        axes_bb = axes_out_without_c
-    return axes_bb, min_coordinate, max_coordinate
+    # Convert to numpy arrays if they aren't already
+    min_coord = np.asarray(min_coordinate)
+    max_coord = np.asarray(max_coordinate)
+    
+    # Initialize new min and max coordinates with infinite range
+    new_min = np.full(len(axes_out_without_c), -np.inf)
+    new_max = np.full(len(axes_out_without_c), np.inf)
+    
+    # Find matching axes and copy their values
+    for i, axis in enumerate(axes_out_without_c):
+        if axis in axes_bb:
+            idx = axes_bb.index(axis)
+            new_min[i] = min_coord[idx] if min_coord.ndim == 1 else min_coord[0, idx]
+            new_max[i] = max_coord[idx] if max_coord.ndim == 1 else max_coord[0, idx]
+    
+    # Reshape if needed (for multiple boxes)
+    if min_coord.ndim == 2:
+        new_min = new_min[np.newaxis, :]
+        new_max = new_max[np.newaxis, :]
+    
+    return axes_out_without_c, new_min, new_max
 
 
 def _get_case_of_bounding_box_query(
