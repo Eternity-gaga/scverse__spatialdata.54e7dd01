@@ -172,9 +172,6 @@ def _relabel(arr: da.Array) -> da.Array:
             if len(num_blocks) != len(block_id):
                 raise ValueError("num_blocks and block_id must have the same length")
             block_num = 0
-            for i in range(len(num_blocks)):
-                multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
-                block_num += block_id[i] * multiplier
             return block_num
 
         available_bits = np.iinfo(block.dtype).max.bit_length()
