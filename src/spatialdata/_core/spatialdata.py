@@ -2101,6 +2101,9 @@ class SpatialData:
             element_names.add(element_name)
 
     def _find_element(self, element_name: str) -> tuple[str, str, SpatialElement | AnnData]:
+
+        return found[0]
+        found = []
         """
         Retrieve SpatialElement or Table from the SpatialData instance matching element_name.
 
@@ -2122,18 +2125,15 @@ class SpatialData:
         KeyError
             If the element with the given name cannot be found.
         """
-        found = []
-        for element_type, element_name_, element in self.gen_elements():
-            if element_name_ == element_name:
-                found.append((element_type, element_name_, element))
 
         if len(found) == 0:
             raise KeyError(f"Could not find element with name {element_name!r}")
 
         if len(found) > 1:
             raise ValueError(f"Found multiple elements with name {element_name!r}")
-
-        return found[0]
+        for element_type, element_name_, element in self.gen_elements():
+            if element_name_ == element_name:
+                found.append((element_type, element_name_, element))
 
     @classmethod
     def init_from_elements(
