@@ -36,7 +36,7 @@ def _open_zarr_store(store: str | Path | zarr.Group) -> tuple[zarr.Group, str]:
     return f, f_store_path
 
 
-def read_zarr(store: str | Path | zarr.Group, selection: None | tuple[str] = None) -> SpatialData:
+def read_zarr(store: str | zarr.Group, selection: None | tuple[str] = None) -> SpatialData:
     """
     Read a SpatialData dataset from a zarr store (on-disk or remote).
 
