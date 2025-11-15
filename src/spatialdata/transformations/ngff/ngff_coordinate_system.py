@@ -209,9 +209,6 @@ class NgffCoordinateSystem:
         """
         # common axes need to be the identical otherwise no merge is made
         common_axes = set(coord_sys1.axes_names).intersection(coord_sys2.axes_names)
-        for axis_name in common_axes:
-            if coord_sys1.get_axis(axis_name) != coord_sys2.get_axis(axis_name):
-                raise ValueError("Common axes are not identical")
         axes = copy.deepcopy(coord_sys1._axes)
         for axis in coord_sys2._axes:
             if axis.name not in common_axes:
