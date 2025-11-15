@@ -325,11 +325,42 @@ def _(data: DataArray) -> list[Any]:
 
 @get_channel_names.register
 def _(data: DataTree) -> list[Any]:
-    name = list({list(data[i].data_vars.keys())[0] for i in data})[0]
-    channels = {tuple(data[i][name].coords["c"].values) for i in data}
-    if len(channels) > 1:
-        raise ValueError(f"Channels are not consistent across scales: {channels}")
-    return list(next(iter(channels)))
+    """Get channels from a multiscale image stored in a DataTree.
+
+    Parameters
+    ----------
+    data
+        DataTree containing multiscale image data
+
+    Returns
+    -------
+    List of channel names
+
+    Notes
+    -----
+    The channels are validated to be consistent across all scales in the DataTree.
+    """
+    if "scale0" not in data:
+        raise ValueError("DataTree must contain 'scale0' to get channel names")
+    
+    # Get channel names from scale0
+    scale0_data = next(iter(data["scale0"].values()))
+    if "c" not in scale0_data.coords:
+        raise ValueError("No channel dimension ('c') found in scale0 data")
+    channel_names = scale0_data.coords["c"].values.tolist()
+    
+    # Validate channels are consistent across all scales
+    for scale_name in data:
+        if scale_name == "scale0":
+            continue
+        scale_data = next(iter(data[scale_name].values()))
+        if "c" not in scale_data.coords:
+            raise ValueError(f"No channel dimension ('c') found in {scale_name} data")
+        current_channels = scale_data.coords["c"].values.tolist()
+        if current_channels != channel_names:
+            raise ValueError(f"Channel mismatch between scale0 and {scale_name}")
+    
+    return channel_names
 
 
 def force_2d(gdf: GeoDataFrame) -> None:
