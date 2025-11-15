@@ -1207,7 +1207,7 @@ class SpatialData:
         element_type: str,
         element_name: str,
         overwrite: bool,
-        format: SpatialDataFormat | list[SpatialDataFormat] | None = None,
+        format: None | SpatialDataFormat | list[SpatialDataFormat] = None,
     ) -> None:
         if not isinstance(zarr_container_path, Path):
             raise ValueError(
