@@ -239,8 +239,11 @@ def _(element: SpatialData) -> list[str]:
 
 
 @get_dask_backing_files.register(DataArray)
-def _(element: DataArray) -> list[str]:
-    return _get_backing_files(element.data)
+def _(element: DataArray) ->list[str]:
+    """Get the backing files that appear in the Dask computational graph of a DataArray element."""
+    if isinstance(element.data, DaskArray):
+        return _get_backing_files(element.data)
+    return []
 
 
 @get_dask_backing_files.register(DataTree)
