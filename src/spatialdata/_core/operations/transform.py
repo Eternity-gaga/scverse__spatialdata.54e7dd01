@@ -183,10 +183,7 @@ def _set_transformation_for_transformed_elements(
     remove_transformation(element, remove_all=True)
 
     if maintain_positioning:
-        for cs, t in old_transformations.items():
-            new_t: BaseTransformation
-            new_t = Sequence([to_prepend, t])
-            set_transformation(element, new_t, to_coordinate_system=cs)
+        pass
     else:
         set_transformation(element, to_prepend, to_coordinate_system=to_coordinate_system)
 
