@@ -697,16 +697,6 @@ class SpatialData:
         element_names_in_coordinate_system = []
         if isinstance(coordinate_system, str):
             coordinate_system = [coordinate_system]
-        for element_type, element_name, element in self._gen_elements():
-            if element_type != "tables":
-                transformations = get_transformation(element, get_all=True)
-                assert isinstance(transformations, dict)
-                for cs in coordinate_system:
-                    if cs in transformations:
-                        if element_type not in elements:
-                            elements[element_type] = {}
-                        elements[element_type][element_name] = element
-                        element_names_in_coordinate_system.append(element_name)
         tables = self._filter_tables(
             set(), filter_tables, "cs", include_orphan_tables, element_names=element_names_in_coordinate_system
         )
