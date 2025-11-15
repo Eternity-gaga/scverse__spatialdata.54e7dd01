@@ -637,51 +637,45 @@ class Sequence(BaseTransformation):
 
     # this wrapper is used since we want to return just the affine matrix from to_affine_matrix(), but we need to
     # return two values for the recursive logic to work
-    def _to_affine_matrix_wrapper(
-        self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
-    ) -> tuple[ArrayLike, tuple[ValidAxis_t, ...]]:
-        DEBUG_SEQUENCE = False
-        self.validate_axes(input_axes)
-        self.validate_axes(output_axes)
-        if not all(ax in output_axes for ax in input_axes):
-            raise ValueError("Input axes must be a subset of output axes.")
-
+    def _to_affine_matrix_wrapper(self, input_axes: tuple[ValidAxis_t, ...],
+        output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool=False
+        ) ->tuple[ArrayLike, tuple[ValidAxis_t, ...]]:
+        """Compute the affine matrix representation of the sequence of transformations.
+    
+        Args:
+            input_axes: The input axes for the first transformation in the sequence
+            output_axes: The desired output axes after all transformations
+            _nested_sequence: Internal flag indicating if this is a nested sequence
+    
+        Returns:
+            A tuple containing:
+            - The composed affine matrix
+            - The output axes after applying all transformations
+        """
         current_input_axes = input_axes
-        current_output_axes = _get_current_output_axes(self.transformations[0], current_input_axes)
-        m = self.transformations[0].to_affine_matrix(current_input_axes, current_output_axes)
-        if DEBUG_SEQUENCE:
-            print(f"# 0: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}")
-            print(self.transformations[0])
-            print()
-        for i, t in enumerate(self.transformations[1:]):
-            current_input_axes = current_output_axes
+        current_matrix = self._empty_affine_matrix(input_axes, input_axes)
+        np.fill_diagonal(current_matrix[:-1, :-1], 1)
+    
+        for t in self.transformations:
             current_output_axes = _get_current_output_axes(t, current_input_axes)
-            if DEBUG_SEQUENCE:
-                print(
-                    f"# {i + 1}: current_input_axes = {current_input_axes}, current_output_axes = {current_output_axes}"
-                )
-                print(t)
-                print()
-            # lhs hand side
-            if not isinstance(t, Sequence):
-                lhs = t.to_affine_matrix(current_input_axes, current_output_axes)
+            t_matrix = t.to_affine_matrix(current_input_axes, current_output_axes)
+        
+            # Compose the transformations
+            if current_matrix.shape[1] == t_matrix.shape[0]:
+                current_matrix = t_matrix @ current_matrix
             else:
-                lhs, adjusted_current_output_axes = t._to_affine_matrix_wrapper(
-                    current_input_axes, current_output_axes, _nested_sequence=True
-                )
-                current_output_axes = adjusted_current_output_axes
-            # # in the case of nested Sequence transformations, only the very last transformation in the outer sequence
-            # # will force the output to be the one specified by the user. To identify the original call from the
-            # # nested calls we use the _nested_sequence flag
-            # if i == len(self.transformations) - 2 and not _nested_sequence:
-            #     lhs = lhs[np.array([current_input_axes.index(ax) for ax in output_axes] + [-1]), :]
-            #     current_output_axes = output_axes
-            try:
-                m = lhs @ m
-            except ValueError as e:
-                # to debug
-                raise e
-        return m, current_output_axes
+                # Handle case where dimensions don't match by padding
+                new_matrix = self._empty_affine_matrix(input_axes, current_output_axes)
+                for i_out, ax_out in enumerate(current_output_axes):
+                    if ax_out in current_input_axes:
+                        i_in = current_input_axes.index(ax_out)
+                        new_matrix[i_out, :] = t_matrix[i_out, :] @ current_matrix
+                new_matrix[-1, :] = t_matrix[-1, :] @ current_matrix
+                current_matrix = new_matrix
+            
+            current_input_axes = current_output_axes
+    
+        return current_matrix, current_input_axes
 
     def to_affine_matrix(
         self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...], _nested_sequence: bool = False
