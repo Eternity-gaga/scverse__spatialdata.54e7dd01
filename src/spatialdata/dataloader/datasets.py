@@ -119,7 +119,7 @@ class ImageTilesDataset(Dataset):
         tile_scale: float = 1.0,
         tile_dim_in_units: float | None = None,
         rasterize: bool = False,
-        return_annotations: str | list[str] | None = None,
+        return_annotations: str | None = None,
         table_name: str | None = None,
         transform: Callable[[Any], Any] | None = None,
         rasterize_kwargs: Mapping[str, Any] = MappingProxyType({}),
