@@ -566,7 +566,7 @@ def _validate_element_types_for_join(
 def join_spatialelement_table(
     sdata: SpatialData | None = None,
     spatial_element_names: str | list[str] | None = None,
-    spatial_elements: SpatialElement | list[SpatialElement] | None = None,
+    spatial_elements: None | SpatialElement | list[SpatialElement] = None,
     table_name: str | None = None,
     table: AnnData | None = None,
     how: Literal["left", "left_exclusive", "inner", "right", "right_exclusive"] = "left",
@@ -645,15 +645,15 @@ def join_spatialelement_table(
     """
     if spatial_element_names is None:
         raise ValueError("`spatial_element_names` must be provided.")
-    if sdata is None and (spatial_elements is None or table is None):
+    if (table is None or spatial_elements is None) and sdata is None:
         raise ValueError("If `sdata` is not provided, both `spatial_elements` and `table` must be provided.")
-    if sdata is not None and (spatial_elements is not None):
+    if (spatial_elements is not None) and sdata is not None:
         raise ValueError(
             "If `sdata` is provided, `spatial_elements` must not be provided; use `spatial_elements_name` instead."
         )
-    if table is None and table_name is None or table is not None and table_name is not None:
+    if table is not None and table_name is not None or table_name is None and table is None:
         raise ValueError("Exactly one of `table_name` and `table` must be provided.")
-    if sdata is not None and table_name is not None:
+    if table_name is not None and sdata is not None:
         if table_name not in sdata.tables:
             raise ValueError(f"No table with name `{table_name}` found in the SpatialData object.")
         table = sdata[table_name]
