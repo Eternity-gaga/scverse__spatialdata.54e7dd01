@@ -121,7 +121,7 @@ class SpatialData:
         labels: dict[str, Raster_T] | None = None,
         points: dict[str, DaskDataFrame] | None = None,
         shapes: dict[str, GeoDataFrame] | None = None,
-        tables: dict[str, AnnData] | Tables | None = None,
+        tables: dict[str, AnnData] | None = None,
         attrs: Mapping[Any, Any] | None = None,
     ) -> None:
         self._path: Path | None = None
