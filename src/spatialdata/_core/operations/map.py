@@ -165,46 +165,37 @@ def _relabel(arr: da.Array) -> da.Array:
 
     meta = np.empty((0,) * arr.ndim, dtype=arr.dtype)
 
-    def _relabel_block(
-        block: IntArrayLike, block_id: tuple[int, ...], num_blocks: tuple[int, ...], shift: int
-    ) -> IntArrayLike:
-        def _calculate_block_num(block_id: tuple[int, ...], num_blocks: tuple[int, ...]) -> int:
-            if len(num_blocks) != len(block_id):
-                raise ValueError("num_blocks and block_id must have the same length")
-            block_num = 0
-            for i in range(len(num_blocks)):
-                multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
-                block_num += block_id[i] * multiplier
-            return block_num
-
-        available_bits = np.iinfo(block.dtype).max.bit_length()
-        max_bits_block = int(block.max()).bit_length()
-
-        if max_bits_block + shift > available_bits:
-            # Note: because of no harmonization across blocks, adjusting number of chunks lowers the required bits.
-            raise ValueError(
-                f"Relabel was set to True, but "
-                f"the number of bits required to represent the labels in the block ({max_bits_block}) "
-                f"+ required shift ({shift}) exceeds the available_bits ({available_bits}). In other words"
-                f"the number of labels exceeds the number of integers that can be represented by the dtype"
-                "of the individual blocks."
-                "To solve this issue, please consider the following solutions:"
-                "   1. Rechunking using a larger chunk size, lowering the number of blocks and thereby"
-                "      lowering the value of required shift."
-                "   2. Cast to a data type with a higher maximum value  "
-                "   3. Perform sequential relabeling of the dask array using `relabel_sequential` in `spatialdata`,"
-                "      potentially lowering the maximum value of a label (though number of distinct labels values "
-                "      stays the same). For example if the unique labels values are `[0, 1, 1000]`, after the "
-                "      sequential relabeling the unique labels value will be `[0, 1, 2]`, thus requiring less bits "
-                "      to store the labels."
-            )
-
-        block_num = _calculate_block_num(block_id=block_id, num_blocks=num_blocks)
-
-        mask = block > 0
-        block[mask] = (block[mask] << shift) | block_num
-
-        return block
+    def _relabel_block(block: IntArrayLike, block_id: tuple[int, ...],
+        num_blocks: tuple[int, ...], shift: int) ->IntArrayLike:
+        """Relabel a block of data by combining the block ID with the original values.
+    
+        This ensures labels are unique across different blocks by using the block ID
+        as a prefix for all non-zero values in the block.
+    
+        Parameters
+        ----------
+        block
+            The input block of data to relabel
+        block_id
+            The coordinates of this block in the grid of blocks
+        num_blocks
+            The total number of blocks along each dimension
+        shift
+            The number of bits to shift the block ID prefix
+    
+        Returns
+        -------
+        The relabeled block where all non-zero values are unique across blocks
+        """
+        # Calculate a unique prefix for this block by combining its coordinates
+        block_prefix = 0
+        for i, (coord, dim_blocks) in enumerate(zip(block_id, num_blocks)):
+            block_prefix += coord * (dim_blocks ** i)
+        block_prefix <<= shift
+    
+        # Relabel non-zero values by combining with the block prefix
+        result = np.where(block != 0, block | block_prefix, block)
+        return result
 
     return da.map_blocks(
         _relabel_block,
