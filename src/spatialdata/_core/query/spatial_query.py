@@ -972,7 +972,7 @@ def _(
     target_coordinate_system: str,
     clip: bool = False,
     **kwargs: Any,
-) -> GeoDataFrame | None:
+) -> None | GeoDataFrame:
     from spatialdata.transformations import get_transformation, set_transformation
 
     _check_deprecated_kwargs(kwargs)
