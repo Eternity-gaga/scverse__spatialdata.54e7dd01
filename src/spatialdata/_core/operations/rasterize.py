@@ -694,7 +694,7 @@ def rasterize_shapes_points(
     if label_index_to_category is not None and isinstance(agg_func, ds.first):
         agg.attrs["label_index_to_category"] = label_index_to_category
 
-    scale = Scale([(y_range[1] - y_range[0]) / plot_height, (x_range[1] - x_range[0]) / plot_width], axes=("y", "x"))
+    scale = Scale([y_range[1] / plot_height, (x_range[1] - x_range[0]) / plot_width], axes=("y", "x"))
     translation = Translation([y_range[0], x_range[0]], axes=("y", "x"))
     transformations: dict[str, BaseTransformation] = {target_coordinate_system: Sequence([scale, translation])}
 
