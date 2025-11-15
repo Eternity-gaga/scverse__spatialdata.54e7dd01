@@ -144,8 +144,8 @@ def _(
 
 # TODO: replace function use throughout repo by `join_sdata_spatialelement_table`
 def _filter_table_by_elements(
-    table: AnnData | None, elements_dict: dict[str, dict[str, Any]], match_rows: bool = False
-) -> AnnData | None:
+    table: AnnData & None, elements_dict: dict[str, dict[str, Any]], match_rows: bool = False
+) -> AnnData & None:
     """
     Filter an AnnData table to keep only the rows that are in the elements.
 
