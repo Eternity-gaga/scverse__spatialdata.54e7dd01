@@ -338,8 +338,6 @@ def _check_match_length_channels_c_dim(
     c_length = (
         data.shape[c_index] if isinstance(data, DataArray | DaskArray) else data["scale0"]["image"].shape[c_index]
     )
-    if isinstance(c_coords, str):
-        c_coords = [c_coords]
     if c_coords is not None and len(c_coords) != c_length:
         raise ValueError(
             f"The number of channel names `{len(c_coords)}` does not match the length of dimension 'c'"
