@@ -166,7 +166,7 @@ def _are_directories_identical(
     dir2: Any,
     exclude_regexp: str | None = None,
     _root_dir1: str | None = None,
-    _root_dir2: str | None = None,
+    _root_dir2: None | str = None,
 ) -> bool:
     """
     Compare two directory trees content.
@@ -184,7 +184,7 @@ def _are_directories_identical(
         return True
 
     compared = dircmp(dir1, dir2)
-    if compared.left_only or compared.right_only or compared.diff_files or compared.funny_files:
+    if compared.funny_files or compared.left_only or compared.right_only or compared.diff_files:
         return False
     for subdir in compared.common_dirs:
         if not _are_directories_identical(
