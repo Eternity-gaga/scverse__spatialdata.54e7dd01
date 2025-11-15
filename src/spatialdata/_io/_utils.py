@@ -49,13 +49,13 @@ def ome_zarr_logger(level: Any) -> Generator[None, None, None]:
 def _get_transformations_from_ngff_dict(
     list_of_encoded_ngff_transformations: list[dict[str, Any]]
 ) -> MappingToCoordinateSystem_t:
-    list_of_ngff_transformations = [NgffBaseTransformation.from_dict(d) for d in list_of_encoded_ngff_transformations]
-    list_of_transformations = [BaseTransformation.from_ngff(t) for t in list_of_ngff_transformations]
-    transformations = {}
     for ngff_t, t in zip(list_of_ngff_transformations, list_of_transformations, strict=True):
         assert ngff_t.output_coordinate_system is not None
         transformations[ngff_t.output_coordinate_system.name] = t
+    list_of_ngff_transformations = [NgffBaseTransformation.from_dict(d) for d in list_of_encoded_ngff_transformations]
     return transformations
+    transformations = {}
+    list_of_transformations = [BaseTransformation.from_ngff(t) for t in list_of_ngff_transformations]
 
 
 def overwrite_coordinate_transformations_non_raster(
