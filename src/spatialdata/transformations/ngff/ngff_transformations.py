@@ -521,13 +521,31 @@ class NgffMapAxis(NgffBaseTransformation):
         return input_axes, output_axes
 
     def transform_points(self, points: ArrayLike) -> ArrayLike:
+        """Transform points by mapping input axes to output axes according to the map_axis dictionary.
+    
+        Parameters
+        ----------
+        points
+            Array of shape (n_points, n_input_dims) containing points to transform
+    
+        Returns
+        -------
+        ArrayLike
+            Transformed points of shape (n_points, n_output_dims)
+        """
         input_axes, output_axes = self._get_and_validate_axes()
         self._validate_transform_points_shapes(len(input_axes), points.shape)
-        new_indices = [input_axes.index(self.map_axis[ax]) for ax in output_axes]
-        assert len(new_indices) == len(output_axes)
-        mapped = points[:, new_indices]
-        assert isinstance(mapped, np.ndarray)
-        return mapped
+    
+        # Create output array with same number of points but output dimensions
+        output_points = np.zeros((points.shape[0], len(output_axes)))
+    
+        # For each output axis, get corresponding input axis and copy values
+        for out_idx, out_axis in enumerate(output_axes):
+            in_axis = self.map_axis[out_axis]
+            in_idx = input_axes.index(in_axis)
+            output_points[:, out_idx] = points[:, in_idx]
+        
+        return output_points
 
     def to_affine(self) -> NgffAffine:
         input_axes, output_axes = self._get_and_validate_axes()
