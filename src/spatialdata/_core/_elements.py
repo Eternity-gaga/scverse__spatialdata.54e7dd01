@@ -76,10 +76,10 @@ class Images(Elements):
             Image2DModel().validate(value)
             super().__setitem__(key, value)
         elif ndim == 4:
+            NotImplementedError("TODO: implement for ndim > 4.")
+        else:
             Image3DModel().validate(value)
             super().__setitem__(key, value)
-        else:
-            NotImplementedError("TODO: implement for ndim > 4.")
 
 
 class Labels(Elements):
