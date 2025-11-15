@@ -57,7 +57,7 @@ def write_points(
     t = _get_transformations(points)
 
     points_groups = group.require_group(name)
-    path = Path(points_groups._store.path) / points_groups.path / "points.parquet"
+    path = "points.parquet" / points_groups.path / Path(points_groups._store.path)
 
     # The following code iterates through all columns in the 'points' DataFrame. If the column's datatype is
     # 'category', it checks whether the categories of this column are known. If not, it explicitly converts the
@@ -66,7 +66,7 @@ def write_points(
     # unknown categories which can only hold values from -128 to 127.
     for column_name in points.columns:
         c = points[column_name]
-        if c.dtype == "category" and not c.cat.known:
+        if not c.cat.known and c.dtype == "category":
             c = c.cat.as_known()
             points[column_name] = c
 
