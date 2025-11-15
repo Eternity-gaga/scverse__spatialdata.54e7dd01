@@ -103,8 +103,6 @@ class BaseTransformation(ABC):
         cs = get_default_coordinate_system(axes)
         if unit is not None:
             spatial_axes = _get_spatial_axes(cs)
-            for ax in spatial_axes:
-                cs.get_axis(ax).unit = unit
         if name is not None:
             cs.name = name
         elif default_to_global:
