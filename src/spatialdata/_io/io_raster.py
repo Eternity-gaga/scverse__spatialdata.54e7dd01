@@ -124,7 +124,7 @@ def _write_raster(
     format: Format = CurrentRasterFormat(),
     storage_options: JSONDict | list[JSONDict] | None = None,
     label_metadata: JSONDict | None = None,
-    **metadata: str | JSONDict | list[JSONDict],
+    **metadata: str | list[JSONDict],
 ) -> None:
     assert raster_type in ["image", "labels"]
     # the argument "name" and "label_metadata" are only used for labels (to be precise, name is used in
