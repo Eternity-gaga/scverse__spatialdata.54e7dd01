@@ -270,27 +270,37 @@ class MapAxis(BaseTransformation):
         return MapAxis({des_ax: src_ax for src_ax, des_ax in self.map_axis.items()})
 
     def to_affine_matrix(self, input_axes: tuple[ValidAxis_t, ...], output_axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
+        """Convert the axis mapping to an affine matrix representation.
+    
+        Parameters
+        ----------
+        input_axes
+            The input axes to map from
+        output_axes
+            The output axes to map to
+        
+        Returns
+        -------
+        ArrayLike
+            An affine transformation matrix that performs the axis mapping
+        """
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        # validation logic:
-        # if an ax is in output_axes, then:
-        #    if it is in self.keys, then the corresponding value must be in input_axes
-        for ax in output_axes:
-            if ax in self.map_axis and self.map_axis[ax] not in input_axes:
-                raise ValueError("Output axis is mapped to an input axis that is not in input_axes.")
-        # validation logic:
-        # if an ax is in input_axes, then it is either in self.values or in output_axes
-        for ax in input_axes:
-            if ax not in self.map_axis.values() and ax not in output_axes:
-                raise ValueError("Input axis is not mapped to an output axis and is not in output_axes.")
+    
         m = self._empty_affine_matrix(input_axes, output_axes)
+    
         for i_out, ax_out in enumerate(output_axes):
-            for i_in, ax_in in enumerate(input_axes):
-                if ax_out in self.map_axis:
-                    if self.map_axis[ax_out] == ax_in:
-                        m[i_out, i_in] = 1
-                elif ax_in == ax_out:
+            # Check if this output axis is mapped from an input axis
+            if ax_out in self.map_axis:
+                ax_in = self.map_axis[ax_out]
+                if ax_in in input_axes:
+                    i_in = input_axes.index(ax_in)
                     m[i_out, i_in] = 1
+            # Otherwise check if it exists in input axes (identity mapping)
+            elif ax_out in input_axes:
+                i_in = input_axes.index(ax_out)
+                m[i_out, i_in] = 1
+            
         return m
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
