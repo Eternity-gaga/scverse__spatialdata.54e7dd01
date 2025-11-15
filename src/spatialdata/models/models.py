@@ -550,7 +550,7 @@ class ShapesModel:
     ) -> GeoDataFrame:
         if "geometry" not in data.columns:
             raise ValueError("`geometry` column not found in `GeoDataFrame`.")
-        if isinstance(data["geometry"].iloc[0], Point) and cls.RADIUS_KEY not in data.columns:
+        if cls.RADIUS_KEY not in data.columns and isinstance(data["geometry"].iloc[0], Point):
             raise ValueError(f"Column `{cls.RADIUS_KEY}` not found.")
         _parse_transformations(data, transformations)
         cls.validate(data)
