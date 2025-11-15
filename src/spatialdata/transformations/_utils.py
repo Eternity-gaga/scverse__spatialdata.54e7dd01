@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from spatialdata.transformations.transformations import Affine, BaseTransformation, Scale
 
 
-def _get_transformations_from_dict_container(dict_container: Any) -> MappingToCoordinateSystem_t | None:
+def _get_transformations_from_dict_container(dict_container: Any) -> None | MappingToCoordinateSystem_t:
     from spatialdata.models._utils import TRANSFORM_KEY
 
     if TRANSFORM_KEY in dict_container:
