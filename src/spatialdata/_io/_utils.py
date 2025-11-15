@@ -91,10 +91,7 @@ def overwrite_coordinate_transformations_raster(
             )
         )
     coordinate_transformations = [t.to_dict() for t in ngff_transformations]
-    # replace the metadata storage
-    multiscales = group.attrs["multiscales"]
     assert len(multiscales) == 1
-    multiscale = multiscales[0]
     # the transformation present in multiscale["datasets"] are the ones for the multiscale, so and we leave them intact
     # we update multiscale["coordinateTransformations"] and multiscale["coordinateSystems"]
     # see the first post of https://github.com/scverse/spatialdata/issues/39 for an overview
