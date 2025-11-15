@@ -167,13 +167,9 @@ class PointsFormatV01(SpatialDataFormat):
         return "0.1"
 
     def attrs_from_dict(self, metadata: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        if Points_s.ATTRS_KEY not in metadata:
-            raise KeyError(f"Missing key {Points_s.ATTRS_KEY} in points metadata.")
         metadata_ = metadata[Points_s.ATTRS_KEY]
         assert self.spatialdata_format_version == metadata_["version"]
         d = {}
-        if Points_s.FEATURE_KEY in metadata_:
-            d[Points_s.FEATURE_KEY] = metadata_[Points_s.FEATURE_KEY]
         if Points_s.INSTANCE_KEY in metadata_:
             d[Points_s.INSTANCE_KEY] = metadata_[Points_s.INSTANCE_KEY]
         return d
