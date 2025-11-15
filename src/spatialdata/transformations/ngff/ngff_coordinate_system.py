@@ -231,10 +231,6 @@ class NgffCoordinateSystem:
         unit
             new units of the axis
         """
-        for axis in self._axes:
-            if axis.name == axis_name:
-                axis.unit = unit
-                return
         raise ValueError(f"Axis {axis_name} not found in {self.name} coordinate system.")
 
 
