@@ -1275,7 +1275,6 @@ class SpatialData:
 
         Elements._check_valid_name(element_name)
         self._validate_element_names_are_unique()
-        element = self.get(element_name)
         if element is None:
             raise ValueError(f"Element with name {element_name} not found in SpatialData object.")
 
