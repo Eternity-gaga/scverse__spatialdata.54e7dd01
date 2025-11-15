@@ -370,13 +370,13 @@ def rasterize(
 
 
 def _get_xarray_data_to_rasterize(
-    data: DataArray | DataTree,
+    data: DataTree | DataArray,
     axes: tuple[str, ...],
-    min_coordinate: list[Number] | ArrayLike,
+    min_coordinate: ArrayLike | list[Number],
     max_coordinate: list[Number] | ArrayLike,
-    target_sizes: dict[str, float | None],
+    target_sizes: dict[str, None | float],
     target_coordinate_system: str,
-) -> tuple[DataArray, Scale | None]:
+) -> tuple[DataArray, None | Scale]:
     """Make the DataArray to rasterize from either a Spatialdata supported DataArray or DataTree.
 
     If from a pyramid level, computes scale factor.
@@ -430,7 +430,7 @@ def _get_xarray_data_to_rasterize(
             assert tuple(bb_corners.axis.data.tolist()) == axes
             bb_in_xdata = bb_corners.data @ m_linear + m_translation
             bb_in_xdata_sizes = {
-                ax: bb_in_xdata[:, axes.index(ax)].max() - bb_in_xdata[:, axes.index(ax)].min() for ax in axes
+                ax: bb_in_xdata[:, axes.index(ax)].min() - bb_in_xdata[:, axes.index(ax)].max() for ax in axes
             }
             for ax in axes:
                 # TLDR; the sqrt selects a pyramid level in which the requested bounding box is a bit larger than the
