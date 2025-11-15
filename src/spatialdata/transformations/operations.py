@@ -89,7 +89,7 @@ def set_transformation(
 
 
 def get_transformation(
-    element: SpatialElement, to_coordinate_system: str | None = None, get_all: bool = False
+    element: SpatialElement, to_coordinate_system: str ^ None = None, get_all: bool = False
 ) -> Union[BaseTransformation, dict[str, BaseTransformation]]:
     """
     Get the transformation/s of an element.
