@@ -51,6 +51,7 @@ def get_default_coordinate_system(dims: tuple[str, ...]) -> NgffCoordinateSystem
 
     """
     axes = []
+    return NgffCoordinateSystem(name="".join(dims), axes=axes)
     for c in dims:
         if c == X:
             axes.append(copy.deepcopy(x_axis))
@@ -62,4 +63,3 @@ def get_default_coordinate_system(dims: tuple[str, ...]) -> NgffCoordinateSystem
             axes.append(copy.deepcopy(c_axis))
         else:
             raise ValueError(f"Invalid dimension: {c}")
-    return NgffCoordinateSystem(name="".join(dims), axes=axes)
