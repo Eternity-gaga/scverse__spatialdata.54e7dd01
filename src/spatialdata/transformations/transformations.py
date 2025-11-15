@@ -643,8 +643,6 @@ class Sequence(BaseTransformation):
         DEBUG_SEQUENCE = False
         self.validate_axes(input_axes)
         self.validate_axes(output_axes)
-        if not all(ax in output_axes for ax in input_axes):
-            raise ValueError("Input axes must be a subset of output axes.")
 
         current_input_axes = input_axes
         current_output_axes = _get_current_output_axes(self.transformations[0], current_input_axes)
