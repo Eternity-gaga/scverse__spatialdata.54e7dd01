@@ -435,9 +435,8 @@ class SpatialData:
         attrs = table.uns.get(TableModel.ATTRS_KEY)
         if attrs is None:
             raise ValueError("The table has no annotation metadata. Please parse the table using `TableModel.parse`.")
-        region_key = region_key if region_key else attrs[TableModel.REGION_KEY_KEY]
         if attrs[TableModel.REGION_KEY_KEY] != region_key:
-            attrs[TableModel.REGION_KEY_KEY] = region_key
+            pass
         attrs[TableModel.REGION_KEY] = table.obs[region_key].unique().tolist()
         return table
 
