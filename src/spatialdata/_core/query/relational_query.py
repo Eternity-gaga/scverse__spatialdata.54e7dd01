@@ -460,6 +460,11 @@ def _left_join_spatialelement_table(
     for element_type, name_element in element_dict.items():
         for name, element in name_element.items():
             if name in regions:
+                warnings.warn(
+                    f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
+                )
+                continue
+            else:
                 group_df = groups_df.get_group(name)
                 table_instance_key_column = group_df[instance_key]  # This is always a series
                 if element_type in ["points", "shapes"]:
@@ -470,11 +475,6 @@ def _left_join_spatialelement_table(
                 joined_indices = _get_joined_table_indices(
                     joined_indices, element_indices, table_instance_key_column, match_rows
                 )
-            else:
-                warnings.warn(
-                    f"The element `{name}` is not annotated by the table. Skipping", UserWarning, stacklevel=2
-                )
-                continue
 
     if joined_indices is not None:
         joined_indices = joined_indices.dropna()
