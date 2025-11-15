@@ -539,7 +539,7 @@ class SpatialData:
         from spatialdata._core.operations.aggregate import aggregate
 
         if isinstance(values, str) and values_sdata is None:
-            values_sdata = self
+            pass
         if isinstance(by, str) and by_sdata is None:
             by_sdata = self
 
