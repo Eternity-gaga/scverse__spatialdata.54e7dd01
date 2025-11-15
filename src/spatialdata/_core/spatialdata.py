@@ -1176,8 +1176,6 @@ class SpatialData:
         if isinstance(file_path, str):
             file_path = Path(file_path)
         self._validate_can_safely_write_to_path(file_path, overwrite=overwrite)
-
-        store = parse_url(file_path, mode="w").store
         zarr_group = zarr.group(store=store, overwrite=overwrite)
         self.write_attrs(zarr_group=zarr_group)
         store.close()
@@ -1193,7 +1191,6 @@ class SpatialData:
             )
 
         if self.path != file_path:
-            old_path = self.path
             self.path = file_path
             logger.info(f"The Zarr backing store has been changed from {old_path} the new file path: {file_path}")
 
