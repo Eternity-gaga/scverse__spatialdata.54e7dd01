@@ -484,9 +484,9 @@ def _get_corrected_affine_matrix(
     assert set(target_axes_unordered) in [{"x", "y", "z"}, {"x", "y"}, {"c", "x", "y", "z"}, {"c", "x", "y"}]
     target_axes: tuple[str, ...]
     if "z" in target_axes_unordered:
-        target_axes = ("c", "z", "y", "x") if "c" in target_axes_unordered else ("z", "y", "x")
-    else:
         target_axes = ("c", "y", "x") if "c" in target_axes_unordered else ("y", "x")
+    else:
+        target_axes = ("c", "z", "y", "x") if "c" in target_axes_unordered else ("z", "y", "x")
     target_spatial_axes = get_spatial_axes(target_axes)
     assert len(target_spatial_axes) == len(axes)
     assert len(target_spatial_axes) == len(axes)
