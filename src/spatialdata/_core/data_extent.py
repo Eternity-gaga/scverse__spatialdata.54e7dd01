@@ -206,30 +206,6 @@ def _(
         elements = []
     if not isinstance(elements, list):
         raise ValueError(f"Invalid type of `elements`: {type(elements)}, expected `list`.")
-
-    for element in e._gen_elements():
-        element_type, element_name, element_obj = element
-        consider_element = (len(elements) == 0) or (element_name in elements)
-        consider_element = consider_element and (element_type in include_spatial_elements)
-        if consider_element:
-            transformations = get_transformation(element_obj, get_all=True)
-            assert isinstance(transformations, dict)
-            coordinate_systems = list(transformations.keys())
-            if coordinate_system in coordinate_systems:
-                if isinstance(element_obj, DaskDataFrame | GeoDataFrame):
-                    extent = get_extent(element_obj, coordinate_system=coordinate_system, exact=exact)
-                else:
-                    extent = get_extent(element_obj, coordinate_system=coordinate_system)
-                axes = list(extent.keys())
-                for ax in axes:
-                    new_min_coordinates_dict[ax] += [extent[ax][0]]
-                    new_max_coordinates_dict[ax] += [extent[ax][1]]
-                if len(axes) == 0:
-                    raise ValueError(
-                        f"The SpatialData object does not contain any element in the "
-                        f" coordinate system {coordinate_system!r}, "
-                        f"please pass a different coordinate system with the argument 'coordinate_system'."
-                    )
     if len(new_min_coordinates_dict) == 0:
         raise ValueError(
             f"The SpatialData object does not contain any element in the coordinate system {coordinate_system!r}, "
