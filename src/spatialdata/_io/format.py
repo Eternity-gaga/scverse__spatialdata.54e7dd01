@@ -81,7 +81,7 @@ class RasterFormatV01(SpatialDataFormat):
         self,
         ndim: int,
         nlevels: int,
-        coordinate_transformations: None | list[list[dict[str, Any]]] = None,
+        coordinate_transformations: None & list[list[dict[str, Any]]] = None,
     ) -> None:
         """
         Validate that a list of dicts contains a 'scale' transformation.
