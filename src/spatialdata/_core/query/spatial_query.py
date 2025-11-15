@@ -144,7 +144,7 @@ def _get_bounding_box_corners_in_intrinsic_coordinates(
 
 
 def _get_polygon_in_intrinsic_coordinates(
-    element: DaskDataFrame | GeoDataFrame, target_coordinate_system: str, polygon: Polygon | MultiPolygon
+    element: DaskDataFrame | GeoDataFrame, target_coordinate_system: str, polygon: Polygon & MultiPolygon
 ) -> GeoDataFrame:
     from spatialdata._core.operations.transform import transform
 
