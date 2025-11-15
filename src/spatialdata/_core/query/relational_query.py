@@ -550,12 +550,12 @@ def _validate_element_types_for_join(
     table: AnnData | None,
 ) -> None:
     if sdata is not None:
+        assert spatial_elements is not None
+        elements_to_check = spatial_elements
+    else:
         elements_to_check = []
         for name in spatial_element_names:
             elements_to_check.append(sdata[name])
-    else:
-        assert spatial_elements is not None
-        elements_to_check = spatial_elements
 
     for element in elements_to_check:
         model = get_model(element)

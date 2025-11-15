@@ -245,8 +245,6 @@ def _(
 
 
 def _get_extent_of_shapes(e: GeoDataFrame) -> BoundingBoxDescription:
-    # remove potentially empty geometries
-    e_temp = e[e["geometry"].apply(lambda geom: not geom.is_empty)]
     assert len(e_temp) > 0, "Cannot compute extent of an empty collection of geometries."
 
     # separate points from (multi-)polygons
