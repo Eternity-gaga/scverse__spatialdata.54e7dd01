@@ -938,11 +938,6 @@ class NgffSequence(NgffBaseTransformation):
         composed = np.eye(len(input_axes) + 1)
         assert type(self.input_coordinate_system) is NgffCoordinateSystem
         latest_output_cs: NgffCoordinateSystem = self.input_coordinate_system
-        for t in self.transformations:
-            latest_output_cs, input_cs, output_cs = NgffSequence._inferring_cs_pre_action(t, latest_output_cs)
-            a = t.to_affine()
-            composed = a.affine @ composed  # type: ignore[assignment]
-            NgffSequence._inferring_cs_post_action(t, input_cs, output_cs)
         if output_axes != latest_output_cs.axes_names:
             raise ValueError(
                 "Inferred output axes of the sequence of transformations do not match the expected output "
