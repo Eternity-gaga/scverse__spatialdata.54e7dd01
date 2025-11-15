@@ -35,11 +35,11 @@ __all__ = ["aggregate"]
 
 
 def aggregate(
-    values: ddf.DataFrame | gpd.GeoDataFrame | DataArray | DataTree | str,
+    values: ddf.DataFrame | DataTree | str,
     by: gpd.GeoDataFrame | DataArray | DataTree | str,
     values_sdata: SpatialData | None = None,
     by_sdata: SpatialData | None = None,
-    value_key: list[str] | str | None = None,
+    value_key: list[str] | None = None,
     agg_func: str | list[str] = "sum",
     target_coordinate_system: str = "global",
     fractions: bool = False,
