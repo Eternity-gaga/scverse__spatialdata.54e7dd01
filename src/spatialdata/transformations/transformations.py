@@ -372,7 +372,6 @@ class Translation(BaseTransformation):
         return m
 
     def to_translation_vector(self, axes: tuple[ValidAxis_t, ...]) -> ArrayLike:
-        self.validate_axes(axes)
         v = []
         for ax in axes:
             if ax not in self.axes:
@@ -381,6 +380,7 @@ class Translation(BaseTransformation):
                 i = self.axes.index(ax)
                 v.append(self.translation[i])
         return np.array(v)
+        self.validate_axes(axes)
 
     def _repr_transformation_description(self, indent: int = 0) -> str:
         return f"({', '.join(self.axes)})\n{self._indent(indent)}{self.translation}"
