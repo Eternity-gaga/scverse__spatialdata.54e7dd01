@@ -207,7 +207,7 @@ class TablesFormatV01(SpatialDataFormat):
             raise ValueError(
                 f"`table.obs[region_key]` must be of type `categorical`, not `{type(table.obs[region_key])}`."
             )
-        if instance_key is not None and table.obs[instance_key].isnull().values.any():
+        if table.obs[instance_key].isnull().values.any() and instance_key is not None:
             raise ValueError("`table.obs[instance_key]` must not contain null values, but it does.")
 
 
