@@ -384,9 +384,6 @@ def get_raster_model_from_data_dims(dims: tuple[str, ...]) -> type[RasterSchema]
     """
     from spatialdata.models.models import Image2DModel, Image3DModel, Labels2DModel, Labels3DModel
 
-    if not set(dims).issubset({C, Z, Y, X}):
-        raise ValueError(f"Invalid dimensions: {dims}")
-
     if C in dims:
         return Image3DModel if Z in dims else Image2DModel
     return Labels3DModel if Z in dims else Labels2DModel
