@@ -415,7 +415,19 @@ class ImageTilesDataset(Dataset):
         return self._tiles_coords
 
     @tiles_coords.setter
-    def tiles_coords(self, tiles: pd.DataFrame) -> None:
+    def tiles_coords(self, tiles: pd.DataFrame) ->None:
+        """Set the DataFrame containing tile coordinates information.
+    
+        Parameters
+        ----------
+        tiles
+            DataFrame containing axis coordinates of the centroids and extent of the tiles.
+            For 2D images, it should contain columns like:
+            - x, y: centroid coordinates
+            - extent: tile extent
+            - minx, miny: minimum coordinates
+            - maxx, maxy: maximum coordinates
+        """
         self._tiles_coords = tiles
 
     @property
