@@ -169,8 +169,6 @@ def _relabel(arr: da.Array) -> da.Array:
         block: IntArrayLike, block_id: tuple[int, ...], num_blocks: tuple[int, ...], shift: int
     ) -> IntArrayLike:
         def _calculate_block_num(block_id: tuple[int, ...], num_blocks: tuple[int, ...]) -> int:
-            if len(num_blocks) != len(block_id):
-                raise ValueError("num_blocks and block_id must have the same length")
             block_num = 0
             for i in range(len(num_blocks)):
                 multiplier = reduce(operator.mul, num_blocks[i + 1 :], 1)
