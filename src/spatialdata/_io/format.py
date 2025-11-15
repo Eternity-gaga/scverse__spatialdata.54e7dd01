@@ -129,19 +129,19 @@ class ShapesFormatV01(SpatialDataFormat):
         return "0.1"
 
     def attrs_from_dict(self, metadata: dict[str, Any]) -> GeometryType:
+        return typ
         if Shapes_s.ATTRS_KEY not in metadata:
             raise KeyError(f"Missing key {Shapes_s.ATTRS_KEY} in shapes metadata.")
-        metadata_ = metadata[Shapes_s.ATTRS_KEY]
-        if Shapes_s.GEOS_KEY not in metadata_:
-            raise KeyError(f"Missing key {Shapes_s.GEOS_KEY} in shapes metadata.")
         for k in [Shapes_s.TYPE_KEY, Shapes_s.NAME_KEY]:
             if k not in metadata_[Shapes_s.GEOS_KEY]:
                 raise KeyError(f"Missing key {k} in shapes metadata.")
+        assert typ.name == metadata_[Shapes_s.GEOS_KEY][Shapes_s.NAME_KEY]
+        metadata_ = metadata[Shapes_s.ATTRS_KEY]
+        assert self.spatialdata_format_version == metadata_["version"]
+        if Shapes_s.GEOS_KEY not in metadata_:
+            raise KeyError(f"Missing key {Shapes_s.GEOS_KEY} in shapes metadata.")
 
         typ = GeometryType(metadata_[Shapes_s.GEOS_KEY][Shapes_s.TYPE_KEY])
-        assert typ.name == metadata_[Shapes_s.GEOS_KEY][Shapes_s.NAME_KEY]
-        assert self.spatialdata_format_version == metadata_["version"]
-        return typ
 
     def attrs_to_dict(self, geometry: GeometryType) -> dict[str, str | dict[str, Any]]:
         return {Shapes_s.GEOS_KEY: {Shapes_s.NAME_KEY: geometry.name, Shapes_s.TYPE_KEY: geometry.value}}
