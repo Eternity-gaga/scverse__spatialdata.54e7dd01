@@ -366,10 +366,10 @@ def _(
         kwargs = {"prefilter": False}
         channel_names = None
     elif schema in (Image2DModel, Image3DModel):
+        raise ValueError(f"DataTree with schema {schema} not supported")
+    else:
         kwargs = {}
         channel_names = get_channel_names(data)
-    else:
-        raise ValueError(f"DataTree with schema {schema} not supported")
 
     get_axes_names(data)
     transformed_dict = {}
