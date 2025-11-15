@@ -266,19 +266,62 @@ def run_benchmark_from_module(module: ModuleType, klass_name: str, method_name: 
 
 
 def run_benchmark():
-    import argparse
+    """Run all benchmarks in the current module.
+    
+    This function discovers all benchmark classes in the current module and runs their
+    benchmark methods. It handles parameterized benchmarks and skip conditions, and
+    properly calls setup/teardown methods.
+    """
     import inspect
-
-    parser = argparse.ArgumentParser(description="Run benchmark")
-    parser.add_argument("benchmark", type=str, help="Name of the benchmark to run", default="")
-
-    args = parser.parse_args()
-
-    benchmark_selection = args.benchmark.split(".")
-
-    # get module of parent frame
-    call_module = inspect.getmodule(inspect.currentframe().f_back)
-    run_benchmark_from_module(call_module, *benchmark_selection)
+    import sys
+    
+    # Get the current module
+    current_module = sys.modules[__name__]
+    
+    # Find all benchmark classes in the module
+    benchmark_classes = []
+    for name, obj in inspect.getmembers(current_module):
+        if inspect.isclass(obj) and name != 'Skip':
+            benchmark_classes.append(obj)
+    
+    # Run benchmarks for each class
+    for klass in benchmark_classes:
+        # Find all benchmark methods (methods starting with 'time_')
+        benchmark_methods = [name for name, _ in inspect.getmembers(klass, inspect.isfunction) 
+                           if name.startswith('time_')]
+        
+        if not benchmark_methods:
+            continue
+            
+        # Run each benchmark method
+        for method_name in benchmark_methods:
+            if getattr(klass, "params", None):
+                # Handle parameterized benchmarks
+                skip_if = getattr(klass, "skip_params", {})
+                if isinstance(klass.params[0], Sequence):
+                    params = itertools.product(*klass.params)
+                else:
+                    params = ((i,) for i in klass.params)
+                
+                for param in params:
+                    if param in skip_if:
+                        continue
+                    obj = klass()
+                    try:
+                        obj.setup(*param)
+                    except NotImplementedError:
+                        continue
+                    getattr(obj, method_name)(*param)
+                    getattr(obj, "teardown", lambda: None)()
+            else:
+                # Non-parameterized benchmark
+                obj = klass()
+                try:
+                    obj.setup()
+                except NotImplementedError:
+                    continue
+                getattr(obj, method_name)()
+                getattr(obj, "teardown", lambda: None)()
 
 
 # TODO: merge functionality of this cluster_blobs with the one in SpatialData https://github.com/scverse/spatialdata/issues/796
