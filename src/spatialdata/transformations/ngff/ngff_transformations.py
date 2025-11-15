@@ -520,15 +520,6 @@ class NgffMapAxis(NgffBaseTransformation):
             )
         return input_axes, output_axes
 
-    def transform_points(self, points: ArrayLike) -> ArrayLike:
-        input_axes, output_axes = self._get_and_validate_axes()
-        self._validate_transform_points_shapes(len(input_axes), points.shape)
-        new_indices = [input_axes.index(self.map_axis[ax]) for ax in output_axes]
-        assert len(new_indices) == len(output_axes)
-        mapped = points[:, new_indices]
-        assert isinstance(mapped, np.ndarray)
-        return mapped
-
     def to_affine(self) -> NgffAffine:
         input_axes, output_axes = self._get_and_validate_axes()
         matrix: ArrayLike = np.zeros((len(output_axes) + 1, len(input_axes) + 1), dtype=float)
